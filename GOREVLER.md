@@ -120,17 +120,17 @@ Telefonda akıcı, kökten yukarı büyüyen ağaçlı öğrenme arayüzü. Tak�
 - Router'da `/ilerleme`, `/rozetler`, `/profil` yolları. Öztürk-Codex bitirene kadar geçici boş sayfa göster.
 
 ### Görevler
-- [ ] **UI-1** Vite iskeleti, Tailwind v4, shadcn/ui, renkler, `public/theme.js` (sayfaya gömülü betik yok), router, `tr.ts`, `VITE_MOCK=1` iken `contracts/examples` ile çalışan sahte API. Hemen push et.
-- [ ] **UI-2** `<Mascot pose size />` (bölüm 4.6, 5 poz, inline SVG) ve giriş: "Jüri olarak gir", "Demo: Ayşe", "Demo: Mehmet", kullanıcı adı ve şifre. Altında not: "Başka yerde kullandığın şifreyi yazma."
-- [ ] **UI-3** Ağaç sayfası (bölüm 3). Konum yalnız sunucudan gelen `side` ile belirlenir, kendin hesaplama. Üst çubukta XP var, seri yok. `can_view_trace` true ise Motor Odası düğmesi.
-- [ ] **UI-4** Level ekranı: kod, şıklar, ipucu, "Bilmiyorum", tek deneme, açıklama, Fidan pozları, kısayollar (`1`-`4`, `Enter`, `H`, `Esc`). Level sonu: XP, doğru sayısı, `concept_changes` yaprakları, yeni rozet. Puan yok.
-- [ ] **UI-5** Konu, level uzunluğu ve yerleştirme. "AI ile önceden üretildi" etiketi görünür.
-- [ ] **UI-6** Gerçek API. Üretim sürerken 2 saniyede bir `state`.
-- [ ] **UI-7** Motor Odası: tek bileşen, üç yerde. Bilgisayarda sağ panel, telefonda alt çekmece (`Sheet`), bir de `/motor`. İzler zaman sırasıyla; `hidden` olanda "Soru cevaplanınca görünür". Yetkisi olmayan `/motor` yazarsa `/` sayfasına döner.
-- [ ] **UI-8** README: takım şablonu. Bilmediğin alanı uydurma, "DOLDURULACAK" yaz. Jüri bölümüne şunu koy: "Agent'ın kararlarını görmek için Jüri olarak girin, ağaç sayfasındaki Motor Odası butonuna basın."
-- [ ] **UI-9** **Güvenlik:** `dangerouslySetInnerHTML` yok; kod ve açıklama düz metin basılır. Token yalnız `sessionStorage`'da, adrese ve loga yazılmaz. Dış kaynak (CDN, font, analitik) yok.
-- [ ] **UI-10** **Geniş ekran (1024 px üstü):** solda menü, ortada ağaç, sağda ilerleme ve son rozetler. Vakit yetmezse tek sütun kalır.
-- [ ] **UI-11** **Yasak söz testi:** `tr.ts` (Motor Odası metinleri hariç) ve sahte veriyle çizilen öğrenci ekranlarında "yanılgı", "misconception", "hata yaptın" ve 17 etiket adı yok. Etiketleri elle yazma: test `contracts/catalog.py` dosyasını okuyup `^ {4}"([a-z_]+)": "` desenini arar ve 17 ad bulduğunu da doğrular.
+- [x] **UI-1** Vite iskeleti, Tailwind v4, shadcn/ui, renkler, `public/theme.js` (sayfaya gömülü betik yok), router, `tr.ts`, `VITE_MOCK=1` iken `contracts/examples` ile çalışan sahte API. Hemen push et.
+- [x] **UI-2** `<Mascot pose size />` (bölüm 4.6, 5 poz, inline SVG) ve giriş: "Jüri olarak gir", "Demo: Ayşe", "Demo: Mehmet", kullanıcı adı ve şifre. Altında not: "Başka yerde kullandığın şifreyi yazma."
+- [x] **UI-3** Ağaç sayfası (bölüm 3). Konum yalnız sunucudan gelen `side` ile belirlenir, kendin hesaplama. Üst çubukta XP var, seri yok. `can_view_trace` true ise Motor Odası düğmesi.
+- [x] **UI-4** Level ekranı: kod, şıklar, ipucu, "Bilmiyorum", tek deneme, açıklama, Fidan pozları, kısayollar (`1`-`4`, `Enter`, `H`, `Esc`). Level sonu: XP, doğru sayısı, `concept_changes` yaprakları, yeni rozet. Puan yok.
+- [x] **UI-5** Konu, level uzunluğu ve yerleştirme. "AI ile önceden üretildi" etiketi görünür.
+- [x] **UI-6** Gerçek API. Üretim sürerken 2 saniyede bir `state`.
+- [x] **UI-7** Motor Odası: tek bileşen, üç yerde. Bilgisayarda sağ panel, telefonda alt çekmece (`Sheet`), bir de `/motor`. İzler zaman sırasıyla; `hidden` olanda "Soru cevaplanınca görünür". Yetkisi olmayan `/motor` yazarsa `/` sayfasına döner.
+- [x] **UI-8** README: takım şablonu. Bilmediğin alanı uydurma, "DOLDURULACAK" yaz. Jüri bölümüne şunu koy: "Agent'ın kararlarını görmek için Jüri olarak girin, ağaç sayfasındaki Motor Odası butonuna basın."
+- [x] **UI-9** **Güvenlik:** `dangerouslySetInnerHTML` yok; kod ve açıklama düz metin basılır. Token yalnız `sessionStorage`'da, adrese ve loga yazılmaz. Dış kaynak (CDN, font, analitik) yok.
+- [x] **UI-10** **Geniş ekran (1024 px üstü):** solda menü, ortada ağaç, sağda ilerleme ve son rozetler. Vakit yetmezse tek sütun kalır.
+- [x] **UI-11** **Yasak söz testi:** `tr.ts` (Motor Odası metinleri hariç) ve sahte veriyle çizilen öğrenci ekranlarında "yanılgı", "misconception", "hata yaptın" ve 17 etiket adı yok. Etiketleri elle yazma: test `contracts/catalog.py` dosyasını okuyup `^ {4}"([a-z_]+)": "` desenini arar ve 17 ad bulduğunu da doğrular.
 
 ### Bitti demek için
 - 360, 390 ve 1280 piksel genişlikte taşma yok; açık ve karanlık tema okunuyor, yenileyince beyaz parlama yok.

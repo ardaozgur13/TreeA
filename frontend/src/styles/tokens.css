@@ -1,0 +1,75 @@
+/* Renk değişkenleri, bölüm 4.1. Sayfalarda sabit renk kodu yazılmaz; yalnız bu adlar kullanılır. */
+:root,
+[data-theme='light'] {
+  --bg: #f8f8fc;
+  --surface: #ffffff;
+  --surface-2: #efedfb;
+  --text: #24233b;
+  --muted: #6a6885;
+  --line: #dfdcf0;
+  --primary: #7257ff;
+  --primary-strong: #7257ff;
+  --primary-dark: #553bdb;
+  --success: #2fa36b;
+  --success-strong: #1f7f51;
+  --error: #d94a5e;
+  --danger-strong: #c73a4f;
+  --gold: #ffb938;
+  --trunk: #b9a58f;
+  --on-strong: #ffffff;
+
+  /* Fidan (bölüm 4.6): kontur temadan gelir, yüz çizgileri iki temada da koyu */
+  --mascot-line: #1c5a3c;
+  --mascot-body: #6fcf97;
+  --mascot-leaf: #3dbb7e;
+  --mascot-face: #17301f;
+  --mascot-cheek: #f6a6b2;
+  --mascot-scarf: #7257ff;
+  --mascot-eye: #ffffff;
+  --snow: #ffffff;
+  --snow-edge: #dfdcf0;
+
+  /* Ağacın arkasındaki çam silueti ve kod bloğu (docs/gorseller) */
+  --pine: #e4f3ea;
+  --code-bg: #211d42;
+  --code-text: #f1efff;
+  --code-kw: #9d8cff;
+  --code-num: #ffc24d;
+  --code-str: #7fdcaa;
+}
+
+[data-theme='dark'] {
+  --bg: #14132a;
+  --surface: #1f1d3d;
+  --surface-2: #2a2750;
+  --text: #f1efff;
+  --muted: #c5c5de;
+  --line: #34315e;
+  --primary: #8b74ff;
+  --primary-strong: #7159f2;
+  --primary-dark: #553bdb;
+  --success: #3dbb7e;
+  --success-strong: #1f7f51;
+  --error: #ff7c8f;
+  --danger-strong: #c73a4f;
+  --gold: #ffb938;
+  --trunk: #a48c7e;
+  --on-strong: #ffffff;
+
+  --mascot-line: #c9f3dc;
+  --mascot-body: #5cc48a;
+  --mascot-leaf: #3dbb7e;
+  --mascot-face: #17301f;
+  --mascot-cheek: #f6a6b2;
+  --mascot-scarf: #8b74ff;
+  --mascot-eye: #ffffff;
+  --snow: #e9e7fb;
+  --snow-edge: #34315e;
+
+  --pine: #1c3437;
+  --code-bg: #0f0e22;
+  --code-text: #f1efff;
+  --code-kw: #a998ff;
+  --code-num: #ffc24d;
+  --code-str: #7fdcaa;
+}

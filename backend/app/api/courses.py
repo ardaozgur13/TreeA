@@ -12,10 +12,16 @@ from contracts.schemas import CourseRequest, Graph, PlacementRequest, PlacementR
 
 router = APIRouter(prefix="/api/courses")
 
+MAP_UNAVAILABLE = "Bu konu için şu an harita çıkarılamadı. Biraz sonra yeniden dene."
+
 
 async def _curriculum(topic: str) -> Graph:
     from app.agents.curriculum import curriculum
-    return await curriculum(topic)
+    from app.llm import LLMError
+    try:
+        return await curriculum(topic)
+    except LLMError:
+        raise HTTPException(status_code=503, detail=MAP_UNAVAILABLE)
 
 
 def _placement_items():

@@ -87,3 +87,44 @@ def test_at_most_four_parallel_generations(monkeypatch):
         await asyncio.gather(*[job() for _ in range(10)])
     asyncio.run(main())
     assert peak == 4
+
+
+def test_llm_calls_counted_attempts_plus_one(monkeypatch):
+    async def fake_design(spec, state, emit):
+        return DesignResult(step=None, attempts=2)
+    monkeypatch.setattr(orchestrator, "_design", fake_design)
+    with TestClient(create_app()) as c:
+        s = c.post("/api/auth/demo", json={"template": "jury"}).json()
+        h = {"Authorization": f"Bearer {s['token']}"}
+        st = c.post("/api/courses", json={"topic": "Python", "step_count": 2}, headers=h).json()
+        from app.models import PlacementItem
+        with Session(engine) as db:
+            items = db.exec(select(PlacementItem).where(PlacementItem.course_id == st["course_id"])).all()
+        c.post(f"/api/courses/{st['course_id']}/placement",
+               json={"answers": [{"id": i.id, "answer_option": None} for i in items]}, headers=h)
+        c.portal.call(orchestrator.wait_all)
+        from app.auth import decode_token
+        with Session(engine) as db:
+            assert db.get(User, decode_token(s["token"])).llm_calls == 2 * (2 + 1)
+
+
+def test_free_topic_llm_error_is_503(monkeypatch):
+    from app import llm
+    from app.agents import curriculum as cur
+
+    async def broken(topic):
+        raise llm.LLMError("model yanıt vermedi: gizli-ayrinti")
+    monkeypatch.setattr(cur, "curriculum", broken)
+    with TestClient(create_app()) as c:
+        s = c.post("/api/auth/demo", json={"template": "jury"}).json()
+        r = c.post("/api/courses", json={"topic": "Gitar akorları"},
+                   headers={"Authorization": f"Bearer {s['token']}"})
+    assert r.status_code == 503 and "gizli" not in r.text
+
+
+def test_profile_route_mounted():
+    with TestClient(create_app()) as c:
+        s = c.post("/api/auth/demo", json={"template": "jury"}).json()
+        r = c.get("/api/me/profile", headers={"Authorization": f"Bearer {s['token']}"})
+        assert r.status_code == 200 and r.json()["can_view_trace"] is True
+        assert c.get("/api/me/profile").status_code == 401

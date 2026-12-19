@@ -296,8 +296,10 @@ async def generate_level(level_id: str) -> None:
                 try:
                     state = await asyncio.to_thread(_state_for_level, level_id)
                     result = await _design(spec, state, _emitter(user_id, level_id, step_id))
-                    if result is not None and result.attempts > 1:
-                        await asyncio.to_thread(_charge_extra, user_id, result.attempts - 1)
+                    # Soru başına çağrı: her deneme bir, öğrenci durumunu okuma bir (attempts + 1).
+                    # Bütçeden 1 baştan alındı; kalan attempts kadar eklenir.
+                    if result is not None and result.attempts > 0:
+                        await asyncio.to_thread(_charge_extra, user_id, result.attempts)
                 except Exception:
                     log.exception("üretim hatası")
                     why = "Canlı üretimde bir sorun oldu, hazır soru kullanıldı."

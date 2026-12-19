@@ -262,7 +262,7 @@ Uçtan uca akış: giriş, kurs, yerleştirme, level, cevap, sonraki level. Yeni
 `contracts/**`, `backend/requirements.txt`, `backend/app/{__init__,main,auth,db,models,orchestrator}.py`, `backend/app/api/{__init__,auth,courses,steps,trace,health}.py`, `backend/app/seed/**`, `backend/tests/{conftest.py,test_api*.py}`.
 
 ### İlk 15 dakika (herkes bunu bekliyor)
-- [ ] **API-1** `contracts/` v1.1'e göre hazır (bölüm 20). Gerçek Pydantic v2 ile yükleniyor mu, örnekler şemaya uyuyor mu: test yaz. `leaf_level()` eşikleri de testte: 39, 40, 79, 80.
+- [x] **API-1** `contracts/` v1.1'e göre hazır (bölüm 20). Gerçek Pydantic v2 ile yükleniyor mu, örnekler şemaya uyuyor mu: test yaz. `leaf_level()` eşikleri de testte: 39, 40, 79, 80.
 - [ ] **API-2** `requirements.txt`, boş `main.py`, `/api/health`. Push et ki Talha-Codex yayına başlasın.
 - [ ] **API-3** `current_user`, `get_session`, `load_history` imzalarını push et (içi sonra dolabilir).
 

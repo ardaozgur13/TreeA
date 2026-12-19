@@ -142,6 +142,7 @@ export async function mockFetch(url: string, init: RequestInit = {}): Promise<Re
 
   if (path === '/auth/demo' && method === 'POST') {
     if (!['jury', 'ayse', 'mehmet'].includes(body.template)) return respond(422, { detail: 'Geçersiz istek.' })
+    if (!body.password) return respond(401, { detail: 'Şifre doğru değil. Yeniden dene.' })
     w = freshWorld(body.template === 'jury' ? 'new' : 'jury')
     save(w)
     return respond(200, session(w))

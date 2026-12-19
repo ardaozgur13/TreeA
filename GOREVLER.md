@@ -176,14 +176,14 @@ Plandaki adımı tasarlayan, kendi taslağını gerçek araçla sınatan ve redd
 `verify(spec, draft)` (Talha-Codex). Hazır değilken testte kabul ve ret döndüren sahte kullan.
 
 ### Görevler
-- [ ] **AI-1** `llm.py`: sağlayıcı ve model `.env`'den (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`). **Async istemci**, 20 saniye sınır, bir yeniden deneme, token sayısı kaydı. Sağlayıcıyı kullanıcına sor, güncel dokümanına bak.
-- [ ] **AI-2** Designer döngüsü. İki zorunlu araç: `get_learner_state`, `check_step`. `check_step` geçtiği anda bitir, modele yeniden sorma. En çok 2 düzeltme.
-- [ ] **AI-3** Her araç çağrısı, ret ve kabul için `emit(TraceEvent)`. Kod çıktısı ya da cevap içeren izde `sensitive=True`.
-- [ ] **AI-4** Talimat kuralları: en çok 8 satır, tek `print`, yalnız standart kütüphane, kavramın kendi etiketlerinden 2-3 yanılgı, sayılar yanılgıları ayıracak seçilsin (2² ile 2×2 aynıdır, 3 kullan), son bağlamlar tekrarlanmasın. Öğrencinin okuyacağı metinler (soru, açılış kartı, ipucu, açıklama) bölüm 5'teki ses tonuna uyar. Bu metinlerde `catalog.forbidden_in()` bir şey bulursa taslak düzeltilir; bu süzgeç Designer'dadır, Verifier kuralları değişmez.
-- [ ] **AI-5** Yedek adımlar: 9 kavramın her biri için 2 doğrulanmış adım, farklı bağlamda. `target_misconception` varsa onu içereni seç. Test: yedek ve yerleştirme metinlerinde `forbidden_in()` boş döner.
-- [ ] **AI-6** Yerleştirme: **İşlemler, Döngüler, Fonksiyonlar, Tahmin**. Gerçek ajana ürettir, Verifier'dan geçir, JSON olarak sakla. Sıra ve kavramlar sahne tarifine bağlı, değiştirme (bölüm 13).
-- [ ] **AI-7** Serbest konu haritası: 8-12 kavram, `supported=False`. Konu metni veri olarak verilir.
-- [ ] **AI-8** **Güvenlik:** Konu metni talimattan ayrı, veri olarak verilir ve 200 karakterle sınırlanır. LLM çıktısı şemayla doğrulanır. Hata mesajı ve iz içinde anahtar, talimat metni ya da ham yanıt görünmez. Kötü niyetli 5 konu metniyle test et.
+- [x] **AI-1** `llm.py`: sağlayıcı ve model `.env`'den (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`). **Async istemci**, 20 saniye sınır, bir yeniden deneme, token sayısı kaydı. Sağlayıcıyı kullanıcına sor, güncel dokümanına bak.
+- [x] **AI-2** Designer döngüsü. İki zorunlu araç: `get_learner_state`, `check_step`. `check_step` geçtiği anda bitir, modele yeniden sorma. En çok 2 düzeltme.
+- [x] **AI-3** Her araç çağrısı, ret ve kabul için `emit(TraceEvent)`. Kod çıktısı ya da cevap içeren izde `sensitive=True`.
+- [x] **AI-4** Talimat kuralları: en çok 8 satır, tek `print`, yalnız standart kütüphane, kavramın kendi etiketlerinden 2-3 yanılgı, sayılar yanılgıları ayıracak seçilsin (2² ile 2×2 aynıdır, 3 kullan), son bağlamlar tekrarlanmasın. Öğrencinin okuyacağı metinler (soru, açılış kartı, ipucu, açıklama) bölüm 5'teki ses tonuna uyar. Bu metinlerde `catalog.forbidden_in()` bir şey bulursa taslak düzeltilir; bu süzgeç Designer'dadır, Verifier kuralları değişmez.
+- [x] **AI-5** Yedek adımlar: 9 kavramın her biri için 2 doğrulanmış adım, farklı bağlamda. `target_misconception` varsa onu içereni seç. Test: yedek ve yerleştirme metinlerinde `forbidden_in()` boş döner.
+- [x] **AI-6** Yerleştirme: **İşlemler, Döngüler, Fonksiyonlar, Tahmin**. Gerçek ajana ürettir, Verifier'dan geçir, JSON olarak sakla. Sıra ve kavramlar sahne tarifine bağlı, değiştirme (bölüm 13).
+- [x] **AI-7** Serbest konu haritası: 8-12 kavram, `supported=False`. Konu metni veri olarak verilir.
+- [x] **AI-8** **Güvenlik:** Konu metni talimattan ayrı, veri olarak verilir ve 200 karakterle sınırlanır. LLM çıktısı şemayla doğrulanır. Hata mesajı ve iz içinde anahtar, talimat metni ya da ham yanıt görünmez. Kötü niyetli 5 konu metniyle test et.
 
 ### Bitti demek için
 - 10 gerçek üretimin sonucu tabloyla yazılı: kavram, deneme sayısı, süre, ret nedeni.

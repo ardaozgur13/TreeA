@@ -19,6 +19,11 @@ with urllib.request.urlopen("http://nginx:8080/api/health", timeout=5) as respon
 sys.exit(0 if all(body.get(k) == "ok" for k in ("api", "db", "runner")) else 1)
 ' 2>/dev/null; then
         echo "API, veritabanı ve runner hazır."
+        # Takım hesapları ve Ayşe/Mehmet şablonu; var olanı bozmaz.
+        docker compose exec -T api python -m app.seed || {
+            echo "Hesaplar ve demo şablonu kurulamadı. .env içindeki şifreleri kontrol edin." >&2
+            exit 1
+        }
         exit 0
     fi
     sleep 2

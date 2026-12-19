@@ -1,7 +1,7 @@
 // Motor Odası: tek bileşen, üç yerde (UI-7). Bilgisayarda sağ panel, telefonda alt çekmece, bir de /motor.
 // Asıl koruma sunucudaki 403'tür; arayüz yalnız can_view_trace true iken düğmeyi çizer.
 import { Activity, EyeOff } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError } from '@/api'
 import { tr } from '@/copy/tr'
 import { cn } from '@/lib/utils'
@@ -12,6 +12,7 @@ import { Button } from './ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from './ui/sheet'
 
 const TRACE_POLL_MS = 3000
+const PAGE_SIZE = 500
 
 function byTime(a: TraceItem, b: TraceItem): number {
   return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
@@ -20,15 +21,41 @@ function byTime(a: TraceItem, b: TraceItem): number {
 export function TraceList({ active = true }: { active?: boolean }) {
   const [items, setItems] = useState<TraceItem[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const cache = useRef(new Map<number, TraceItem>())
+  const lastId = useRef(0)
+  const checked = useRef(0)
+  const busy = useRef(false)
 
   const load = useCallback(async () => {
+    if (busy.current) return
+    busy.current = true
     try {
-      const data = await api<TraceItem[]>('/trace?since=0')
-      setItems([...data].sort(byTime))
+      // Her turda en fazla bir eski sayfayı yeniden kontrol et.
+      const hidden = [...cache.current.values()].filter((item) => item.hidden)
+      const start = hidden.find((item) => item.id > checked.current) ?? hidden[0]
+      let latest = lastId.current
+      let since = start ? start.id - 1 : latest
+      const updates: TraceItem[] = []
+      for (;;) {
+        const page = await api<TraceItem[]>(`/trace?since=${since}`)
+        for (const item of page) {
+          if (cache.current.get(item.id)?.hidden !== item.hidden) updates.push(item)
+        }
+        const end = page.at(-1)?.id ?? since
+        if (start && since === start.id - 1) checked.current = end
+        latest = Math.max(latest, end)
+        if (page.length < PAGE_SIZE || end <= since) break
+        since = latest
+      }
+      lastId.current = latest
+      for (const item of updates) cache.current.set(item.id, item)
+      if (updates.length || !cache.current.size) setItems([...cache.current.values()].sort(byTime))
       setError(null)
     } catch (e) {
       if (e instanceof ApiError && e.status === 403) setError(tr.motor.forbidden)
       else setError(e instanceof ApiError ? e.detail : tr.common.errorUnknown)
+    } finally {
+      busy.current = false
     }
   }, [])
 

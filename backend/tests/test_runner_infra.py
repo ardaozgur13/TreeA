@@ -44,13 +44,14 @@ class InfraTests(unittest.TestCase):
             "docker", "compose", "config", "--no-env-resolution", "--format", "json"
         ], cwd=ROOT)
         services = json.loads(raw)["services"]
-        self.assertEqual(set(services), {"nginx", "api", "runner"})
-        for service in services.values():
+        self.assertEqual(set(services), {"caddy", "nginx", "api", "runner"})
+        for name in ("nginx", "api", "runner"):
+            service = services[name]
             self.assertEqual(Path(service["build"]["context"]).resolve(), ROOT)
         self.assertEqual(services["api"]["build"]["target"], "api")
         self.assertEqual([port["published"] for service in services.values()
-                          for port in service.get("ports", [])], ["80"])
-        self.assertEqual(services["nginx"]["ports"][0]["target"], 8080)
+                          for port in service.get("ports", [])], ["80", "443"])
+        self.assertNotIn("ports", services["nginx"])
         for service in services.values():
             self.assertTrue(service["read_only"])
             self.assertIn("ALL", service["cap_drop"])

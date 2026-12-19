@@ -30,9 +30,12 @@ export function CourseProvider({ children }: { children: ReactNode }) {
   const [state, setStateRaw] = useState<StateResponse | null>(null)
   const [loading, setLoading] = useState<boolean>(!!courseId)
   const [error, setError] = useState<string | null>(null)
-  const inFlight = useRef(false)
+  const inFlight = useRef<{ id: string; again: boolean; result: Promise<StateResponse | null> } | null>(null)
+  const revision = useRef(0)
 
   const setState = useCallback((s: StateResponse) => {
+    revision.current++
+    setLoading(false)
     setStateRaw(s)
     setError(null)
     if (s.course_id !== getSession()?.active_course_id) updateSession({ active_course_id: s.course_id })
@@ -45,19 +48,42 @@ export function CourseProvider({ children }: { children: ReactNode }) {
       setLoading(false)
       return null
     }
-    if (inFlight.current) return null
-    inFlight.current = true
-    try {
-      const s = await api<StateResponse>(`/courses/${encodeURIComponent(id)}/state`)
-      setStateRaw(s)
-      setError(null)
-      return s
-    } catch (e) {
-      setError(e instanceof ApiError ? e.detail : tr.common.errorUnknown)
-      return null
-    } finally {
-      inFlight.current = false
-      setLoading(false)
+    if (inFlight.current?.id === id) {
+      inFlight.current.again = true
+      return inFlight.current.result
+    }
+    const url = `/courses/${encodeURIComponent(id)}/state`
+    const job = { id, again: false, result: run() }
+    inFlight.current = job
+    return job.result
+
+    async function run(): Promise<StateResponse | null> {
+      try {
+        for (;;) {
+          const version = revision.current
+          let data: StateResponse | null = null
+          let message = null
+          try {
+            data = await api<StateResponse>(url)
+          } catch (e) {
+            message = e instanceof ApiError ? e.detail : tr.common.errorUnknown
+          }
+          if (inFlight.current !== job || getSession()?.active_course_id !== id) return null
+          if (job.again) {
+            job.again = false
+            continue
+          }
+          if (version !== revision.current) return null
+          if (data) setStateRaw(data)
+          setError(message)
+          return data
+        }
+      } finally {
+        if (inFlight.current === job) {
+          inFlight.current = null
+          setLoading(false)
+        }
+      }
     }
   }, [])
 
@@ -68,7 +94,9 @@ export function CourseProvider({ children }: { children: ReactNode }) {
   const generating = isGenerating(state)
   useEffect(() => {
     if (!generating) return
-    const t = window.setInterval(() => void reload(), POLL_MS)
+    const t = window.setInterval(() => {
+      if (!inFlight.current) void reload()
+    }, POLL_MS)
     return () => window.clearInterval(t)
   }, [generating, reload])
 

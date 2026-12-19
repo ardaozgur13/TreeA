@@ -12,14 +12,20 @@ from contracts.schemas import CourseRequest, Graph, PlacementRequest, PlacementR
 
 router = APIRouter(prefix="/api/courses")
 
+MAP_LIMIT = "Bu hesapla çıkarılabilecek harita sayısı doldu. Python ve makine öğrenmesi haritası açık."
 MAP_UNAVAILABLE = "Bu konu için şu an harita çıkarılamadı. Biraz sonra yeniden dene."
 
 
-async def _curriculum(topic: str) -> Graph:
-    from app.agents.curriculum import curriculum
+async def _curriculum(topic: str, user_id: str) -> Graph:
+    from app.agents.curriculum import curriculum, is_supported
     from app.llm import LLMError
     try:
-        return await curriculum(topic)
+        if is_supported(topic):
+            return await curriculum(topic)
+        if not await run_in_threadpool(orchestrator.take_llm_budget, user_id):
+            raise HTTPException(status_code=429, detail=MAP_LIMIT)
+        async with orchestrator._slots:
+            return await curriculum(topic)
     except LLMError:
         raise HTTPException(status_code=503, detail=MAP_UNAVAILABLE)
 
@@ -47,7 +53,7 @@ def _create(session: Session, user: User, body: CourseRequest, graph: Graph) -> 
 @router.post("", response_model=StateResponse)
 async def create_course(body: CourseRequest, user: User = Depends(current_user),
                         session: Session = Depends(get_session)):
-    graph = await _curriculum(body.topic.strip())  # LLM beklenirken veritabanı işlemi açık değil
+    graph = await _curriculum(body.topic.strip(), user.id)  # LLM beklenirken veritabanı işlemi açık değil
     return await run_in_threadpool(_create, session, user, body, graph)
 
 

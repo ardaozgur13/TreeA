@@ -68,11 +68,17 @@ def _to_graph(topic: str, text: str) -> Graph:
         Concept(**node.model_dump(), order_index=i) for i, node in enumerate(nodes)])
 
 
+def is_supported(topic: str) -> bool:
+    """Hazır haritası olan konu: model çağrısı gerekmez."""
+    topic = " ".join(topic.split())[:MAX_TOPIC]
+    lowered = topic.replace("İ", "i").replace("I", "ı").lower()
+    return bool(SUPPORTED_TOPIC.search(lowered) or SUPPORTED_TOPIC.search(topic.lower()))
+
+
 async def curriculum(topic: str) -> Graph:
     """Harita döndürür. Model iki kez uygun harita veremezse LLMError fırlatır."""
     topic = " ".join(topic.split())[:MAX_TOPIC]
-    lowered = topic.replace("İ", "i").replace("I", "ı").lower()
-    if SUPPORTED_TOPIC.search(lowered) or SUPPORTED_TOPIC.search(topic.lower()):
+    if is_supported(topic):
         return PYTHON_ML_GRAPH.model_copy(deep=True)
     message = llm.user_message(json.dumps({"konu": topic}, ensure_ascii=False))
     for _ in range(2):

@@ -122,6 +122,50 @@ def test_free_topic_llm_error_is_503(monkeypatch):
     assert r.status_code == 503 and "gizli" not in r.text
 
 
+def test_free_topic_uses_llm_budget_but_ready_map_does_not(monkeypatch):
+    from app.agents import curriculum as cur
+    calls = []
+
+    async def fake(topic):
+        calls.append(topic)
+        return cur.PYTHON_ML_GRAPH
+    monkeypatch.setattr(cur, "curriculum", fake)
+    with TestClient(create_app()) as c:
+        s = c.post("/api/auth/demo", json={"template": "jury"}).json()
+        h = {"Authorization": f"Bearer {s['token']}"}
+        from app.auth import decode_token
+        uid = decode_token(s["token"])
+        assert c.post("/api/courses", json={"topic": "Gitar akorları"}, headers=h).status_code == 200
+        with Session(engine) as db:
+            u = db.get(User, uid)
+            assert u.llm_calls == 1
+            u.llm_calls = orchestrator.LLM_CALL_LIMIT
+            db.add(u)
+            db.commit()
+        assert c.post("/api/courses", json={"topic": "Gitar akorları"}, headers=h).status_code == 429
+        assert c.post("/api/courses", json={"topic": "Python"}, headers=h).status_code == 200
+    assert calls == ["Gitar akorları", "Python"]
+
+
+def test_expired_step_does_not_call_the_model(monkeypatch):
+    from datetime import timedelta
+    calls = []
+
+    async def fake_design(spec, state, emit):
+        calls.append(spec.idx)
+        return DesignResult(step=None, attempts=1)
+    monkeypatch.setattr(orchestrator, "_design", fake_design)
+    monkeypatch.setattr(orchestrator, "STALE_AFTER", timedelta(0))
+    with TestClient(create_app()) as c:
+        s = c.post("/api/auth/demo", json={"template": "jury"}).json()
+        h = {"Authorization": f"Bearer {s['token']}"}
+        st = c.post("/api/courses", json={"topic": "Python", "step_count": 2}, headers=h).json()
+        c.post(f"/api/courses/{st['course_id']}/placement", json={"answers": []}, headers=h)
+        c.portal.call(orchestrator.wait_all)
+        st = c.get(f"/api/courses/{st['course_id']}/state", headers=h).json()
+    assert calls == [] and {x["status"] for x in st["active_steps"]} == {"fallback"}
+
+
 def test_profile_route_mounted():
     with TestClient(create_app()) as c:
         s = c.post("/api/auth/demo", json={"template": "jury"}).json()

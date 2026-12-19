@@ -252,7 +252,7 @@ def _read_job(level_id: str):
         return user.id, steps
 
 
-def _take_llm_budget(user_id: str) -> bool:
+def take_llm_budget(user_id: str) -> bool:
     with Session(engine) as s:
         res = s.execute(update(User).where(User.id == user_id, User.llm_calls < LLM_CALL_LIMIT)
                      .values(llm_calls=User.llm_calls + 1))
@@ -281,33 +281,49 @@ def _save_result(user_id: str, level_id: str, step_id: str, result: Optional[Des
         s.commit()
 
 
+def _still_waiting(step_id: str) -> bool:
+    """Sırada beklerken yedeğe dönmüş ya da süresi dolmuş adım için model çağrılmaz."""
+    with Session(engine) as s:
+        step = s.get(Step, step_id)
+        return (step is not None and step.status == "generating" and step.generating_since is not None
+                and as_utc(step.generating_since) > utcnow() - STALE_AFTER)
+
+
 async def generate_level(level_id: str) -> None:
     job = await asyncio.to_thread(_read_job, level_id)
-    if job is None:
+    if job is None or not job[1]:
         return
     user_id, steps = job
-    for step_id, spec in steps:
-        result: Optional[DesignResult] = None
-        why = "Canlı üretim denetimden geçmedi, hazır soru kullanıldı."
-        if not await asyncio.to_thread(_take_llm_budget, user_id):
-            why = "Kullanıcının LLM çağrı sınırı doldu, hazır soru kullanıldı."
-        else:
-            async with _slots:
-                try:
-                    state = await asyncio.to_thread(_state_for_level, level_id)
-                    result = await _design(spec, state, _emitter(user_id, level_id, step_id))
-                    # Soru başına çağrı: her deneme bir, öğrenci durumunu okuma bir (attempts + 1).
-                    # Bütçeden 1 baştan alındı; kalan attempts kadar eklenir.
-                    if result is not None and result.attempts > 0:
-                        await asyncio.to_thread(_charge_extra, user_id, result.attempts)
-                except Exception:
-                    log.exception("üretim hatası")
-                    why = "Canlı üretimde bir sorun oldu, hazır soru kullanıldı."
-                    result = None
+    # İlk soru tek başına üretilir; sonrakiler onun bağlamını görür ve birlikte üretilir.
+    # Hepsi sırayla üretilseydi 4 soruluk level'da sonuncusu 60 saniye sınırına takılırdı.
+    await _generate_step(user_id, level_id, *steps[0])
+    await asyncio.gather(*(_generate_step(user_id, level_id, *step) for step in steps[1:]))
+
+
+async def _generate_step(user_id: str, level_id: str, step_id: str, spec: PlanStep) -> None:
+    result: Optional[DesignResult] = None
+    why = "Canlı üretim denetimden geçmedi, hazır soru kullanıldı."
+    async with _slots:
         try:
-            await asyncio.to_thread(_save_result, user_id, level_id, step_id, result, why)
+            if not await asyncio.to_thread(_still_waiting, step_id):
+                why = "Üretim sırası 60 saniyeyi geçti, hazır soru kullanıldı."
+            elif not await asyncio.to_thread(take_llm_budget, user_id):
+                why = "Kullanıcının LLM çağrı sınırı doldu, hazır soru kullanıldı."
+            else:
+                state = await asyncio.to_thread(_state_for_level, level_id)
+                result = await _design(spec, state, _emitter(user_id, level_id, step_id))
+                # Soru başına çağrı: her deneme bir, öğrenci durumunu okuma bir (attempts + 1).
+                # Bütçeden 1 baştan alındı; kalan attempts kadar eklenir.
+                if result is not None and result.attempts > 0:
+                    await asyncio.to_thread(_charge_extra, user_id, result.attempts)
         except Exception:
-            log.exception("adım kaydedilemedi")
+            log.exception("üretim hatası")
+            why = "Canlı üretimde bir sorun oldu, hazır soru kullanıldı."
+            result = None
+    try:
+        await asyncio.to_thread(_save_result, user_id, level_id, step_id, result, why)
+    except Exception:
+        log.exception("adım kaydedilemedi")
 
 
 def _state_for_level(level_id: str) -> LearnerState:

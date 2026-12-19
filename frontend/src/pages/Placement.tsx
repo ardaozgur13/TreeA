@@ -38,6 +38,7 @@ export function Placement() {
       setState(s)
       navigate('/', { replace: true })
     } catch (e) {
+      if (e instanceof ApiError && e.status === 409 && (await reload())?.status === 'active') return
       setSendError(e instanceof ApiError ? e.detail : tr.common.errorUnknown)
     } finally {
       setBusy(false)

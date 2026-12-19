@@ -1,0 +1,10 @@
+# HTTPS kapısı. SITE_ADDRESS bir alan adıysa sertifika kendiliğinden alınır ve yenilenir,
+# http istekleri https'e yönlenir. ":80" ise (yerel deneme) yalnız HTTP açılır.
+{
+	admin off
+}
+
+{$SITE_ADDRESS} {
+	header Strict-Transport-Security "max-age=86400"
+	reverse_proxy nginx:8080
+}

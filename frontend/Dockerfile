@@ -7,7 +7,7 @@ COPY frontend/ ./
 ENV VITE_MOCK=0
 RUN npm run build
 
-FROM nginx:stable-alpine
+FROM nginx:1.30.9-alpine
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /src/frontend/dist/ /srv/www/
 USER nginx

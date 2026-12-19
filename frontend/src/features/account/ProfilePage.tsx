@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
 import { tr } from "@/copy/tr"
+import { useCourse } from "@/course"
+import { updateSession } from "@/session"
 import { useTheme } from "@/theme"
 import type { ProfilePatch, ProfileResponse } from "@/types"
 import { AccountPage, Counter } from "./AccountPage"
@@ -20,7 +22,7 @@ const row = "flex min-h-12 items-center justify-between gap-2 font-bold"
 
 function Appearance() {
   const { theme, setTheme, winter, setWinter } = useTheme()
-  return <Card>
+  return <Card className="p-4">
     <fieldset className="min-w-0">
       <legend className="mb-2 text-lg font-bold">{t.appearance}</legend>
       <div className="grid grid-cols-3 rounded-2xl bg-surface-2 p-1">
@@ -52,6 +54,7 @@ function Editor({ data, update }: { data: ProfileResponse; update: (p: ProfileRe
   const [error, setError] = useState("")
   const [saved, setSaved] = useState(false)
   const edit = useRef<HTMLDivElement>(null)
+  const { reload } = useCourse()
 
   async function save(event: FormEvent) {
     event.preventDefault()
@@ -72,6 +75,8 @@ function Editor({ data, update }: { data: ProfileResponse; update: (p: ProfileRe
         body: JSON.stringify(patch),
       })
       update(result)
+      updateSession({ display_name: result.display_name })
+      void reload() // üst çubuktaki ad ve simge de yenilensin
       setSaved(true)
       setEditing(false)
       requestAnimationFrame(() => edit.current?.querySelector("button")?.focus())
@@ -141,7 +146,7 @@ export function ProfilePage() {
         <Counter label={t.badge} value={data.badges.filter(b => b.earned).length} />
       </div>
       <Appearance />
-      <Card className="divide-y divide-line">
+      <Card className="divide-y divide-line px-4 py-2">
         <Editor data={data} update={update} />
         {data.step_count !== null && <p className={row}>
           {t.length}<span className="text-muted">{t.questions(data.step_count)}</span>

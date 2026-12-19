@@ -48,7 +48,7 @@ export function BadgesPage() {
           )
         })}
       </fieldset>
-      <Card aria-live="polite">
+      <Card aria-live="polite" className="p-4">
         {selected ? <>
           <h2 className="text-lg font-bold">{selected.name}</h2>
           <p className="text-muted">{selected.condition}</p>

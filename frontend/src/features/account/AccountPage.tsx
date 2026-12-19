@@ -28,26 +28,26 @@ type Content = (data: ProfileResponse, update: (data: ProfileResponse) => void) 
 export function AccountPage({ children }: { children: Content }) {
   const { profile, setProfile, failed, retry } = useProfile()
   return (
-    <main className="mx-auto w-full min-w-0 max-w-xl space-y-4 p-4 text-text [overflow-wrap:anywhere]">
+    <div className="mx-auto w-full min-w-0 max-w-xl space-y-4 p-4 text-text [overflow-wrap:anywhere]">
       {failed ? (
-        <Card className="space-y-3">
+        <Card className="space-y-3 p-4">
           <p role="alert">{tr.account.loadError}</p>
           <Button onClick={retry}>{tr.common.retry}</Button>
         </Card>
       ) : profile ? children(profile, setProfile) : (
-        <Card role="status" className="space-y-4 motion-safe:animate-pulse">
+        <Card role="status" className="space-y-4 p-4 motion-safe:animate-pulse">
           <span className="sr-only">{tr.common.loading}</span>
           <div className="h-6 w-1/2 rounded-full bg-surface-2" />
           <div className="h-24 rounded-xl bg-surface-2" />
         </Card>
       )}
-    </main>
+    </div>
   )
 }
 
 export function Counter({ value, label }: { value: number | string; label: string }) {
   return (
-    <Card>
+    <Card className="p-4">
       <strong className="text-2xl font-extrabold tabular-nums">{value}</strong>
       <p className="text-sm text-muted">{label}</p>
     </Card>

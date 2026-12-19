@@ -230,7 +230,7 @@ Hepsi saf: veritabanı, ağ, saat ve rastgelelik yok. Girdiyi değiştirme, yeni
 - [x] **OG-3** **Sahne testi:** bölüm 13'teki tarif birebir oynanır. 3. level'ın son adımı `functions`, Ayşe'nin 4. level'ı `functions`, Mehmet'inki `linear_prediction`, yönleri ters.
 - [x] **OG-4** `stats.py` ve 12 rozet. Saat farkı için sabit UTC+3 kullan (slim imajda saat dilimi verisi yok).
 - [x] **OG-5** `api/me.py`. Ad 2-24 karakter, avatar yalnız `catalog.AVATARS`. Yanıtta puan yok: yaprak `contracts.schemas.leaf_level()` ile hesaplanır, `can_view_trace` hesabın rolünden gelir (`TRACE_ROLES`).
-- [ ] **OG-6** Üç ekran (bölüm 6 ve `docs/gorseller/4-ilerleme-rozet-profil.png`). İlerlemede puan grafiği yerine kavram başına `<Leaves>`. Seri yalnız burada, sade bir satır. Profilde Motor Odası satırı `can_view_trace` false iken hiç çizilmez. Görünüm için `components/ui`, metin için `tr.ts`.
+- [x] **OG-6** Üç ekran (bölüm 6 ve `docs/gorseller/4-ilerleme-rozet-profil.png`). İlerlemede puan grafiği yerine kavram başına `<Leaves>`. Seri yalnız burada, sade bir satır. Profilde Motor Odası satırı `can_view_trace` false iken hiç çizilmez. Görünüm için `components/ui`, metin için `tr.ts`.
 - [x] **OG-7** **Güvenlik:** `PATCH /api/me` yalnız oturumdaki kullanıcıyı değiştirir. Bilinmeyen alan 422 döner. Adda kontrol karakteri ve HTML etiketi kabul edilmez. `role` gibi alanların gönderilmesi test edilir.
 
 ### Bitti demek için

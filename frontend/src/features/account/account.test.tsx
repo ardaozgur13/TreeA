@@ -2,13 +2,16 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes, useNavigationType } from "react-router-dom"
+import type { ReactNode } from "react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { api } from "@/api"
 import { tr } from "@/copy/tr"
+import { CourseProvider } from "@/course"
+import { ThemeProvider } from "@/theme"
 import type { ProfileResponse } from "@/types"
 import { BadgesPage, ProfilePage, ProgressPage } from "./index"
 
-vi.mock("@/api", () => ({ api: vi.fn() }))
+vi.mock("@/api", async original => ({ ...await original<typeof import("@/api")>(), api: vi.fn() }))
 const request = vi.mocked(api)
 const t = tr.account
 const empty: ProfileResponse = {
@@ -24,8 +27,11 @@ const empty: ProfileResponse = {
 beforeEach(() => { request.mockReset().mockResolvedValue(empty) })
 afterEach(cleanup)
 
+const shell = ({ children }: { children: ReactNode }) =>
+  <ThemeProvider><CourseProvider>{children}</CourseProvider></ThemeProvider>
+
 function show(Page = ProfilePage) {
-  return render(<MemoryRouter><Page /></MemoryRouter>)
+  return render(<MemoryRouter><Page /></MemoryRouter>, { wrapper: shell })
 }
 
 it("boş hesapta üç ekranı açar ve öğrenciye motor bağlantısı vermez", async () => {
@@ -124,7 +130,7 @@ it("çıkışta oturumu temizleyip geçmiş kaydını değiştirir", async () =>
       <Route path="/profil" element={<ProfilePage />} />
       <Route path="/giris" element={<Login />} />
     </Routes>
-  </MemoryRouter>)
+  </MemoryRouter>, { wrapper: shell })
   fireEvent.click(await screen.findByText(t.logout))
   await screen.findByText("REPLACE")
   expect(sessionStorage.length).toBe(0)

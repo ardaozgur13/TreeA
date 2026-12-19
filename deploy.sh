@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+git pull --ff-only
+docker compose build
+docker compose up -d --remove-orphans
+for attempt in $(seq 1 30); do
+    if docker compose exec -T api python -c '
+import json, sys, urllib.request
+with urllib.request.urlopen("http://nginx:8080/api/health", timeout=5) as response:
+    body = json.load(response)
+sys.exit(0 if all(body.get(k) == "ok" for k in ("api", "db", "runner")) else 1)
+' 2>/dev/null; then
+        echo "API, veritabanı ve runner hazır."
+        exit 0
+    fi
+    sleep 2
+done
+echo "Sağlık kontrolü zaman aşımına uğradı." >&2
+exit 1

@@ -1,0 +1,52 @@
+services:
+  nginx:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on: [api]
+    ports: ["80:8080"]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: api
+    depends_on: [runner]
+    user: "10001:10001"
+    env_file: .env
+    environment:
+      TREEWAY_DB: /data/treeway.db
+      TREEWAY_ENV: prod
+      RUNNER_NUMPY: "0"
+    volumes:
+      - database:/data
+      - socket:/run/treeway:ro
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  runner:
+    build:
+      context: .
+      dockerfile: runner/Dockerfile
+    user: "10001:10001"
+    network_mode: none
+    volumes:
+      - socket:/run/treeway
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 512m
+    cpus: 0.5
+    restart: unless-stopped
+
+volumes:
+  database:
+  socket:

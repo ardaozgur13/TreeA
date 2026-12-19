@@ -1,0 +1,50 @@
+import json
+import shutil
+import subprocess
+import threading
+import unittest
+from http.client import HTTPConnection
+from http.server import HTTPServer
+from pathlib import Path
+
+from runner.dev_health import HealthHandler
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class InfraTests(unittest.TestCase):
+    def test_development_health_only(self):
+        with HTTPServer(("127.0.0.1", 0), HealthHandler) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                for path, expected in [("/api/health", 200), ("/api/trace", 404)]:
+                    client = HTTPConnection(*server.server_address, timeout=2)
+                    client.request("GET", path)
+                    response = client.getresponse()
+                    self.assertEqual(response.status, expected)
+                    if expected == 200:
+                        self.assertEqual(json.load(response), {
+                            "api": "ok", "db": "missing", "runner": "missing"
+                        })
+                    client.close()
+            finally:
+                server.shutdown()
+                thread.join()
+
+    @unittest.skipUnless(shutil.which("docker"), "Docker CLI yok")
+    def test_compose_config(self):
+        raw = subprocess.check_output([
+            "docker", "compose", "config", "--no-env-resolution", "--format", "json"
+        ], cwd=ROOT)
+        services = json.loads(raw)["services"]
+        self.assertEqual(set(services), {"nginx", "api", "runner"})
+        for service in services.values():
+            self.assertEqual(Path(service["build"]["context"]).resolve(), ROOT)
+        self.assertEqual(services["api"]["build"]["target"], "api")
+        self.assertEqual(services["nginx"]["ports"][0]["published"], "80")
+        mounts = {v["target"]: v for v in services["api"]["volumes"]}
+        self.assertEqual(mounts["/data"]["type"], "volume")
+        self.assertTrue(mounts["/run/treeway"]["read_only"])
+        self.assertEqual(mounts["/run/treeway"]["source"],
+                         services["runner"]["volumes"][0]["source"])

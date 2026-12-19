@@ -1,7 +1,7 @@
 """Token mağazası: rozet ödülleri, ön ad ve simge satın alma, kuşanma; level uzunluğu ayarı.
 
-Token yalnız rozetten gelir. Bakiye saklanmaz, her seferinde hesaplanır:
-kazanılan rozetlerin ödülü - satın alımların fiyatı. contracts/ dondurulduğu için şemalar burada.
+Token üç yoldan gelir: her doğru cevap, hatasız biten level ve kazanılan rozet. Yanlış cevap token düşürmez.
+Bakiye saklanmaz, her seferinde hesaplanır: kazanılan - satın alımların fiyatı. contracts/ dondurulduğu için şemalar burada.
 """
 from typing import Literal
 
@@ -14,7 +14,7 @@ from sqlmodel import Session, select
 from app import orchestrator
 from app.auth import active_course, current_user, load_history
 from app.db import get_session
-from app.models import Purchase, User
+from app.models import Attempt, Course, Level, Purchase, Step, User
 from contracts.schemas import Request
 
 router = APIRouter(prefix="/api")
@@ -27,6 +27,8 @@ BADGE_REWARDS: dict[str, int] = {
     "on_yaprak": 25, "ulu_cinar": 50,
 }
 DEFAULT_REWARD = 10
+CORRECT_REWARD = 2   # her doğru cevap
+PERFECT_BONUS = 5    # bütün soruları doğru biten level
 
 # Ön adlar: (anahtar, görünen ad, fiyat)
 TITLES: list[tuple[str, str, int]] = [
@@ -61,6 +63,10 @@ class ShopItem(BaseModel):
 class ShopResponse(BaseModel):
     tokens: int
     earned: int
+    from_answers: int = 0  # doğru cevaplar ve hatasız level'lardan
+    from_badges: int = 0
+    correct_reward: int = CORRECT_REWARD
+    perfect_bonus: int = PERFECT_BONUS
     spent: int
     title: str | None = None  # kuşanılan ön adın görünen adı
     avatar: str
@@ -87,8 +93,27 @@ def reward(key: str) -> int:
     return BADGE_REWARDS.get(key, DEFAULT_REWARD)
 
 
-def _earned(session: Session, user: User) -> int:
+def _from_badges(session: Session, user: User) -> int:
     return sum(reward(b.key) for b in orchestrator.badge_list(load_history(session, user)) if b.earned)
+
+
+def _from_answers(session: Session, user: User) -> int:
+    correct = session.exec(select(func.count()).select_from(Attempt)
+                           .where(Attempt.user_id == user.id, Attempt.correct == True)).one()  # noqa: E712
+    # Hatasız level: bitmiş ve her adımı doğru cevaplanmış level.
+    done = session.exec(select(Level.id).join(Course, Course.id == Level.course_id)
+                        .where(Course.user_id == user.id, Level.status == "done")).all()
+    perfect = 0
+    for level_id in done:
+        steps = session.exec(select(Step.id).where(Step.level_id == level_id)).all()
+        right = session.exec(select(func.count()).select_from(Attempt).where(
+            Attempt.user_id == user.id, Attempt.correct == True, Attempt.step_id.in_(steps))).one()  # noqa: E712
+        perfect += bool(steps) and right >= len(steps)
+    return correct * CORRECT_REWARD + perfect * PERFECT_BONUS
+
+
+def _earned(session: Session, user: User) -> int:
+    return _from_badges(session, user) + _from_answers(session, user)
 
 
 def _spent(session: Session, user: User) -> int:
@@ -105,14 +130,16 @@ def title_name(user: User) -> str | None:
 
 
 def shop_response(session: Session, user: User) -> ShopResponse:
-    earned, spent, owned = _earned(session, user), _spent(session, user), _owned(session, user)
+    badges, answers = _from_badges(session, user), _from_answers(session, user)
+    earned, spent, owned = badges + answers, _spent(session, user), _owned(session, user)
     course = active_course(session, user)
     items = [ShopItem(kind="avatar", key=a, price=0, owned=True, equipped=user.avatar == a) for a in FREE_AVATARS]
     items += [ShopItem(kind="avatar", key=a, price=p, owned=("avatar", a) in owned, equipped=user.avatar == a)
               for a, p in AVATAR_PRICES]
     items += [ShopItem(kind="title", key=k, name=n, price=p, owned=("title", k) in owned, equipped=user.title == k)
               for k, n, p in TITLES]
-    return ShopResponse(tokens=max(0, earned - spent), earned=earned, spent=spent, title=title_name(user),
+    return ShopResponse(tokens=max(0, earned - spent), earned=earned, spent=spent, from_answers=answers,
+                        from_badges=badges, title=title_name(user),
                         avatar=user.avatar, step_count=course.step_count if course else None,
                         badge_rewards={**BADGE_REWARDS}, items=items)
 

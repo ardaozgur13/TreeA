@@ -49,7 +49,7 @@ export const tr = {
     xpAria: (n: number) => `Toplam ${n} XP`,
     tokenAria: (n: number) => `${n} token, mağazaya git`,
     tokenTitle: 'Token',
-    tokenHelp: 'Rozet kazandıkça token gelir. Mağazada ön ad ve profil simgesi almak için harcanır.',
+    tokenHelp: 'Her doğru cevap 2 token, hatasız biten level 5 token daha, her rozet de ayrıca token kazandırır. Yanlış cevap token düşürmez. Tokenları mağazada ön ad ve profil simgesi almak için harcarsın.',
     profileAria: (name: string) => `${name}, profile git`,
   },
 
@@ -305,7 +305,7 @@ export const tr = {
 
   shop: {
     title: 'Mağaza',
-    subtitle: 'Rozetlerden kazandığın tokenlarla ön ad ve profil simgesi al.',
+    subtitle: 'Doğru cevaplardan, hatasız level\'lardan ve rozetlerden kazandığın tokenlarla ön ad ve profil simgesi al.',
     titles: 'Ön adlar',
     titlesHelp: 'Seçtiğin ön ad adının önünde görünür.',
     avatars: 'Profil simgeleri',
@@ -317,6 +317,7 @@ export const tr = {
     remove: 'Ön adı kaldır',
     bought: (name: string) => `${name} senin oldu.`,
     notEnough: (n: number) => `${n} token daha gerekiyor.`,
+    earnedFrom: (answers: number, badges: number) => `${answers} token sorulardan, ${badges} token rozetlerden`,
     preview: (title: string, name: string) => `${title} ${name}`,
     loadError: 'Mağaza yüklenemedi.',
   },

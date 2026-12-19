@@ -3,7 +3,7 @@
 import { TreePine } from 'lucide-react'
 import { motion } from 'motion/react'
 import { tr } from '@/copy/tr'
-import { rewardOf, useShop } from '@/lib/shop'
+import { levelTokens, useShop } from '@/lib/shop'
 import { TokenCoin } from './TokenCoin'
 import { useTheme } from '@/theme'
 import type { Badge, ConceptChange, LevelSummary } from '@/types'
@@ -81,7 +81,7 @@ export function LevelSummaryView({ summary, badges, onDone }: Props) {
       <div className="grid grid-cols-2 gap-3">
         <Card className="flex flex-col gap-1 p-5">
           <span className="text-base text-muted">{tr.summary.tokenLabel}</span>
-          <span className="flex items-center gap-2 text-3xl font-extrabold"><TokenCoin size={30} />{tr.summary.tokens(badges.reduce((n, b) => n + rewardOf(shop, b.key), 0))}</span>
+          <span className="flex items-center gap-2 text-3xl font-extrabold"><TokenCoin size={30} />{tr.summary.tokens(levelTokens(shop, summary.correct, summary.total, badges.map((b) => b.key)))}</span>
         </Card>
         <Card className="flex flex-col gap-1 p-5">
           <span className="text-base text-muted">{tr.summary.correctLabel}</span>

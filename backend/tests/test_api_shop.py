@@ -11,6 +11,7 @@ from app.db import engine, init_db
 from app.main import create_app
 from app.models import Purchase, User
 from contracts.schemas import Badge
+from tests.test_api_flow import client  # noqa: F401  fixture
 
 
 def _badges(*earned):
@@ -80,3 +81,19 @@ def test_title_column_added_to_old_database():
     with engine.begin() as conn:
         cols = {row[1] for row in conn.execute(text("PRAGMA table_info(users)"))}
     assert "title" in cols
+
+
+
+def test_correct_answers_and_perfect_level_earn_tokens(client, monkeypatch):
+    """İki soruluk level: hepsi doğru = 2x2 + 5 bonus = 9; ikinci level hepsi yanlış = 0. Yanlış token düşürmez."""
+    from tests.test_api_flow import auth, demo, do_placement, play_level, start_course
+    monkeypatch.setattr(orchestrator, "badge_list", _badges())  # rozet ödülünü ayır
+    h = auth(demo(client).json()["token"])
+    st = start_course(client, h)
+    do_placement(client, h, st)
+    play_level(client, h, st["course_id"], correct=True, tag="a")
+    s = client.get("/api/shop", headers=h).json()
+    assert s["from_answers"] == 2 * shop.CORRECT_REWARD + shop.PERFECT_BONUS and s["tokens"] == 9
+    play_level(client, h, st["course_id"], correct=False, tag="b")
+    s = client.get("/api/shop", headers=h).json()
+    assert s["from_answers"] == 9 and s["from_badges"] == 0

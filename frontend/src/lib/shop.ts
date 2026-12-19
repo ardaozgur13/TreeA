@@ -14,6 +14,10 @@ export interface ShopItem {
 export interface Shop {
   tokens: number
   earned: number
+  from_answers: number
+  from_badges: number
+  correct_reward: number
+  perfect_bonus: number
   spent: number
   title: string | null
   avatar: string
@@ -63,6 +67,13 @@ export function useShop(key: unknown = null): Shop | null {
     void refreshShop()
   }, [key])
   return shop
+}
+
+/** Bir level'ın kazandırdığı token: doğru cevaplar, hatasızsa bonus, yeni rozetler. */
+export function levelTokens(shop: Shop | null, correct: number, total: number, badgeKeys: string[]): number {
+  const perCorrect = shop?.correct_reward ?? 2
+  const bonus = total > 0 && correct >= total ? shop?.perfect_bonus ?? 5 : 0
+  return correct * perCorrect + bonus + badgeKeys.reduce((n, k) => n + rewardOf(shop, k), 0)
 }
 
 export function rewardOf(shop: Shop | null, badgeKey: string): number {

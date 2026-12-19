@@ -4,12 +4,12 @@ import { afterEach, expect, it } from 'vitest'
 import { setFetcher } from '@/api'
 import { tr } from '@/copy/tr'
 import { CourseProvider } from '@/course'
-import { resetShop } from '@/lib/shop'
+import { levelTokens, resetShop } from '@/lib/shop'
 import { Shop } from '@/pages/Shop'
 import { ThemeProvider } from '@/theme'
 
 const base = {
-  tokens: 20, earned: 20, spent: 0, title: null, avatar: 'sprout', step_count: 2, badge_rewards: {},
+  tokens: 20, earned: 20, from_answers: 10, from_badges: 10, correct_reward: 2, perfect_bonus: 5, spent: 0, title: null, avatar: 'sprout', step_count: 2, badge_rewards: {},
   items: [
     { kind: 'avatar', key: 'sprout', name: null, price: 0, owned: true, equipped: true },
     { kind: 'avatar', key: 'crown', name: null, price: 50, owned: false, equipped: false },
@@ -39,4 +39,12 @@ it('yetecek tokenla ön ad alır, yetmeyen ürünün düğmesi kapalıdır', asy
   await screen.findByText(tr.shop.bought('Robot'))
   expect(calls).toContain('POST /api/shop/buy')
   expect(screen.getByText(tr.account.tokens(0))).toBeTruthy()
+})
+
+it('level tokenı: doğru başına 2, hatasızsa 5 bonus, rozet ödülü eklenir', () => {
+  const shop = { ...base, badge_rewards: { ilk_filiz: 5 } } as unknown as Parameters<typeof levelTokens>[0]
+  expect(levelTokens(shop, 2, 2, [])).toBe(9)
+  expect(levelTokens(shop, 1, 2, [])).toBe(2)
+  expect(levelTokens(shop, 0, 2, [])).toBe(0)
+  expect(levelTokens(shop, 2, 2, ['ilk_filiz'])).toBe(14)
 })

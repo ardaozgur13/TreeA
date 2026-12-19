@@ -72,6 +72,7 @@ export function Shop() {
         <div>
           <h1 className="text-3xl font-extrabold">{t.title}</h1>
           <p className="mt-1 text-base text-muted">{t.subtitle}</p>
+          <p className="mt-1 text-sm font-bold text-muted">{t.earnedFrom(shop.from_answers, shop.from_badges)}</p>
         </div>
         <p className="inline-flex items-center gap-2 rounded-full border-2 border-line bg-surface px-4 py-2 text-lg font-extrabold">
           <TokenCoin size={26} />{tr.account.tokens(shop.tokens)}

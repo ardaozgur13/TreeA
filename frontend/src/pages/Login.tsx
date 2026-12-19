@@ -4,7 +4,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { api, ApiError, json } from '@/api'
 import { Mascot } from '@/components/Mascot'
 import { Button } from '@/components/ui/button'
-import { DecoratedPine, SnowGround, Snowflakes } from '@/components/Winter'
+import { DecoratedPine } from '@/components/Winter'
 import { tr } from '@/copy/tr'
 import { getSession, setSession } from '@/session'
 import { useTheme } from '@/theme'
@@ -58,7 +58,6 @@ export function Login() {
 
   return (
     <main className="relative flex min-h-dvh flex-col">
-      <Snowflakes />
       <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8">
         <div className="flex items-end justify-center gap-1">
           <DecoratedPine size={180} />
@@ -123,7 +122,6 @@ export function Login() {
           </form>
         </div>
       </div>
-      <SnowGround />
     </main>
   )
 }

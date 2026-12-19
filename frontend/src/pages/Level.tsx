@@ -35,6 +35,11 @@ export function Level() {
   const [sendError, setSendError] = useState<string | null>(null)
   const [result, setResult] = useState<Answered | null>(null)
   const [hint, setHint] = useState<string | null>(null)
+  const hintRef = useRef<HTMLDivElement>(null)
+  // İpucu açılınca alttaki sabit düğme çubuğunun arkasında kalmasın.
+  useEffect(() => {
+    if (hint) hintRef.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [hint])
   const [hintBusy, setHintBusy] = useState(false)
   const [exitOpen, setExitOpen] = useState(false)
 
@@ -236,7 +241,7 @@ export function Level() {
           />
 
           {hint && phase === 'question' && (
-            <div className="flex items-start gap-3" role="note" aria-live="polite">
+            <div ref={hintRef} className="flex scroll-mb-60 items-start gap-3" role="note" aria-live="polite">
               <Mascot pose="thinking" size={64} />
               <Card className="relative flex-1 p-4">
                 <p className="whitespace-pre-wrap text-base">{hint}</p>

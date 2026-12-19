@@ -39,6 +39,21 @@
   --code-kw: #9d8cff;
   --code-num: #ffc24d;
   --code-str: #7fdcaa;
+
+  /* Ana sayfa sahnesi: gökyüzü, bulut, tepeler, ağaçlar ve koyu yeşil "Devam et" kartı */
+  --sky-top: #e3f4cf;
+  --sky-bottom: #f8f8fc;
+  --cloud: #ffffff;
+  --hill-far: #b9e29a;
+  --hill-mid: #8fcd62;
+  --hill-near: #6bb846;
+  --crown: #5fb84a;
+  --crown-dark: #3e9a36;
+  --hero-from: #22502d;
+  --hero-to: #143a1f;
+  --hero-text: #f3fbef;
+  --hero-muted: #c4dfc0;
+  --node-idle: #e7e5f3;
 }
 
 [data-theme='dark'] {
@@ -78,4 +93,18 @@
   --code-kw: #a998ff;
   --code-num: #ffc24d;
   --code-str: #7fdcaa;
+
+  --sky-top: #1a2c2b;
+  --sky-bottom: #14132a;
+  --cloud: #2a2750;
+  --hill-far: #1d3532;
+  --hill-mid: #22433a;
+  --hill-near: #285240;
+  --crown: #2f6b4b;
+  --crown-dark: #23543a;
+  --hero-from: #1d4029;
+  --hero-to: #11271b;
+  --hero-text: #f3fbef;
+  --hero-muted: #b4d2b0;
+  --node-idle: #2a2750;
 }

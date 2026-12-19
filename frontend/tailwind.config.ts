@@ -26,6 +26,9 @@ export default {
         pine: v('pine'),
         'code-bg': v('code-bg'),
         'code-text': v('code-text'),
+        'hero-text': v('hero-text'),
+        'hero-muted': v('hero-muted'),
+        'node-idle': v('node-idle'),
       },
       fontFamily: {
         sans: ['"Nunito Variable"', 'system-ui', 'sans-serif'],

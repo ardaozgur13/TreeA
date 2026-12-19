@@ -1,0 +1,1085 @@
+{
+ "intro_cards": {
+  "integer_division": "Kısa bir hatırlatma: / ondalıklı böler, // tam bölümü verir, % ise kalanı.",
+  "left_to_right": "Kısa bir hatırlatma: Çarpma ve bölme, toplama ve çıkarmadan önce yapılır.",
+  "best_branch_wins": "Kısa bir hatırlatma: Python koşullara yukarıdan aşağı bakar ve ilk doğru olanda durur.",
+  "all_branches_run": "Kısa bir hatırlatma: Bir if - elif zincirinde en çok bir dal çalışır.",
+  "off_by_one": "Kısa bir hatırlatma: range ve dilimlerde bitiş değeri dahil değildir.",
+  "last_value_only": "Kısa bir hatırlatma: += eskisinin üstüne ekler, = ise eskisinin yerine yazar.",
+  "aliasing": "Kısa bir hatırlatma: b = a yazınca yeni liste oluşmaz, iki ad aynı listeyi gösterir.",
+  "inplace_returns_none": "Kısa bir hatırlatma: Bazı metotlar listeyi yerinde değiştirir, bazıları yeni bir liste verir.",
+  "mutable_default": "Kısa bir hatırlatma: Varsayılan değer, fonksiyon tanımlanırken bir kez oluşur.",
+  "iterates_values": "Kısa bir hatırlatma: Sözlükte for ile dolaşınca anahtarlar gelir.",
+  "assignment_appends": "Kısa bir hatırlatma: Var olan bir anahtara atama yapınca yalnız değeri değişir.",
+  "bias_ignored": "Kısa bir hatırlatma: Tahmin iki parçadır: ağırlık çarpı girdi, artı sabit terim.",
+  "bias_before_weight": "Kısa bir hatırlatma: Önce ağırlıkla çarpılır, sabit terim en son eklenir.",
+  "square_as_double": "Kısa bir hatırlatma: Kare almak, sayıyı kendisiyle çarpmaktır.",
+  "mean_forgotten": "Kısa bir hatırlatma: Ortalama için toplam, eleman sayısına bölünür.",
+  "gradient_sign": "Kısa bir hatırlatma: Hatayı azaltmak için gradyanın ters yönüne gidilir.",
+  "lr_ignored": "Kısa bir hatırlatma: Adımın boyu, öğrenme oranı ile gradyanın çarpımıdır."
+ },
+ "steps": [
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "operators",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Kurabiye paylaşımı",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "cookies = 17\nprint(cookies // 5 + 2 * 3)",
+    "misconception_variants": [
+     {
+      "tag": "integer_division",
+      "belief": "// ondalıklı böler",
+      "code": "cookies = 17\nprint(cookies / 5 + 2 * 3)"
+     },
+     {
+      "tag": "left_to_right",
+      "belief": "Önce toplama yapılır, çünkü solda",
+      "code": "cookies = 17\nprint((cookies // 5 + 2) * 3)"
+     }
+    ],
+    "hint": "Hangi işlem önce yapılır? Bir de iki eğik çizginin ne tür bir sayı verdiğini düşün.",
+    "explanation": "Önce // ve * yapılır. 17 // 5 tam bölümü verir: 3. 2 * 3 ise 6 eder. Toplamları 9."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "cookies = 17\nprint(cookies // 5 + 2 * 3)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "9"
+      },
+      {
+       "id": "o2",
+       "text": "9.4"
+      },
+      {
+       "id": "o3",
+       "text": "15"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "integer_division",
+      "o3": "left_to_right"
+     },
+     "hint": "Hangi işlem önce yapılır? Bir de iki eğik çizginin ne tür bir sayı verdiğini düşün.",
+     "explanation": "Önce // ve * yapılır. 17 // 5 tam bölümü verir: 3. 2 * 3 ise 6 eder. Toplamları 9."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "operators",
+    "difficulty": 2,
+    "target_misconception": null,
+    "context": "Servis koltukları",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "people = 23\nseats = 4\nprint(20 - people % seats * 2)",
+    "misconception_variants": [
+     {
+      "tag": "integer_division",
+      "belief": "% bölümü verir",
+      "code": "people = 23\nseats = 4\nprint(20 - people // seats * 2)"
+     },
+     {
+      "tag": "left_to_right",
+      "belief": "İşlemler soldan sağa yapılır",
+      "code": "people = 23\nseats = 4\nprint((20 - people) % seats * 2)"
+     }
+    ],
+    "hint": "Yüzde işareti bölümü mü verir, kalanı mı? Çıkarma en sona kalır.",
+    "explanation": "23 % 4 kalanı verir: 3. Çarpma çıkarmadan önce yapılır: 3 * 2 = 6. Sonuç 20 - 6 = 14."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "people = 23\nseats = 4\nprint(20 - people % seats * 2)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "10"
+      },
+      {
+       "id": "o2",
+       "text": "2"
+      },
+      {
+       "id": "o3",
+       "text": "14"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o3",
+     "option_tags": {
+      "o1": "integer_division",
+      "o2": "left_to_right",
+      "o3": null
+     },
+     "hint": "Yüzde işareti bölümü mü verir, kalanı mı? Çıkarma en sona kalır.",
+     "explanation": "23 % 4 kalanı verir: 3. Çarpma çıkarmadan önce yapılır: 3 * 2 = 6. Sonuç 20 - 6 = 14."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "conditions",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Mağaza indirimi",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "total = 100\nif total > 50:\n    total -= 10\nelif total > 80:\n    total -= 30\nprint(total)",
+    "misconception_variants": [
+     {
+      "tag": "best_branch_wins",
+      "belief": "Koşula en uygun dal seçilir",
+      "code": "total = 100\nif total > 80:\n    total -= 30\nelif total > 50:\n    total -= 10\nprint(total)"
+     },
+     {
+      "tag": "all_branches_run",
+      "belief": "Doğru olan her dal çalışır",
+      "code": "total = 100\nif total > 50:\n    total -= 10\nif total > 80:\n    total -= 30\nprint(total)"
+     }
+    ],
+    "hint": "Python koşullara yukarıdan aşağı bakar. İlk uygun dalı bulunca ne yapar?",
+    "explanation": "İlk koşul doğru olduğu için yalnız o dal çalışır ve 10 düşer. elif artık denenmez, sonuç 90 olur."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "total = 100\nif total > 50:\n    total -= 10\nelif total > 80:\n    total -= 30\nprint(total)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "90"
+      },
+      {
+       "id": "o2",
+       "text": "60"
+      },
+      {
+       "id": "o3",
+       "text": "70"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "all_branches_run",
+      "o3": "best_branch_wins"
+     },
+     "hint": "Python koşullara yukarıdan aşağı bakar. İlk uygun dalı bulunca ne yapar?",
+     "explanation": "İlk koşul doğru olduğu için yalnız o dal çalışır ve 10 düşer. elif artık denenmez, sonuç 90 olur."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "conditions",
+    "difficulty": 2,
+    "target_misconception": null,
+    "context": "Oyunda bonus puan",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "points = 12\nbonus = 0\nif points >= 5:\n    bonus += 2\nelif points >= 10:\n    bonus += 6\nprint(points + bonus)",
+    "misconception_variants": [
+     {
+      "tag": "best_branch_wins",
+      "belief": "En yüksek sınırı geçen dal seçilir",
+      "code": "points = 12\nbonus = 0\nif points >= 10:\n    bonus += 6\nelif points >= 5:\n    bonus += 2\nprint(points + bonus)"
+     },
+     {
+      "tag": "all_branches_run",
+      "belief": "Doğru olan her dal çalışır",
+      "code": "points = 12\nbonus = 0\nif points >= 5:\n    bonus += 2\nif points >= 10:\n    bonus += 6\nprint(points + bonus)"
+     }
+    ],
+    "hint": "Bir if - elif zincirinde en çok kaç dal çalışır?",
+    "explanation": "12, ilk koşulu sağlar ve bonus 2 olur. Zincirde tek dal çalıştığı için elif atlanır: 12 + 2 = 14."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "points = 12\nbonus = 0\nif points >= 5:\n    bonus += 2\nelif points >= 10:\n    bonus += 6\nprint(points + bonus)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "14"
+      },
+      {
+       "id": "o2",
+       "text": "20"
+      },
+      {
+       "id": "o3",
+       "text": "18"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "all_branches_run",
+      "o3": "best_branch_wins"
+     },
+     "hint": "Bir if - elif zincirinde en çok kaç dal çalışır?",
+     "explanation": "12, ilk koşulu sağlar ve bonus 2 olur. Zincirde tek dal çalıştığı için elif atlanır: 12 + 2 = 14."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "loops",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Kumbarada biriken para",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "total = 0\nfor day in range(1, 5):\n    total += day\nprint(total)",
+    "misconception_variants": [
+     {
+      "tag": "off_by_one",
+      "belief": "range bitiş değerini de içerir",
+      "code": "total = 0\nfor day in range(1, 6):\n    total += day\nprint(total)"
+     },
+     {
+      "tag": "last_value_only",
+      "belief": "Yalnız son gün kalır",
+      "code": "total = 0\nfor day in range(1, 5):\n    total = day\nprint(total)"
+     }
+    ],
+    "hint": "range içindeki ikinci sayı listeye girer mi? day değerlerini tek tek yaz.",
+    "explanation": "range(1, 5) sırayla 1, 2, 3, 4 verir; 5 dahil değildir. += her turda ekler: 1 + 2 + 3 + 4 = 10."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "total = 0\nfor day in range(1, 5):\n    total += day\nprint(total)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "4"
+      },
+      {
+       "id": "o2",
+       "text": "10"
+      },
+      {
+       "id": "o3",
+       "text": "15"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o2",
+     "option_tags": {
+      "o1": "last_value_only",
+      "o2": null,
+      "o3": "off_by_one"
+     },
+     "hint": "range içindeki ikinci sayı listeye girer mi? day değerlerini tek tek yaz.",
+     "explanation": "range(1, 5) sırayla 1, 2, 3, 4 verir; 5 dahil değildir. += her turda ekler: 1 + 2 + 3 + 4 = 10."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "loops",
+    "difficulty": 2,
+    "target_misconception": null,
+    "context": "Yürüyüş kilometreleri",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "walks = [3, 5, 2, 8, 4]\ntotal = 0\nfor km in walks[1:3]:\n    total = total + km\nprint(total)",
+    "misconception_variants": [
+     {
+      "tag": "off_by_one",
+      "belief": "Dilimde bitiş değeri dahildir",
+      "code": "walks = [3, 5, 2, 8, 4]\ntotal = 0\nfor km in walks[1:4]:\n    total = total + km\nprint(total)"
+     },
+     {
+      "tag": "last_value_only",
+      "belief": "Yalnız son eleman kalır",
+      "code": "walks = [3, 5, 2, 8, 4]\ntotal = 0\nfor km in walks[1:3]:\n    total = km\nprint(total)"
+     }
+    ],
+    "hint": "Dilimin başladığı ve bittiği yeri listede işaretle. Bitiş sırası dilime girer mi?",
+    "explanation": "walks[1:3] sıra numarası 1 ve 2 olan elemanları alır: 5 ve 2. Toplamları 7."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "walks = [3, 5, 2, 8, 4]\ntotal = 0\nfor km in walks[1:3]:\n    total = total + km\nprint(total)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "15"
+      },
+      {
+       "id": "o2",
+       "text": "2"
+      },
+      {
+       "id": "o3",
+       "text": "7"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o3",
+     "option_tags": {
+      "o1": "off_by_one",
+      "o2": "last_value_only",
+      "o3": null
+     },
+     "hint": "Dilimin başladığı ve bittiği yeri listede işaretle. Bitiş sırası dilime girer mi?",
+     "explanation": "walks[1:3] sıra numarası 1 ve 2 olan elemanları alır: 5 ve 2. Toplamları 7."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "lists",
+    "difficulty": 2,
+    "target_misconception": null,
+    "context": "Kuyruğa yeni kişi",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "queue = [3, 1]\nother = queue\nresult = other.append(2)\nprint(queue, result)",
+    "misconception_variants": [
+     {
+      "tag": "aliasing",
+      "belief": "other ayrı bir kopyadır",
+      "code": "queue = [3, 1]\nother = queue[:]\nresult = other.append(2)\nprint(queue, result)"
+     },
+     {
+      "tag": "inplace_returns_none",
+      "belief": "append yeni liste döndürür",
+      "code": "queue = [3, 1]\nother = queue\nresult = other + [2]\nprint(queue, result)"
+     }
+    ],
+    "hint": "İki ad aynı listeyi mi gösteriyor? append bir şey döndürür mü, yoksa listeyi mi değiştirir?",
+    "explanation": "other ile queue aynı listedir, bu yüzden 2 ikisinde de görünür. append listeyi yerinde değiştirir ve None döndürür."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "queue = [3, 1]\nother = queue\nresult = other.append(2)\nprint(queue, result)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "[3, 1, 2] None"
+      },
+      {
+       "id": "o2",
+       "text": "[3, 1] None"
+      },
+      {
+       "id": "o3",
+       "text": "[3, 1] [3, 1, 2]"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "aliasing",
+      "o3": "inplace_returns_none"
+     },
+     "hint": "İki ad aynı listeyi mi gösteriyor? append bir şey döndürür mü, yoksa listeyi mi değiştirir?",
+     "explanation": "other ile queue aynı listedir, bu yüzden 2 ikisinde de görünür. append listeyi yerinde değiştirir ve None döndürür."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "lists",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Koşu süreleri",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "times = [9, 4]\nplan = times\nplan.append(6)\nsorted(plan)\nprint(times)",
+    "misconception_variants": [
+     {
+      "tag": "aliasing",
+      "belief": "plan ayrı bir kopyadır",
+      "code": "times = [9, 4]\nplan = times[:]\nplan.append(6)\nsorted(plan)\nprint(times)"
+     },
+     {
+      "tag": "inplace_returns_none",
+      "belief": "sorted listeyi yerinde sıralar",
+      "code": "times = [9, 4]\nplan = times\nplan.append(6)\nplan.sort()\nprint(times)"
+     }
+    ],
+    "hint": "sorted listenin kendisini mi değiştirir, yoksa yeni bir liste mi verir?",
+    "explanation": "plan ile times aynı listedir, eklenen 6 ikisinde de görünür. sorted yeni bir liste verir ama onu saklamadık, sıra değişmez."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "times = [9, 4]\nplan = times\nplan.append(6)\nsorted(plan)\nprint(times)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "[9, 4]"
+      },
+      {
+       "id": "o2",
+       "text": "[4, 6, 9]"
+      },
+      {
+       "id": "o3",
+       "text": "[9, 4, 6]"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o3",
+     "option_tags": {
+      "o1": "aliasing",
+      "o2": "inplace_returns_none",
+      "o3": null
+     },
+     "hint": "sorted listenin kendisini mi değiştirir, yoksa yeni bir liste mi verir?",
+     "explanation": "plan ile times aynı listedir, eklenen 6 ikisinde de görünür. sorted yeni bir liste verir ama onu saklamadık, sıra değişmez."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "functions",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Oyunda skor listesi",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "def add(x, items=[]):\n    items.append(x)\n    return items\nadd(1)\nprint(add(2))",
+    "misconception_variants": [
+     {
+      "tag": "mutable_default",
+      "belief": "Varsayılan liste her çağrıda yenilenir",
+      "code": "def add(x, items=None):\n    items = []\n    items.append(x)\n    return items\nadd(1)\nprint(add(2))"
+     },
+     {
+      "tag": "inplace_returns_none",
+      "belief": "append yeni listeyi döndürür",
+      "code": "def add(x, items=[]):\n    items = items.append(x)\n    return items\nadd(1)\nprint(add(2))"
+     }
+    ],
+    "hint": "Varsayılan değer ne zaman oluşturuluyor: fonksiyon tanımlanırken mi, her çağrıda mı?",
+    "explanation": "Varsayılan liste fonksiyon tanımlanırken bir kez oluşur. İki çağrı aynı listeye ekler, sonuç [1, 2] olur."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "def add(x, items=[]):\n    items.append(x)\n    return items\nadd(1)\nprint(add(2))",
+     "options": [
+      {
+       "id": "o1",
+       "text": "[2]"
+      },
+      {
+       "id": "o2",
+       "text": "None"
+      },
+      {
+       "id": "o3",
+       "text": "[1, 2]"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o3",
+     "option_tags": {
+      "o1": "mutable_default",
+      "o2": "inplace_returns_none",
+      "o3": null
+     },
+     "hint": "Varsayılan değer ne zaman oluşturuluyor: fonksiyon tanımlanırken mi, her çağrıda mı?",
+     "explanation": "Varsayılan liste fonksiyon tanımlanırken bir kez oluşur. İki çağrı aynı listeye ekler, sonuç [1, 2] olur."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "functions",
+    "difficulty": 2,
+    "target_misconception": null,
+    "context": "Kamp çantası",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "def pack(item, bag=[]):\n    bag.append(item)\n    return len(bag)\npack(\"su\")\npack(\"harita\")\nprint(pack(\"fener\"))",
+    "misconception_variants": [
+     {
+      "tag": "mutable_default",
+      "belief": "Çanta her çağrıda boş başlar",
+      "code": "def pack(item, bag=None):\n    bag = []\n    bag.append(item)\n    return len(bag)\npack(\"su\")\npack(\"harita\")\nprint(pack(\"fener\"))"
+     },
+     {
+      "tag": "inplace_returns_none",
+      "belief": "append yeni liste verir, çanta değişmez",
+      "code": "def pack(item, bag=[]):\n    bag + [item]\n    return len(bag)\npack(\"su\")\npack(\"harita\")\nprint(pack(\"fener\"))"
+     }
+    ],
+    "hint": "Çağrılar arasında çanta boşalıyor mu? Varsayılan listenin kaç kez oluşturulduğunu düşün.",
+    "explanation": "Varsayılan liste bir kez oluşur ve bütün çağrılar onu paylaşır. Üç eşya aynı çantada birikir: 3."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "def pack(item, bag=[]):\n    bag.append(item)\n    return len(bag)\npack(\"su\")\npack(\"harita\")\nprint(pack(\"fener\"))",
+     "options": [
+      {
+       "id": "o1",
+       "text": "1"
+      },
+      {
+       "id": "o2",
+       "text": "3"
+      },
+      {
+       "id": "o3",
+       "text": "0"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o2",
+     "option_tags": {
+      "o1": "mutable_default",
+      "o2": null,
+      "o3": "inplace_returns_none"
+     },
+     "hint": "Çağrılar arasında çanta boşalıyor mu? Varsayılan listenin kaç kez oluşturulduğunu düşün.",
+     "explanation": "Varsayılan liste bir kez oluşur ve bütün çağrılar onu paylaşır. Üç eşya aynı çantada birikir: 3."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "dicts",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Manav stoğu",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "stock = {\"elma\": 3, \"muz\": 5}\nstock[\"elma\"] = 8\nnames = []\nfor x in stock:\n    names.append(x)\nprint(names)",
+    "misconception_variants": [
+     {
+      "tag": "iterates_values",
+      "belief": "Döngü değerleri gezer",
+      "code": "stock = {\"elma\": 3, \"muz\": 5}\nstock[\"elma\"] = 8\nnames = []\nfor x in stock.values():\n    names.append(x)\nprint(names)"
+     },
+     {
+      "tag": "assignment_appends",
+      "belief": "Atama yeni kayıt ekler",
+      "code": "names = [\"elma\", \"muz\"]\nnames.append(\"elma\")\nprint(names)"
+     }
+    ],
+    "hint": "Sözlükte dolaşırken eline anahtar mı geçer, değer mi? Aynı anahtar iki kez bulunabilir mi?",
+    "explanation": "Döngü anahtarları verir. \"elma\" zaten vardı, atama yalnız değerini değiştirdi; yeni kayıt eklenmedi."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "stock = {\"elma\": 3, \"muz\": 5}\nstock[\"elma\"] = 8\nnames = []\nfor x in stock:\n    names.append(x)\nprint(names)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "['elma', 'muz', 'elma']"
+      },
+      {
+       "id": "o2",
+       "text": "['elma', 'muz']"
+      },
+      {
+       "id": "o3",
+       "text": "[8, 5]"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o2",
+     "option_tags": {
+      "o1": "assignment_appends",
+      "o2": null,
+      "o3": "iterates_values"
+     },
+     "hint": "Sözlükte dolaşırken eline anahtar mı geçer, değer mi? Aynı anahtar iki kez bulunabilir mi?",
+     "explanation": "Döngü anahtarları verir. \"elma\" zaten vardı, atama yalnız değerini değiştirdi; yeni kayıt eklenmedi."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "dicts",
+    "difficulty": 2,
+    "target_misconception": null,
+    "context": "Takım yaşları",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "ages = {\"Ece\": 9, \"Can\": 11}\nages[\"Can\"] = 12\ntext = \"-\".join(str(x) for x in ages)\nprint(text, len(ages))",
+    "misconception_variants": [
+     {
+      "tag": "iterates_values",
+      "belief": "Döngü değerleri gezer",
+      "code": "ages = {\"Ece\": 9, \"Can\": 11}\nages[\"Can\"] = 12\ntext = \"-\".join(str(x) for x in ages.values())\nprint(text, len(ages))"
+     },
+     {
+      "tag": "assignment_appends",
+      "belief": "Atama yeni kayıt ekler",
+      "code": "ages = [(\"Ece\", 9), (\"Can\", 11)]\nages.append((\"Can\", 12))\ntext = \"-\".join(str(x) for x, y in ages)\nprint(text, len(ages))"
+     }
+    ],
+    "hint": "Var olan bir anahtara yeni değer verince kayıt sayısı artar mı?",
+    "explanation": "Var olan anahtara atama değeri günceller, kayıt sayısı 2 kalır. Sözlükte dolaşınca anahtarlar gelir: Ece ve Can."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "ages = {\"Ece\": 9, \"Can\": 11}\nages[\"Can\"] = 12\ntext = \"-\".join(str(x) for x in ages)\nprint(text, len(ages))",
+     "options": [
+      {
+       "id": "o1",
+       "text": "Ece-Can 2"
+      },
+      {
+       "id": "o2",
+       "text": "9-12 2"
+      },
+      {
+       "id": "o3",
+       "text": "Ece-Can-Can 3"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "iterates_values",
+      "o3": "assignment_appends"
+     },
+     "hint": "Var olan bir anahtara yeni değer verince kayıt sayısı artar mı?",
+     "explanation": "Var olan anahtara atama değeri günceller, kayıt sayısı 2 kalır. Sözlükte dolaşınca anahtarlar gelir: Ece ve Can."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "linear_prediction",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Taksi ücreti",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "w = 3\nb = 5\nkm = 4\nprint(w * km + b)",
+    "misconception_variants": [
+     {
+      "tag": "bias_ignored",
+      "belief": "Sabit ücret eklenmez",
+      "code": "w = 3\nb = 5\nkm = 4\nprint(w * km)"
+     },
+     {
+      "tag": "bias_before_weight",
+      "belief": "Önce sabit eklenir, sonra çarpılır",
+      "code": "w = 3\nb = 5\nkm = 4\nprint(w * (km + b))"
+     }
+    ],
+    "hint": "Kilometre başına ücreti bul, sonra açılış ücretini unutma.",
+    "explanation": "Önce ağırlık ile girdi çarpılır: 3 * 4 = 12. Sonra sabit terim eklenir: 12 + 5 = 17."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "w = 3\nb = 5\nkm = 4\nprint(w * km + b)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "17"
+      },
+      {
+       "id": "o2",
+       "text": "12"
+      },
+      {
+       "id": "o3",
+       "text": "27"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "bias_ignored",
+      "o3": "bias_before_weight"
+     },
+     "hint": "Kilometre başına ücreti bul, sonra açılış ücretini unutma.",
+     "explanation": "Önce ağırlık ile girdi çarpılır: 3 * 4 = 12. Sonra sabit terim eklenir: 12 + 5 = 17."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "linear_prediction",
+    "difficulty": 2,
+    "target_misconception": null,
+    "context": "Ev fiyatı tahmini",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "def predict(x):\n    return 2 * x + 10\nprices = [predict(x) for x in [3, 5]]\nprint(prices)",
+    "misconception_variants": [
+     {
+      "tag": "bias_ignored",
+      "belief": "Sabit terim sonucu etkilemez",
+      "code": "def predict(x):\n    return 2 * x\nprices = [predict(x) for x in [3, 5]]\nprint(prices)"
+     },
+     {
+      "tag": "bias_before_weight",
+      "belief": "Önce sabit eklenir, sonra çarpılır",
+      "code": "def predict(x):\n    return 2 * (x + 10)\nprices = [predict(x) for x in [3, 5]]\nprint(prices)"
+     }
+    ],
+    "hint": "Her girdi için aynı iki adımı uygula: çarp, sonra sabiti ekle.",
+    "explanation": "Her x için 2 * x + 10 hesaplanır: 3 için 16, 5 için 20."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "def predict(x):\n    return 2 * x + 10\nprices = [predict(x) for x in [3, 5]]\nprint(prices)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "[6, 10]"
+      },
+      {
+       "id": "o2",
+       "text": "[16, 20]"
+      },
+      {
+       "id": "o3",
+       "text": "[26, 30]"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o2",
+     "option_tags": {
+      "o1": "bias_ignored",
+      "o2": null,
+      "o3": "bias_before_weight"
+     },
+     "hint": "Her girdi için aynı iki adımı uygula: çarp, sonra sabiti ekle.",
+     "explanation": "Her x için 2 * x + 10 hesaplanır: 3 için 16, 5 için 20."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "mse",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Hava sıcaklığı tahmini",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "real = [5, 8]\nguess = [2, 7]\ntotal = 0\nfor r, g in zip(real, guess):\n    total += (r - g) ** 2\nprint(total / len(real))",
+    "misconception_variants": [
+     {
+      "tag": "square_as_double",
+      "belief": "Kare almak 2 ile çarpmaktır",
+      "code": "real = [5, 8]\nguess = [2, 7]\ntotal = 0\nfor r, g in zip(real, guess):\n    total += (r - g) * 2\nprint(total / len(real))"
+     },
+     {
+      "tag": "mean_forgotten",
+      "belief": "Toplam yeterlidir",
+      "code": "real = [5, 8]\nguess = [2, 7]\ntotal = 0\nfor r, g in zip(real, guess):\n    total += (r - g) ** 2\nprint(total)"
+     }
+    ],
+    "hint": "Farkları bul, her birini kendisiyle çarp. Son satırdaki bölmeyi de hesaba kat.",
+    "explanation": "Farklar 3 ve 1, kareleri 9 ve 1. Toplam 10, iki ölçüme bölününce 5.0 olur."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "real = [5, 8]\nguess = [2, 7]\ntotal = 0\nfor r, g in zip(real, guess):\n    total += (r - g) ** 2\nprint(total / len(real))",
+     "options": [
+      {
+       "id": "o1",
+       "text": "5.0"
+      },
+      {
+       "id": "o2",
+       "text": "10"
+      },
+      {
+       "id": "o3",
+       "text": "4.0"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "mean_forgotten",
+      "o3": "square_as_double"
+     },
+     "hint": "Farkları bul, her birini kendisiyle çarp. Son satırdaki bölmeyi de hesaba kat.",
+     "explanation": "Farklar 3 ve 1, kareleri 9 ve 1. Toplam 10, iki ölçüme bölününce 5.0 olur."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "mse",
+    "difficulty": 2,
+    "target_misconception": null,
+    "context": "Ok atışında sapma",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "errors = [3, -3, 6]\nsquares = [e ** 2 for e in errors]\nprint(sum(squares) / len(errors))",
+    "misconception_variants": [
+     {
+      "tag": "square_as_double",
+      "belief": "Kare almak 2 ile çarpmaktır",
+      "code": "errors = [3, -3, 6]\nsquares = [e * 2 for e in errors]\nprint(sum(squares) / len(errors))"
+     },
+     {
+      "tag": "mean_forgotten",
+      "belief": "Toplam yeterlidir",
+      "code": "errors = [3, -3, 6]\nsquares = [e ** 2 for e in errors]\nprint(sum(squares))"
+     }
+    ],
+    "hint": "Eksi bir sayının karesi eksi mi olur, artı mı? Sonda kaça bölündüğüne bak.",
+    "explanation": "Kareler 9, 9 ve 36. Toplamları 54, üçe bölününce 18.0. Kare alınca eksi işaret kaybolur."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "errors = [3, -3, 6]\nsquares = [e ** 2 for e in errors]\nprint(sum(squares) / len(errors))",
+     "options": [
+      {
+       "id": "o1",
+       "text": "54"
+      },
+      {
+       "id": "o2",
+       "text": "4.0"
+      },
+      {
+       "id": "o3",
+       "text": "18.0"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o3",
+     "option_tags": {
+      "o1": "mean_forgotten",
+      "o2": "square_as_double",
+      "o3": null
+     },
+     "hint": "Eksi bir sayının karesi eksi mi olur, artı mı? Sonda kaça bölündüğüne bak.",
+     "explanation": "Kareler 9, 9 ve 36. Toplamları 54, üçe bölününce 18.0. Kare alınca eksi işaret kaybolur."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "gradient_step",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Radyo ayarı",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "w = 10\ngradient = 4\nlr = 0.5\nw = w - lr * gradient\nprint(w)",
+    "misconception_variants": [
+     {
+      "tag": "gradient_sign",
+      "belief": "Gradyan yönünde gidilir",
+      "code": "w = 10\ngradient = 4\nlr = 0.5\nw = w + lr * gradient\nprint(w)"
+     },
+     {
+      "tag": "lr_ignored",
+      "belief": "Adım doğrudan gradyan kadardır",
+      "code": "w = 10\ngradient = 4\nlr = 0.5\nw = w - gradient\nprint(w)"
+     }
+    ],
+    "hint": "Adımın boyunu iki sayı birlikte belirler. Yönünü de işarete bakarak bul.",
+    "explanation": "Adım 0.5 * 4 = 2.0. Hatayı azaltmak için gradyanın tersine gidilir: 10 - 2.0 = 8.0."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "w = 10\ngradient = 4\nlr = 0.5\nw = w - lr * gradient\nprint(w)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "6"
+      },
+      {
+       "id": "o2",
+       "text": "8.0"
+      },
+      {
+       "id": "o3",
+       "text": "12.0"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o2",
+     "option_tags": {
+      "o1": "lr_ignored",
+      "o2": null,
+      "o3": "gradient_sign"
+     },
+     "hint": "Adımın boyunu iki sayı birlikte belirler. Yönünü de işarete bakarak bul.",
+     "explanation": "Adım 0.5 * 4 = 2.0. Hatayı azaltmak için gradyanın tersine gidilir: 10 - 2.0 = 8.0."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "gradient_step",
+    "difficulty": 2,
+    "target_misconception": null,
+    "context": "Yokuştan iniş",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "w = 8\nlr = 0.5\nfor step in range(2):\n    gradient = w\n    w = w - lr * gradient\nprint(w)",
+    "misconception_variants": [
+     {
+      "tag": "gradient_sign",
+      "belief": "Gradyan yönünde gidilir",
+      "code": "w = 8\nlr = 0.5\nfor step in range(2):\n    gradient = w\n    w = w + lr * gradient\nprint(w)"
+     },
+     {
+      "tag": "lr_ignored",
+      "belief": "Adım doğrudan gradyan kadardır",
+      "code": "w = 8\nlr = 0.5\nfor step in range(2):\n    gradient = w\n    w = w - gradient\nprint(w)"
+     }
+    ],
+    "hint": "Her turda gradyan yeniden hesaplanıyor. Turları ayrı ayrı yaz.",
+    "explanation": "Birinci turda 8 - 0.5 * 8 = 4.0, ikinci turda 4.0 - 0.5 * 4.0 = 2.0."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "w = 8\nlr = 0.5\nfor step in range(2):\n    gradient = w\n    w = w - lr * gradient\nprint(w)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "2.0"
+      },
+      {
+       "id": "o2",
+       "text": "0"
+      },
+      {
+       "id": "o3",
+       "text": "18.0"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "lr_ignored",
+      "o3": "gradient_sign"
+     },
+     "hint": "Her turda gradyan yeniden hesaplanıyor. Turları ayrı ayrı yaz.",
+     "explanation": "Birinci turda 8 - 0.5 * 8 = 4.0, ikinci turda 4.0 - 0.5 * 4.0 = 2.0."
+    }
+   }
+  }
+ ]
+}

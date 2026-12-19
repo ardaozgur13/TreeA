@@ -1,0 +1,241 @@
+{
+ "source": "Öztürk-Claude taslağı; gerçek ajanın ürettiğiyle değiştirilecek (AI-6)",
+ "items": [
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "operators",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Kitap rafları",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "books = 14\nprint(3 + books // 4 * 2)",
+    "misconception_variants": [
+     {
+      "tag": "integer_division",
+      "belief": "// ondalıklı böler",
+      "code": "books = 14\nprint(3 + books / 4 * 2)"
+     },
+     {
+      "tag": "left_to_right",
+      "belief": "İşlemler soldan sağa yapılır",
+      "code": "books = 14\nprint((3 + books) // 4 * 2)"
+     }
+    ],
+    "hint": "Toplama en sona kalır. İki eğik çizgi nasıl bir bölme yapar?",
+    "explanation": "14 // 4 tam bölümü verir: 3. 3 * 2 = 6, en son 3 eklenir ve 9 olur."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "books = 14\nprint(3 + books // 4 * 2)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "9"
+      },
+      {
+       "id": "o2",
+       "text": "10.0"
+      },
+      {
+       "id": "o3",
+       "text": "8"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "integer_division",
+      "o3": "left_to_right"
+     },
+     "hint": "Toplama en sona kalır. İki eğik çizgi nasıl bir bölme yapar?",
+     "explanation": "14 // 4 tam bölümü verir: 3. 3 * 2 = 6, en son 3 eklenir ve 9 olur."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "loops",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Çiçek sulama",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "water = 0\nfor day in range(3):\n    water += 2\nprint(water)",
+    "misconception_variants": [
+     {
+      "tag": "off_by_one",
+      "belief": "range bitiş değerini de içerir",
+      "code": "water = 0\nfor day in range(4):\n    water += 2\nprint(water)"
+     },
+     {
+      "tag": "last_value_only",
+      "belief": "Yalnız son ekleme kalır",
+      "code": "water = 0\nfor day in range(3):\n    water = 2\nprint(water)"
+     }
+    ],
+    "hint": "Döngü kaç tur döner? Her turda ne ekleniyor?",
+    "explanation": "range(3) üç tur döner. Her turda 2 eklenir: 2 + 2 + 2 = 6."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "water = 0\nfor day in range(3):\n    water += 2\nprint(water)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "6"
+      },
+      {
+       "id": "o2",
+       "text": "8"
+      },
+      {
+       "id": "o3",
+       "text": "2"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "off_by_one",
+      "o3": "last_value_only"
+     },
+     "hint": "Döngü kaç tur döner? Her turda ne ekleniyor?",
+     "explanation": "range(3) üç tur döner. Her turda 2 eklenir: 2 + 2 + 2 = 6."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "functions",
+    "difficulty": 2,
+    "target_misconception": null,
+    "context": "Davetli listesi",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "def invite(name, guests=[]):\n    guests.append(name)\n    return guests\ninvite(\"Ada\")\nprint(invite(\"Efe\"))",
+    "misconception_variants": [
+     {
+      "tag": "mutable_default",
+      "belief": "Liste her çağrıda boş başlar",
+      "code": "def invite(name, guests=None):\n    guests = []\n    guests.append(name)\n    return guests\ninvite(\"Ada\")\nprint(invite(\"Efe\"))"
+     },
+     {
+      "tag": "inplace_returns_none",
+      "belief": "append yeni listeyi döndürür",
+      "code": "def invite(name, guests=[]):\n    guests = guests.append(name)\n    return guests\ninvite(\"Ada\")\nprint(invite(\"Efe\"))"
+     }
+    ],
+    "hint": "İki çağrı aynı listeyi mi kullanıyor, yoksa her biri yeni bir liste mi alıyor?",
+    "explanation": "Varsayılan liste bir kez oluşur ve çağrılar onu paylaşır. Bu yüzden iki isim de listededir."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "def invite(name, guests=[]):\n    guests.append(name)\n    return guests\ninvite(\"Ada\")\nprint(invite(\"Efe\"))",
+     "options": [
+      {
+       "id": "o1",
+       "text": "['Ada', 'Efe']"
+      },
+      {
+       "id": "o2",
+       "text": "None"
+      },
+      {
+       "id": "o3",
+       "text": "['Efe']"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "inplace_returns_none",
+      "o3": "mutable_default"
+     },
+     "hint": "İki çağrı aynı listeyi mi kullanıyor, yoksa her biri yeni bir liste mi alıyor?",
+     "explanation": "Varsayılan liste bir kez oluşur ve çağrılar onu paylaşır. Bu yüzden iki isim de listededir."
+    }
+   }
+  },
+  {
+   "draft": {
+    "idx": 1,
+    "role": "review",
+    "concept": "linear_prediction",
+    "difficulty": 1,
+    "target_misconception": null,
+    "context": "Haftalık harçlık",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "w = 20\nb = 15\nhours = 6\nprint(w * hours + b)",
+    "misconception_variants": [
+     {
+      "tag": "bias_ignored",
+      "belief": "Sabit ödeme eklenmez",
+      "code": "w = 20\nb = 15\nhours = 6\nprint(w * hours)"
+     },
+     {
+      "tag": "bias_before_weight",
+      "belief": "Önce sabit eklenir, sonra çarpılır",
+      "code": "w = 20\nb = 15\nhours = 6\nprint(w * (hours + b))"
+     }
+    ],
+    "hint": "Saatlik kazancı bul, sonra sabit ödemeyi düşün.",
+    "explanation": "20 * 6 = 120, üstüne sabit 15 eklenir: 135."
+   },
+   "step": {
+    "public": {
+     "type": "predict_output",
+     "intro_card": null,
+     "prompt": "Bu kod ne yazdırır?",
+     "code": "w = 20\nb = 15\nhours = 6\nprint(w * hours + b)",
+     "options": [
+      {
+       "id": "o1",
+       "text": "135"
+      },
+      {
+       "id": "o2",
+       "text": "120"
+      },
+      {
+       "id": "o3",
+       "text": "420"
+      }
+     ]
+    },
+    "secret": {
+     "correct_option": "o1",
+     "option_tags": {
+      "o1": null,
+      "o2": "bias_ignored",
+      "o3": "bias_before_weight"
+     },
+     "hint": "Saatlik kazancı bul, sonra sabit ödemeyi düşün.",
+     "explanation": "20 * 6 = 120, üstüne sabit 15 eklenir: 135."
+    }
+   }
+  }
+ ]
+}

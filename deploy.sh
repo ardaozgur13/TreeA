@@ -8,7 +8,9 @@ if [ ! -f .env ] || [ -L .env ]; then
 fi
 chmod 600 .env
 [ "$(stat -c %a .env)" = 600 ] || exit 1
-git pull --ff-only
+# Kod dosyaları container'larda root olmayan kullanıcıyla okunur: 077 ile çekilen dosya 600 olur ve
+# api ile nginx açılamaz. Çekme 022 ile yapılır; .env yukarıda 600 kalır.
+(umask 022 && git pull --ff-only)
 docker compose build
 docker compose up -d --remove-orphans
 for attempt in $(seq 1 30); do

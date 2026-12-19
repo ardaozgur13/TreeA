@@ -3,7 +3,7 @@
 // Gelecek level'lar kilitli durak olarak çizilmez (bölüm 3): sonraki level henüz yoktur, son cevaba göre tasarlanır.
 // Yatay konum yalnız sunucudan gelen `side` ile belirlenir.
 import { Check, Flag, Loader2, Play, Sprout } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { tr } from '@/copy/tr'
 import { cn, levelTitle } from '@/lib/utils'
 import type { LevelNode, Side, StateResponse } from '@/types'
@@ -57,15 +57,7 @@ export function LearningPath({ state, onStart, onGoal }: Props) {
   const [summary, setSummary] = useState<LevelNode | null>(null)
   const [nextInfo, setNextInfo] = useState(false)
   const activeRef = useRef<HTMLDivElement>(null)
-  const scrolled = useRef(false)
   const { rows, hidden } = buildPath(state, showOlder)
-
-  // Açılışta bir kez aktif düğüme kaydır.
-  useEffect(() => {
-    if (scrolled.current || !activeRef.current) return
-    scrolled.current = true
-    activeRef.current.scrollIntoView?.({ block: 'center' })
-  }, [rows.length])
 
   return (
     <div className="relative" data-testid="tree">

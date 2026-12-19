@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 
 from fastapi.exceptions import RequestValidationError
 
-from app.api import auth, courses, health, me, steps, trace
+from app.api import auth, courses, health, me, shop, steps, trace
 from app.db import init_db
 
 log = logging.getLogger("treeway")
@@ -59,7 +59,7 @@ def create_app() -> FastAPI:
         log.exception("beklenmeyen hata: %s %s", request.method, request.url.path)
         return JSONResponse({"detail": "Beklenmeyen bir sorun oluştu."}, status_code=500)
 
-    for module in (health, auth, courses, steps, trace, me):
+    for module in (health, auth, courses, steps, trace, me, shop):
         app.include_router(module.router)
     return app
 

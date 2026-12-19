@@ -1,15 +1,18 @@
 // Ana sayfanın üst kısmı: selamlama, üç küçük istatistik kartı ve "Devam et" kartı.
 // Seri yoktur (bölüm 3). Fidan bu sayfada yoktur.
-import { Loader2, Play, Sparkles, Star, TreePine } from 'lucide-react'
+import { Loader2, Play, Sparkles, TreePine } from 'lucide-react'
 import { tr } from '@/copy/tr'
+import { useShop } from '@/lib/shop'
 import { levelTitle } from '@/lib/utils'
 import type { StateResponse } from '@/types'
 import { isPreparing } from './LearningPath'
+import { TokenCoin } from './TokenCoin'
 import { Button } from './ui/button'
 
 export function HomeHeader({ state, onStart }: { state: StateResponse; onStart: () => void }) {
   const done = state.levels.filter((l) => l.status === 'done').length
   const seen = state.concepts.filter((c) => c.status !== 'unseen').length
+  const shop = useShop(state.xp)
   return (
     <div className="mx-auto flex max-w-[480px] flex-col gap-4">
       <div>
@@ -17,7 +20,7 @@ export function HomeHeader({ state, onStart }: { state: StateResponse; onStart: 
         <p className="mt-1 text-base text-muted">{tr.home.goal(state.topic)}</p>
       </div>
       <ul className="grid grid-cols-3 gap-3">
-        <Stat icon={<Star className="size-6 fill-gold text-gold" aria-hidden />} label={tr.home.statXp} value={String(state.xp)} sub={tr.home.statXpSub} />
+        <Stat icon={<TokenCoin size={24} />} label={tr.home.statToken} value={shop ? String(shop.tokens) : '…'} sub={tr.home.statTokenSub} />
         <Stat icon={<TreePine className="size-6 text-success" aria-hidden />} label={tr.home.statLevels} value={String(done)} sub={tr.home.statLevelsSub} />
         <Stat icon={<Sparkles className="size-6 text-primary" aria-hidden />} label={tr.home.statConcepts} value={String(seen)} sub={tr.home.statConceptsSub(state.concepts.length)} />
       </ul>

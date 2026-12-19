@@ -97,7 +97,7 @@ export function LearningPath({ state, onStart, onGoal }: Props) {
           {summary && (
             <>
               <DialogTitle>{levelTitle(summary.seq, summary.title)}</DialogTitle>
-              <DialogDescription>{tr.tree.doneSummary(summary.correct, summary.step_count, summary.xp_earned)}</DialogDescription>
+              <DialogDescription>{tr.tree.doneSummary(summary.correct, summary.step_count)}</DialogDescription>
             </>
           )}
         </DialogContent>
@@ -192,7 +192,7 @@ function Row({
           >
             <Check className="size-8" strokeWidth={3.5} aria-hidden />
           </button>
-          <Label side={row.side} title={title} note={tr.tree.doneXp(row.level.xp_earned)} />
+          <Label side={row.side} title={title} note={tr.tree.doneNote(row.level.correct, row.level.step_count)} />
         </At>
       )
     }

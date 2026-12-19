@@ -13,6 +13,7 @@ import { Motor } from './pages/Motor'
 import { Placeholder } from './pages/Placeholder'
 import { Placement } from './pages/Placement'
 import { Register } from './pages/Register'
+import { Shop } from './pages/Shop'
 import { Start } from './pages/Start'
 import { Tree } from './pages/Tree'
 import { getSession } from './session'
@@ -77,6 +78,7 @@ export default function App() {
                 <Route path="/ilerleme" element={<ProgressPage />} />
                 <Route path="/rozetler" element={<BadgesPage />} />
                 <Route path="/profil" element={<ProfilePage />} />
+                <Route path="/magaza" element={<Shop />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

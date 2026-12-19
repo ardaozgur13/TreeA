@@ -6,7 +6,7 @@ import {
 import { TokenCoin } from "@/components/TokenCoin"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { tr } from "@/copy/tr"
-import { badgeReward, tokenBalance } from "@/lib/tokens"
+import { rewardOf, useShop, type Shop } from "@/lib/shop"
 import type { Badge } from "@/types"
 import { AccountPage, Bar } from "./AccountPage"
 
@@ -32,7 +32,7 @@ function left(b: Badge): string {
   return t.left(b.target - b.progress, m[2])
 }
 
-function BadgeDialog({ badge, tone, onClose }: { badge: Badge | undefined; tone: string; onClose: () => void }) {
+function BadgeDialog({ badge, tone, shop, onClose }: { badge: Badge | undefined; tone: string; shop: Shop | null; onClose: () => void }) {
   const Icon = badge ? icons.get(badge.key) ?? Award : Award
   return (
     <Dialog open={!!badge} onOpenChange={open => { if (!open) onClose() }}>
@@ -49,7 +49,7 @@ function BadgeDialog({ badge, tone, onClose }: { badge: Badge | undefined; tone:
           <p className={"mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-base font-extrabold " + (badge.earned ? "bg-success-strong text-[var(--on-strong)]" : "bg-surface-2 text-text")}>
             {badge.earned && <Check aria-hidden size={18} />}
             <TokenCoin size={22} />
-            {badge.earned ? t.rewardEarned(badgeReward(badge.key)) : t.reward(badgeReward(badge.key))}
+            {badge.earned ? t.rewardEarned(rewardOf(shop, badge.key)) : t.reward(rewardOf(shop, badge.key))}
           </p>
         </>}
       </DialogContent>
@@ -59,6 +59,7 @@ function BadgeDialog({ badge, tone, onClose }: { badge: Badge | undefined; tone:
 
 export function BadgesPage() {
   const [key, select] = useState("")
+  const shop = useShop()
   return <AccountPage>{({ badges }) => {
     const earned = badges.filter(b => b.earned)
     const pending = badges.filter(b => !b.earned)
@@ -73,7 +74,7 @@ export function BadgesPage() {
         </div>
         <p className="inline-flex items-center gap-2 rounded-full border-2 border-line bg-surface px-4 py-2 text-lg font-extrabold">
           <TokenCoin size={26} />
-          {t.tokens(tokenBalance(badges))}
+          {t.tokens(shop?.tokens ?? 0)}
         </p>
       </header>
       <ul className="grid min-w-0 grid-cols-3 gap-x-2 gap-y-5 pt-2 sm:grid-cols-4">
@@ -89,7 +90,7 @@ export function BadgesPage() {
                 </span>
                 <strong className={"text-base leading-tight " + (b.earned ? "text-text" : "text-muted")}>{b.name}</strong>
                 <span className="inline-flex items-center gap-1 text-sm font-bold text-muted">
-                  <TokenCoin size={16} />{badgeReward(b.key)}
+                  <TokenCoin size={16} />{rewardOf(shop, b.key)}
                 </span>
               </button>
             </li>
@@ -97,7 +98,7 @@ export function BadgesPage() {
         })}
       </ul>
       {badges.length === 0 && <p className="text-muted">{t.empty}</p>}
-      <BadgeDialog badge={selected} tone={selected ? toneOf(selected) : ""} onClose={() => select("")} />
+      <BadgeDialog badge={selected} tone={selected ? toneOf(selected) : ""} shop={shop} onClose={() => select("")} />
     </>
   }}</AccountPage>
 }

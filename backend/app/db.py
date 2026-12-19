@@ -49,3 +49,18 @@ def init_db() -> None:
     from app import models  # noqa: F401  tabloları kaydeder
 
     SQLModel.metadata.create_all(engine)
+    _add_missing_columns()
+
+
+# Sonradan eklenen sütunlar: create_all var olan tabloya sütun eklemez. (tablo, sütun, SQL tipi)
+_LATE_COLUMNS = [("users", "title", "VARCHAR")]
+
+
+def _add_missing_columns() -> None:
+    from sqlalchemy import text
+
+    with engine.begin() as conn:
+        for table, column, sql_type in _LATE_COLUMNS:
+            have = {row[1] for row in conn.execute(text(f"PRAGMA table_info({table})"))}
+            if column not in have:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}"))

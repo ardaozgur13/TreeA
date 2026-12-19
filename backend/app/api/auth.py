@@ -1,22 +1,47 @@
-"""POST /api/auth/login ve /api/auth/demo (API-5)."""
+"""POST /api/auth/login, /api/auth/demo (API-5) ve /api/auth/register (doküman bölüm 18: kayıt ol)."""
+import re
 import secrets
+import threading
+import time
+from collections import deque
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
+from pydantic import Field
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from app.auth import BAD_LOGIN, active_course, can_view_trace, create_token, hash_password, verify_password
 from app.db import get_session
 from app.models import User, utcnow
 from app.seed.clone import TEMPLATE_LABEL, clone_learning
-from contracts.schemas import DemoRequest, LoginRequest, SessionResponse
+from contracts.schemas import DemoRequest, LoginRequest, Request, SessionResponse
 
 router = APIRouter(prefix="/api/auth")
 
 DEMO_TTL = timedelta(hours=24)
 
 DEMO_NAMES = {"jury": "Jüri", "ayse": "Ayşe", "mehmet": "Mehmet"}
+USERNAME_RE = re.compile(r"^[a-z0-9_.-]{3,32}$")
+USERNAME_TAKEN = "Bu kullanıcı adı alınmış. Başka bir ad dene."
+BAD_USERNAME = "Kullanıcı adı 3-32 karakter olmalı: küçük harf, rakam, nokta, tire ya da alt çizgi."
+BAD_DISPLAY = "Ad 2-24 karakter olmalı."
+WEAK_PASSWORD = "Şifre en az 8 karakter olmalı."
+TOO_MANY = "Şu an çok fazla yeni hesap açılıyor. Birkaç dakika sonra yeniden dene."
+REGISTER_WINDOW = 600  # saniye
+REGISTER_LIMIT = 30    # pencere başına toplam yeni hesap: herkese açık sitede LLM bütçesini korur
+_register_times: deque[float] = deque()
+_register_lock = threading.Lock()
+
+
+class RegisterRequest(Request):
+    """Kayıt isteği. contracts/ dondurulduğu için burada tanımlı; istemci dışı alan 422 döner."""
+    username: str = Field(min_length=1, max_length=40)
+    password: str = Field(min_length=1, max_length=72)  # bcrypt sınırı 72 bayt
+    display_name: str = Field(min_length=1, max_length=40)
+
+
 TEMPLATE_MISSING = "Demo hesabı şu an hazır değil: sahne şablonu bulunamadı. Sunucuda seed komutu çalıştırılmalı."
 
 
@@ -60,6 +85,46 @@ def _demo(session: Session, body: DemoRequest) -> SessionResponse:
         clone_learning(session, template, user)
     session.commit()
     return session_response(session, user)
+
+
+def _take_register_slot() -> bool:
+    now = time.monotonic()
+    with _register_lock:
+        while _register_times and now - _register_times[0] > REGISTER_WINDOW:
+            _register_times.popleft()
+        if len(_register_times) >= REGISTER_LIMIT:
+            return False
+        _register_times.append(now)
+        return True
+
+
+def _register(session: Session, body: RegisterRequest) -> SessionResponse:
+    username = body.username.strip().lower()
+    display = " ".join(body.display_name.split())
+    if not USERNAME_RE.fullmatch(username):
+        raise HTTPException(status_code=422, detail=BAD_USERNAME)
+    if not 2 <= len(display) <= 24 or any(ch in display for ch in "<>") or not display.isprintable():
+        raise HTTPException(status_code=422, detail=BAD_DISPLAY)
+    if len(body.password) < 8:
+        raise HTTPException(status_code=422, detail=WEAK_PASSWORD)
+    if session.exec(select(User).where(User.username == username)).first():
+        raise HTTPException(status_code=409, detail=USERNAME_TAKEN)
+    if not _take_register_slot():
+        raise HTTPException(status_code=429, detail=TOO_MANY)
+    user = User(username=username, password_hash=hash_password(body.password), display_name=display,
+                avatar="sprout", role="student")
+    session.add(user)
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(status_code=409, detail=USERNAME_TAKEN)
+    return session_response(session, user)
+
+
+@router.post("/register", response_model=SessionResponse, status_code=201)
+async def register(body: RegisterRequest, session: Session = Depends(get_session)):
+    return await run_in_threadpool(_register, session, body)
 
 
 @router.post("/login", response_model=SessionResponse)

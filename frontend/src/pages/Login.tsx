@@ -1,6 +1,6 @@
 // /giris: Jüri olarak gir, iki demo düğmesi, kullanıcı adı ve şifre (UI-2).
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api, ApiError, json } from '@/api'
 import { Mascot } from '@/components/Mascot'
 import { Button } from '@/components/ui/button'
@@ -121,6 +121,10 @@ export function Login() {
             <p className="text-center text-sm text-muted">{tr.login.passwordNote}</p>
           </form>
         </div>
+        <p className="text-center text-sm text-muted">
+          {tr.login.noAccount}{' '}
+          <Link to="/kayit" className="rounded font-bold text-primary underline-offset-4 hover:underline">{tr.login.toRegister}</Link>
+        </p>
       </div>
     </main>
   )

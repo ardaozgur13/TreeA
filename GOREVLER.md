@@ -126,7 +126,7 @@ Telefonda akıcı, kökten yukarı büyüyen ağaçlı öğrenme arayüzü. Tak�
 - [x] **UI-4** Level ekranı: kod, şıklar, ipucu, "Bilmiyorum", tek deneme, açıklama, Fidan pozları, kısayollar (`1`-`4`, `Enter`, `H`, `Esc`). Level sonu: XP, doğru sayısı, `concept_changes` yaprakları, yeni rozet. Puan yok.
 - [x] **UI-5** Konu, level uzunluğu ve yerleştirme. "AI ile önceden üretildi" etiketi görünür.
 - [ ] **UI-6** Gerçek API. Üretim sürerken 2 saniyede bir `state`.
-- [ ] **UI-7** Motor Odası: tek bileşen, üç yerde. Bilgisayarda sağ panel, telefonda alt çekmece (`Sheet`), bir de `/motor`. İzler zaman sırasıyla; `hidden` olanda "Soru cevaplanınca görünür". Yetkisi olmayan `/motor` yazarsa `/` sayfasına döner.
+- [x] **UI-7** Motor Odası: tek bileşen, üç yerde. Bilgisayarda sağ panel, telefonda alt çekmece (`Sheet`), bir de `/motor`. İzler zaman sırasıyla; `hidden` olanda "Soru cevaplanınca görünür". Yetkisi olmayan `/motor` yazarsa `/` sayfasına döner.
 - [ ] **UI-8** README: takım şablonu. Bilmediğin alanı uydurma, "DOLDURULACAK" yaz. Jüri bölümüne şunu koy: "Agent'ın kararlarını görmek için Jüri olarak girin, ağaç sayfasındaki Motor Odası butonuna basın."
 - [ ] **UI-9** **Güvenlik:** `dangerouslySetInnerHTML` yok; kod ve açıklama düz metin basılır. Token yalnız `sessionStorage`'da, adrese ve loga yazılmaz. Dış kaynak (CDN, font, analitik) yok.
 - [ ] **UI-10** **Geniş ekran (1024 px üstü):** solda menü, ortada ağaç, sağda ilerleme ve son rozetler. Vakit yetmezse tek sütun kalır.

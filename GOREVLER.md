@@ -128,7 +128,7 @@ Telefonda akıcı, kökten yukarı büyüyen ağaçlı öğrenme arayüzü. Tak�
 - [ ] **UI-6** Gerçek API. Üretim sürerken 2 saniyede bir `state`.
 - [x] **UI-7** Motor Odası: tek bileşen, üç yerde. Bilgisayarda sağ panel, telefonda alt çekmece (`Sheet`), bir de `/motor`. İzler zaman sırasıyla; `hidden` olanda "Soru cevaplanınca görünür". Yetkisi olmayan `/motor` yazarsa `/` sayfasına döner.
 - [x] **UI-8** README: takım şablonu. Bilmediğin alanı uydurma, "DOLDURULACAK" yaz. Jüri bölümüne şunu koy: "Agent'ın kararlarını görmek için Jüri olarak girin, ağaç sayfasındaki Motor Odası butonuna basın."
-- [ ] **UI-9** **Güvenlik:** `dangerouslySetInnerHTML` yok; kod ve açıklama düz metin basılır. Token yalnız `sessionStorage`'da, adrese ve loga yazılmaz. Dış kaynak (CDN, font, analitik) yok.
+- [x] **UI-9** **Güvenlik:** `dangerouslySetInnerHTML` yok; kod ve açıklama düz metin basılır. Token yalnız `sessionStorage`'da, adrese ve loga yazılmaz. Dış kaynak (CDN, font, analitik) yok.
 - [ ] **UI-10** **Geniş ekran (1024 px üstü):** solda menü, ortada ağaç, sağda ilerleme ve son rozetler. Vakit yetmezse tek sütun kalır.
 - [ ] **UI-11** **Yasak söz testi:** `tr.ts` (Motor Odası metinleri hariç) ve sahte veriyle çizilen öğrenci ekranlarında "yanılgı", "misconception", "hata yaptın" ve 17 etiket adı yok. Etiketleri elle yazma: test `contracts/catalog.py` dosyasını okuyup `^ {4}"([a-z_]+)": "` desenini arar ve 17 ad bulduğunu da doğrular.
 

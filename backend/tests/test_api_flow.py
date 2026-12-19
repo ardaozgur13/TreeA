@@ -314,3 +314,22 @@ def test_login_same_message_for_wrong_name_and_password(client):
     ok = client.post("/api/auth/login", json={"username": "login_user_1", "password": "dogru-sifre-123"})
     assert ok.status_code == 200 and ok.json()["can_view_trace"] is False
     assert_clean(ok.json())
+
+
+def test_ten_parallel_answers_one_attempt_one_level(client):
+    from concurrent.futures import ThreadPoolExecutor
+    from app.models import Level
+    c = client
+    h = auth(demo(c).json()["token"])
+    st = do_placement(c, h, start_course(c, h))
+    slots = state(c, h, st["course_id"])["active_steps"]
+    answer(c, h, slots[0]["id"], correct_option(slots[0]["id"])[0], "par-first-1")
+    last = slots[1]["id"]
+    opt = correct_option(last)[0]
+    with ThreadPoolExecutor(10) as pool:
+        codes = list(pool.map(lambda i: answer(c, h, last, opt, f"par-req-{i:04d}").status_code, range(10)))
+    settle(c)
+    assert codes.count(200) == 1 and set(codes) <= {200, 409}
+    with Session(engine) as s:
+        assert len(s.exec(select(Attempt).where(Attempt.step_id == last)).all()) == 1
+        assert len(s.exec(select(Level).where(Level.course_id == st["course_id"])).all()) == 2

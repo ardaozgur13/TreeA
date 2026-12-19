@@ -45,11 +45,22 @@ export function AccountPage({ children }: { children: Content }) {
   )
 }
 
-export function Counter({ value, label }: { value: number | string; label: string }) {
+export function Counter({ value, label, center }: { value: number | string; label: string; center?: boolean }) {
   return (
-    <Card className="p-4">
-      <strong className="text-2xl font-extrabold tabular-nums">{value}</strong>
-      <p className="text-sm text-muted">{label}</p>
+    <Card className={"p-5" + (center ? " px-2 text-center" : "")}>
+      <strong className="block text-3xl leading-tight font-extrabold tabular-nums">{value}</strong>
+      <p className="mt-1 text-base text-muted">{label}</p>
     </Card>
+  )
+}
+
+/** Yatay ilerleme çubuğu (tasarım: yeşil dolgu, açık zemin). */
+export function Bar({ value, max, label }: { value: number; max: number; label: string }) {
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0
+  return (
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}
+      className="mt-3 h-3.5 overflow-hidden rounded-full bg-surface-2">
+      <div className="h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
+    </div>
   )
 }

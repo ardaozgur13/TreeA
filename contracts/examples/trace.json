@@ -1,0 +1,6 @@
+[
+  {"id": "t-1", "level_id": "l-3", "step_id": null, "kind": "plan", "text": "Kural 9: sınırdaki ilk kavram Sözlükler, yeni kavram. Kural 10: en düşük puanlı learning kavram Fonksiyonlar, tekrar.", "payload": {"steps": [{"concept_key": "dicts", "role": "new"}, {"concept_key": "functions", "role": "review"}], "side": "left"}, "sensitive": false, "hidden": false, "created_at": "2026-12-19T13:09:01Z"},
+  {"id": "t-2", "level_id": "l-3", "step_id": "s-6", "kind": "tool_call", "text": "get_learner_state çağrıldı", "payload": {"concept_key": "functions", "score": 50}, "sensitive": false, "hidden": false, "created_at": "2026-12-19T13:09:03Z"},
+  {"id": "t-3", "level_id": "l-3", "step_id": "s-6", "kind": "reject", "text": "check_step reddetti: iki varyant aynı çıktıyı verdi", "payload": null, "sensitive": true, "hidden": true, "created_at": "2026-12-19T13:09:08Z"},
+  {"id": "t-4", "level_id": "l-3", "step_id": "s-6", "kind": "accept", "text": "check_step kabul etti", "payload": null, "sensitive": true, "hidden": true, "created_at": "2026-12-19T13:09:12Z"}
+]

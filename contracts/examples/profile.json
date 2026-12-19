@@ -1,0 +1,42 @@
+{
+  "username": "jury_7f3a",
+  "display_name": "Jüri 7",
+  "avatar": "owl",
+  "goal": "Python ile makine öğrenmesine giriş",
+  "stats": {
+    "levels_done": 2,
+    "answered": 5,
+    "correct": 5,
+    "duration_ms": 214000,
+    "xp": 45,
+    "streak_days": 1,
+    "concepts_seen": 6,
+    "concepts_total": 9,
+    "concepts": [
+      {"key": "operations", "name": "İşlemler", "leaf_level": 3},
+      {"key": "conditionals", "name": "Koşullar", "leaf_level": 3},
+      {"key": "loops", "name": "Döngüler", "leaf_level": 2},
+      {"key": "lists", "name": "Listeler", "leaf_level": 2},
+      {"key": "functions", "name": "Fonksiyonlar", "leaf_level": 2},
+      {"key": "dicts", "name": "Sözlükler", "leaf_level": 2},
+      {"key": "linear_prediction", "name": "Tahmin", "leaf_level": 0},
+      {"key": "mse_loss", "name": "Kayıp (MSE)", "leaf_level": 0},
+      {"key": "gradient_step", "name": "Öğrenme adımı", "leaf_level": 0}
+    ]
+  },
+  "badges": [
+    {"key": "ilk_filiz", "name": "İlk Filiz", "description": "1 soru cevapla", "earned": true, "earned_at": "2026-12-19T13:03:00Z"},
+    {"key": "ilk_yaprak", "name": "İlk Yaprak", "description": "1 level tamamla", "earned": true, "earned_at": "2026-12-19T13:05:00Z"},
+    {"key": "dort_adim", "name": "Dört Adım", "description": "4 soru cevapla", "earned": true, "earned_at": "2026-12-19T13:09:00Z"},
+    {"key": "kok_saldim", "name": "Kök Saldım", "description": "3 level tamamla", "earned": false, "earned_at": null},
+    {"key": "dal_verdim", "name": "Dal Verdim", "description": "4 level tamamla", "earned": false, "earned_at": null},
+    {"key": "merakli", "name": "Meraklı", "description": "1 soruda ipucunu aç", "earned": true, "earned_at": "2026-12-19T13:07:00Z"},
+    {"key": "yeniden_filiz", "name": "Yeniden Filiz", "description": "Önce kaçırdığın bir kavramda doğru cevap ver", "earned": true, "earned_at": "2026-12-19T13:07:30Z"},
+    {"key": "kasif", "name": "Kâşif", "description": "3 kavram gör", "earned": true, "earned_at": "2026-12-19T13:01:00Z"},
+    {"key": "yeni_ufuk", "name": "Yeni Ufuk", "description": "8 kavram gör", "earned": false, "earned_at": null},
+    {"key": "kis_agaci", "name": "Kış Ağacı", "description": "15 Aralık - 7 Ocak arasında 1 level tamamla", "earned": true, "earned_at": "2026-12-19T13:05:00Z"},
+    {"key": "on_yaprak", "name": "On Yaprak", "description": "10 level tamamla", "earned": false, "earned_at": null},
+    {"key": "ulu_cinar", "name": "Ulu Çınar", "description": "50 soru cevapla", "earned": false, "earned_at": null}
+  ],
+  "can_view_trace": true
+}

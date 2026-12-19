@@ -1,0 +1,32 @@
+#!/bin/sh
+# TreeWay pre-commit: gizli dosya ve anahtar benzeri metin içeren commit'i durdurur.
+# Dosya sınırı denetimi henüz yok (bkz. GOREVLER.md bölüm 4).
+fail=0
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$files" ] && exit 0
+
+for f in $files; do
+  base=$(basename "$f")
+  case "$base" in
+    .env.example) ;;
+    .env|.env.*|*.db|*.sqlite|*.sqlite3|*.pem|*.key|*.p12|*.pfx|id_rsa*|id_ed25519*|id_ecdsa*)
+      echo "pre-commit: gizli dosya commit edilemez: $f" >&2
+      fail=1 ;;
+  esac
+done
+
+# Anahtar kalıpları. Bu betiğin kendisi kalıpları içerdiği için taranmaz.
+pattern='AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{16,}|sk-ant-[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}'
+for f in $files; do
+  case "$f" in .githooks/*) continue ;; esac
+  if git show ":$f" 2>/dev/null | grep -En "$pattern" >/dev/null 2>&1; then
+    echo "pre-commit: anahtar benzeri değer bulundu: $f" >&2
+    fail=1
+  fi
+done
+
+if [ "$fail" -ne 0 ]; then
+  echo "pre-commit: commit durduruldu. Anahtarı kaldırın; yanlışlıkla gittiyse önce anahtarı yenileyin." >&2
+  exit 1
+fi
+exit 0

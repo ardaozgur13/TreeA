@@ -1,0 +1,29 @@
+{
+  "step_id": "s-6",
+  "chosen_option": "1",
+  "correct": false,
+  "gave_up": false,
+  "correct_option": "2",
+  "output": "[1, 2]",
+  "explanation": "Varsayılan liste fonksiyon tanımlanırken bir kez oluşur. add(1) ona 1 ekler, add(2) aynı listeye 2 ekler. Bu yüzden çıktı [1, 2] olur.",
+  "xp": 0,
+  "next_step_id": null,
+  "level_done": true,
+  "summary": {
+    "level_id": "l-3",
+    "seq": 3,
+    "correct_count": 1,
+    "step_count": 2,
+    "xp_earned": 10,
+    "concept_changes": [
+      {"concept_key": "dicts", "concept_name": "Sözlükler", "leaf_before": 0, "leaf_after": 2, "status": "grew"},
+      {"concept_key": "functions", "concept_name": "Fonksiyonlar", "leaf_before": 2, "leaf_after": 1, "status": "steady"}
+    ],
+    "new_badges": [
+      {"key": "kok_saldim", "name": "Kök Saldım", "description": "3 level tamamla", "earned": true, "earned_at": "2026-12-19T13:14:00Z"}
+    ]
+  },
+  "new_badges": [
+    {"key": "kok_saldim", "name": "Kök Saldım", "description": "3 level tamamla", "earned": true, "earned_at": "2026-12-19T13:14:00Z"}
+  ]
+}

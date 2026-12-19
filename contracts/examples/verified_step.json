@@ -1,0 +1,18 @@
+{
+  "concept_key": "functions",
+  "context": "alışveriş sepeti",
+  "question": "Bu kod ekrana ne yazar?",
+  "code": "def add(item, box=[]):\n    box.append(item)\n    return box\n\nadd(1)\nprint(add(2))",
+  "options": [
+    {"id": "1", "text": "[2]"},
+    {"id": "2", "text": "[1, 2]"},
+    {"id": "3", "text": "None"}
+  ],
+  "correct_option": "2",
+  "option_tags": {"1": "mutable_default", "2": null, "3": "inplace_returns_none"},
+  "output": "[1, 2]",
+  "hint": "Varsayılan değer olan liste ne zaman oluşturuluyor: fonksiyon tanımlanırken mi, her çağrıda mı?",
+  "explanation": "Varsayılan liste fonksiyon tanımlanırken bir kez oluşur. add(1) ona 1 ekler, add(2) aynı listeye 2 ekler. Bu yüzden çıktı [1, 2] olur. append listeyi yerinde değiştirir, return box ise listenin kendisini döndürür.",
+  "opening_card": null,
+  "prepared": false
+}

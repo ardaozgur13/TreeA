@@ -1,0 +1,29 @@
+{
+  "course_id": "c-0002",
+  "topic": "Python ile makine öğrenmesine giriş",
+  "supported": true,
+  "status": "active",
+  "step_count": 2,
+  "xp": 0,
+  "placement": [],
+  "levels": [
+    {"id": "l-9", "seq": 1, "title": "Listeler", "side": "left", "note": "yeni kavram", "status": "active", "generating": true, "correct_count": 0, "step_count": 2, "xp_earned": 0, "finished_at": null}
+  ],
+  "current_level_id": "l-9",
+  "steps": [
+    {"id": "s-20", "idx": 0, "status": "generating", "concept_name": "Listeler", "prepared": false, "question": null, "code": null, "options": [], "opening_card": null, "has_hint": false, "hint_opened": false, "answered": false, "chosen_option": null, "answered_correct": null},
+    {"id": "s-21", "idx": 1, "status": "fallback", "concept_name": "İşlemler", "prepared": true, "question": "Bu kod ekrana ne yazar?", "code": "print(7 / 2)", "options": [{"id": "1", "text": "3"}, {"id": "2", "text": "3.5"}, {"id": "3", "text": "4"}], "opening_card": null, "has_hint": true, "hint_opened": false, "answered": false, "chosen_option": null, "answered_correct": null}
+  ],
+  "concepts": [
+    {"key": "operations", "name": "İşlemler", "leaf_level": 2},
+    {"key": "conditionals", "name": "Koşullar", "leaf_level": 2},
+    {"key": "loops", "name": "Döngüler", "leaf_level": 2},
+    {"key": "lists", "name": "Listeler", "leaf_level": 0},
+    {"key": "functions", "name": "Fonksiyonlar", "leaf_level": 0},
+    {"key": "dicts", "name": "Sözlükler", "leaf_level": 0},
+    {"key": "linear_prediction", "name": "Tahmin", "leaf_level": 0},
+    {"key": "mse_loss", "name": "Kayıp (MSE)", "leaf_level": 0},
+    {"key": "gradient_step", "name": "Öğrenme adımı", "leaf_level": 0}
+  ],
+  "can_view_trace": false
+}

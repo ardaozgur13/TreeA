@@ -1,0 +1,22 @@
+{
+  "username": "student_new",
+  "display_name": "Yeni öğrenci",
+  "avatar": "sapling",
+  "goal": null,
+  "stats": {"levels_done": 0, "answered": 0, "correct": 0, "duration_ms": 0, "xp": 0, "streak_days": 0, "concepts_seen": 0, "concepts_total": 9, "concepts": []},
+  "badges": [
+    {"key": "ilk_filiz", "name": "İlk Filiz", "description": "1 soru cevapla", "earned": false, "earned_at": null},
+    {"key": "ilk_yaprak", "name": "İlk Yaprak", "description": "1 level tamamla", "earned": false, "earned_at": null},
+    {"key": "dort_adim", "name": "Dört Adım", "description": "4 soru cevapla", "earned": false, "earned_at": null},
+    {"key": "kok_saldim", "name": "Kök Saldım", "description": "3 level tamamla", "earned": false, "earned_at": null},
+    {"key": "dal_verdim", "name": "Dal Verdim", "description": "4 level tamamla", "earned": false, "earned_at": null},
+    {"key": "merakli", "name": "Meraklı", "description": "1 soruda ipucunu aç", "earned": false, "earned_at": null},
+    {"key": "yeniden_filiz", "name": "Yeniden Filiz", "description": "Önce kaçırdığın bir kavramda doğru cevap ver", "earned": false, "earned_at": null},
+    {"key": "kasif", "name": "Kâşif", "description": "3 kavram gör", "earned": false, "earned_at": null},
+    {"key": "yeni_ufuk", "name": "Yeni Ufuk", "description": "8 kavram gör", "earned": false, "earned_at": null},
+    {"key": "kis_agaci", "name": "Kış Ağacı", "description": "15 Aralık - 7 Ocak arasında 1 level tamamla", "earned": false, "earned_at": null},
+    {"key": "on_yaprak", "name": "On Yaprak", "description": "10 level tamamla", "earned": false, "earned_at": null},
+    {"key": "ulu_cinar", "name": "Ulu Çınar", "description": "50 soru cevapla", "earned": false, "earned_at": null}
+  ],
+  "can_view_trace": false
+}

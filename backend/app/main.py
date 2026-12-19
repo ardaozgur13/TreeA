@@ -11,7 +11,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import health
+from fastapi.exceptions import RequestValidationError
+
+from app.api import auth, courses, health, steps, trace
 from app.db import init_db
 
 log = logging.getLogger("treeway")
@@ -48,12 +50,17 @@ def create_app() -> FastAPI:
             return JSONResponse({"detail": "İstek çok büyük."}, status_code=413)
         return await call_next(request)
 
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, exc: RequestValidationError):
+        return JSONResponse({"detail": "Geçersiz istek."}, status_code=422)
+
     @app.exception_handler(Exception)
     async def unexpected(request: Request, exc: Exception):
         log.exception("beklenmeyen hata: %s %s", request.method, request.url.path)
         return JSONResponse({"detail": "Beklenmeyen bir sorun oluştu."}, status_code=500)
 
-    app.include_router(health.router)
+    for module in (health, auth, courses, steps, trace):
+        app.include_router(module.router)
     return app
 
 

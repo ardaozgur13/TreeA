@@ -2,49 +2,68 @@
 
 **Herkes aynı kökten başlar, herkes kendi dalında büyür.**
 
-TreeWay, cevaplarına göre her level'ı yeniden tasarlayan bir öğrenme uygulamasıdır. Telefonda ve bilgisayarda tarayıcıdan açılır, kurulum istemez. Öğrenci kökten başlar; her level bitince sıradaki dal, son cevaplarına göre bir yapay zekâ ajanı tarafından tasarlanır ve yalnız gerçek kod çıktısıyla doğrulanan sorular yayına girer.
+- **Takım Numarası:** Group 4
+- **Takım Üyeleri:** Arda Özgür, Öztürk, Talha
+- **Canlı Uygulama URL:** https://group4.gdgoncampusyu.com
+- **Sunum / Slayt Linki (varsa):** Yok
 
-## Jüri için
+## Test / Demo Hesabı
 
-- Canlı adres: DOLDURULACAK
-- Giriş ekranındaki **Jüri olarak gir** düğmesi her seferinde boş bir hesap açar. **Demo: Ayşe** ve **Demo: Mehmet** aynı noktadan farklı dallara ayrılan iki hazır öğrencidir.
-- Agent'ın kararlarını görmek için Jüri olarak girin, ağaç sayfasındaki Motor Odası butonuna basın.
+Şifre gerekmez. Giriş ekranındaki **Jüri olarak gir** düğmesi her basışta boş, yeni bir öğrenci hesabı açar.
 
-## Takım
+- **Kullanıcı adı / E-posta:** Gerekmiyor, **Jüri olarak gir** düğmesini kullanın.
+- **Şifre:** Gerekmiyor.
 
-| Kişi | Rol |
-|---|---|
-| Özgür | DOLDURULACAK |
-| Öztürk | DOLDURULACAK |
-| Talha | DOLDURULACAK |
+Hazır ilerlemesi olan iki öğrenci de var: **Demo: Ayşe** ve **Demo: Mehmet**. İkisi aynı noktadan başlayıp farklı cevaplar verdiği için farklı dallara ayrılmıştır. Kendi hesabınızı açmak isterseniz girişin altındaki **Kayıt ol** bağlantısını kullanın.
 
-## Ajanlar ve modeller
+Agent'ın kararlarını görmek için: Jüri olarak girin, bir konu yazıp başlayın, ağaç sayfasındaki **Motor Odası** düğmesine basın. Orada her sorunun nasıl planlandığı, ajanın hangi aracı çağırdığı ve taslağın neden kabul ya da reddedildiği adım adım görünür.
 
-Proje beş kodlama ajanıyla, her biri kendi dalında ve kendi dosyalarında çalışarak yazıldı (bkz. [GOREVLER.md](GOREVLER.md)).
+## Problem ve Çözüm
 
-| Ajan | Araç ve model | İş |
-|---|---|---|
-| Özgür-Claude | DOLDURULACAK | Sözleşme, veritabanı, giriş, API |
-| Öztürk-Claude | Claude Code, Claude Opus 5.5 | LLM, soru tasarlayan ajan |
-| Öztürk-Codex | Codex CLI, gpt-6.3-astra | Adaptasyon, rozet, istatistik, profil |
-| Talha-Claude | Claude Code, Claude Opus 5.5 | Arayüz, README |
-| Talha-Codex | Codex CLI, gpt-6.3-astra | Yayın, kod çalıştırma, soru denetimi, güvenlik testi |
+Kodlama öğrenen öğrenciler herkese aynı sırayla, aynı soruları veren içeriklerde ya sıkılıyor ya da takılıp bırakıyor; nerede yanıldıkları da görünmüyor. TreeWay öğrencinin yazdığı konudan bir öğrenme haritası çıkarır, her level bitince son cevaplara bakarak sıradaki level'ı o öğrenci için yeniden tasarlar. Öğrenci ağacının dallandığını görür, doğru cevap ve rozetlerden token kazanır; sorular yalnız gerçek kod çıktısıyla doğrulandıktan sonra önüne gelir.
 
-**Uygulamanın içindeki ajan (Designer):** Anthropic, Claude Haiku 5.5 (`claude-haiku-5-5`). Ajan iki araç kullanır: `get_learner_state` ve `check_step`. Ne öğretileceğini kurallı planlayıcı seçer, nasıl öğretileceğini ajan tasarlar, doğru cevabı kodun gerçek çıktısı belirler.
+## Agentic Mimari
 
-## Nasıl çalışır?
+Tek prompt ile metin döndürmez. İki ajan ve kurallı kod birlikte çalışır:
+
+- **Kullanılan LLM Sağlayıcı / Model:** Anthropic, Claude Haiku 5.5 (`claude-haiku-5-5`).
+- **Agent Araçları (Tools):**
+  - `get_learner_state`: öğrencinin kavram durumu, son cevapları ve yanılgıları (ajan her tasarıma bununla başlamak zorundadır).
+  - `check_step`: ajanın yazdığı soru taslağını Verifier'a gönderir. Verifier kodu ağsız bir container'da (Runner) gerçekten çalıştırır, çıktıyı şıklarla karşılaştırır ve kabul ya da gerekçeli ret döndürür.
+- **Bellek:** Her cevap, kavram puanı ve yanılgı etiketi SQLite'ta saklanır; öğrenci modeli bunlardan her kavramın durumunu hesaplar ve ajan bu durumu araçla okur.
+- **Çok Adımlı Akış:**
+  1. Öğrenci bir konu yazar → Curriculum ajanı konudan bir öğrenme haritası (kavramlar ve sırası) çıkarır; kısa bir yerleştirme testi başlangıç noktasını belirler.
+  2. Her level bitince planlayıcı (saf kod) son cevaplara göre sıradaki level'da hangi kavramın, hangi amaçla (pekiştirme, düzeltme, ilerleme) sorulacağına karar verir.
+  3. Designer ajanı `get_learner_state` ile öğrenciyi okur, soruyu yazar, `check_step` ile sınatır; ret gelirse gerekçeye göre düzeltir (en çok 3 deneme).
+  4. Sonuç doğrulanır ve kullanıcıya sunulur: yalnız Runner'da gerçek çıktısı doğrulanan soru yayına girer. Ajan başaramazsa önceden doğrulanmış yedek soru gösterilir; öğrenci hiçbir zaman bozuk soru görmez. Doğru cevap, soru cevaplanmadan tarayıcıya gönderilmez.
 
 ```
 React arayüz  --HTTP /api, JWT-->  FastAPI + orchestrator  ----  SQLite
                                      |        |
                                      |    planlayıcı, öğrenci modeli (saf kod)
                                      |
-                                   Designer ajanı  ----  LLM
+                         Curriculum ve Designer ajanları  ----  LLM
                                      |
                                    Verifier  -->  Runner (ağsız container)
 ```
 
 Ayrıntı: [docs/TreeWay-Teknik-Dokuman.md](docs/TreeWay-Teknik-Dokuman.md)
+
+## Teknoloji Yığını ve Sunucu Yayını
+
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS v4, radix-ui, lucide-react, react-router-dom. Telefona web app olarak eklenebilir.
+- **Backend:** Python, FastAPI, Pydantic, SQLModel, PyJWT, bcrypt, httpx.
+- **Veritabanı:** SQLite (WAL).
+- **Deploy Yöntemi:** Docker Compose; Caddy (HTTPS, otomatik sertifika) → nginx (statik dosyalar, istek sınırı) → FastAPI; kod çalıştıran Runner ağsız, salt okunur ve yetkisiz bir container. Adımlar: [DEPLOY.md](DEPLOY.md).
+- **Kullanılan Hazır Template / Starter / MCP (varsa):** Hazır starter yok. Arayüz bileşenleri shadcn/ui kalıplarıyla yazıldı; MCP kullanılmadı.
+
+## Kurulum ve Çalıştırma (Lokal)
+
+1. `.env.example` dosyasını `.env` olarak kopyalayıp gerekli anahtarları girin (`LLM_API_KEY`, `JWT_SECRET`, hesap şifreleri; `SITE_ADDRESS=:80` yerelde yalnız HTTP açar).
+2. Bağımlılıkları yükleyin ve uygulamayı başlatın:
+   - Bütün uygulama: `docker compose up -d --build`, sonra `docker compose exec api python -m app.seed`; adres http://localhost
+   - Yalnız arayüz, sahte API ile: `cd frontend && npm ci && npm run dev:mock`
+   - Testler: `cd backend && pytest`, `cd frontend && npm test`
 
 ## Kullanılan kütüphaneler
 
@@ -54,28 +73,32 @@ Ayrıntı: [docs/TreeWay-Teknik-Dokuman.md](docs/TreeWay-Teknik-Dokuman.md)
 
 **Runner ve yayın:** Uvicorn, h11, click, Pydantic, libseccomp (`runner/requirements.txt`), Docker Compose, nginx, Caddy (HTTPS).
 
-## Yerelde çalıştırma
+## Bilinen Kısıtlar (varsa)
 
-```
-cd frontend
-npm ci
-npm run dev:mock   # sahte API ile, sunucu gerekmez
-npm run dev        # /api isteklerini 127.0.0.1:8000'e yollar
-npm test
-npm run build
-```
+- Yeni bir level hazırlanırken ajan soruyu yazıp gerçek kodla doğruladığı için ilk sorunun gelmesi 10-20 saniye sürebilir; bu sırada ekranda bekleme gösterilir.
+- Ajan zaman sınırında doğrulanmış bir soru üretemezse önceden doğrulanmış yedek soru gelir; Motor Odası'nda bu durum "yedek" olarak görünür.
+- Jüri ve demo hesapları geçicidir; her girişte yeni kopya açılır, yapılan ilerleme ve mağaza alımları sonraki girişe taşınmaz.
+- Soru tasarımı LLM'e bağlıdır; her hesabın bir çağrı sınırı vardır, sınıra ulaşan hesap yedek sorularla devam eder.
+- LLM'in yazdığı kod ağsız, yetkisiz ve sınırlı bir container'da çalışır. Container bir sanal makine kadar güçlü bir duvar değildir.
 
-Sahte API (`dev:mock`) yalnız geliştirmede ve testte çalışır, canlı derlemeye girmez. Bütün uygulama: `.env.example` dosyasını `.env` olarak kopyalayıp doldurun, sonra `docker compose up -d --build`. Yayın adımları: [DEPLOY.md](DEPLOY.md).
-
-## Güvenlik ve dürüst sınırlar
+## Güvenlik
 
 - Anahtar ve şifreler yalnız sunucudaki `.env` dosyasındadır; repo herkese açıktır ve commit denetimi gizli bilgiyi durdurur.
-- Doğru cevap, soru cevaplanmadan tarayıcıya gitmez. Kavram puanı öğrenciye gösterilmez; öğrenci yalnız 0-3 yaprak görür.
+- Kavram puanı ve yanılgı etiketi öğrenciye gösterilmez; öğrenci yalnız 0-3 yaprak görür.
 - Arayüz ham HTML basmaz, dışarıdan betik, font ya da analitik yüklemez. Oturum yalnız `sessionStorage` içinde durur.
-- Site HTTPS ile açılır; sertifikayı Caddy alır ve yeniler. Yine de giriş ekranında "Başka yerde kullandığın şifreyi yazma" notu vardır.
-- LLM'in yazdığı kod ağsız, yetkisiz ve sınırlı bir container'da çalışır. Container bir sanal makine kadar güçlü bir duvar değildir.
-- DOLDURULACAK: bilinen diğer sınırlar.
+- Giriş, kayıt ve demo uçlarında istek sınırı vardır.
 
-## Lisans
+## Kodlama ajanları
 
-DOLDURULACAK
+Proje beş kodlama ajanıyla, her biri kendi dalında ve kendi dosyalarında çalışarak yazıldı (bkz. [GOREVLER.md](GOREVLER.md)).
+
+| Ajan | Araç ve model | İş |
+|---|---|---|
+| Özgür-Claude | Claude Code, Claude Opus 5.5 | Sözleşme, veritabanı, giriş, API |
+| Öztürk-Claude | Claude Code, Claude Opus 5.5 | LLM, soru tasarlayan ajan |
+| Öztürk-Codex | Codex CLI, gpt-6.3-astra | Adaptasyon, rozet, istatistik, profil |
+| Talha-Claude | Claude Code, Claude Opus 5.5 | Arayüz, README |
+| Talha-Codex | Codex CLI, gpt-6.3-astra | Yayın, kod çalıştırma, soru denetimi, güvenlik testi |
+
+**Uygulamanın içindeki ajan (Designer):** Anthropic, Claude Haiku 5.5 (`claude-haiku-5-5`). Ajan iki araç kullanır: `get_learner_state` ve `check_step`. Ne öğretileceğini kurallı planlayıcı seçer, nasıl öğretileceğini ajan tasarlar, doğru cevabı kodun gerçek çıktısı belirler.
+

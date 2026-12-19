@@ -120,17 +120,17 @@ Telefonda akıcı, kökten yukarı büyüyen ağaçlı öğrenme arayüzü. Tak�
 - Router'da `/ilerleme`, `/rozetler`, `/profil` yolları. Öztürk-Codex bitirene kadar geçici boş sayfa göster.
 
 ### Görevler
-- [ ] **UI-1** Vite iskeleti, Tailwind v4, shadcn/ui, renkler, `public/theme.js` (sayfaya gömülü betik yok), router, `tr.ts`, `VITE_MOCK=1` iken `contracts/examples` ile çalışan sahte API. Hemen push et.
-- [ ] **UI-2** `<Mascot pose size />` (bölüm 4.6, 5 poz, inline SVG) ve giriş: "Jüri olarak gir", "Demo: Ayşe", "Demo: Mehmet", kullanıcı adı ve şifre. Altında not: "Başka yerde kullandığın şifreyi yazma."
-- [ ] **UI-3** Ağaç sayfası (bölüm 3). Konum yalnız sunucudan gelen `side` ile belirlenir, kendin hesaplama. Üst çubukta XP var, seri yok. `can_view_trace` true ise Motor Odası düğmesi.
-- [ ] **UI-4** Level ekranı: kod, şıklar, ipucu, "Bilmiyorum", tek deneme, açıklama, Fidan pozları, kısayollar (`1`-`4`, `Enter`, `H`, `Esc`). Level sonu: XP, doğru sayısı, `concept_changes` yaprakları, yeni rozet. Puan yok.
-- [ ] **UI-5** Konu, level uzunluğu ve yerleştirme. "AI ile önceden üretildi" etiketi görünür.
-- [ ] **UI-6** Gerçek API. Üretim sürerken 2 saniyede bir `state`.
-- [ ] **UI-7** Motor Odası: tek bileşen, üç yerde. Bilgisayarda sağ panel, telefonda alt çekmece (`Sheet`), bir de `/motor`. İzler zaman sırasıyla; `hidden` olanda "Soru cevaplanınca görünür". Yetkisi olmayan `/motor` yazarsa `/` sayfasına döner.
-- [ ] **UI-8** README: takım şablonu. Bilmediğin alanı uydurma, "DOLDURULACAK" yaz. Jüri bölümüne şunu koy: "Agent'ın kararlarını görmek için Jüri olarak girin, ağaç sayfasındaki Motor Odası butonuna basın."
-- [ ] **UI-9** **Güvenlik:** `dangerouslySetInnerHTML` yok; kod ve açıklama düz metin basılır. Token yalnız `sessionStorage`'da, adrese ve loga yazılmaz. Dış kaynak (CDN, font, analitik) yok.
-- [ ] **UI-10** **Geniş ekran (1024 px üstü):** solda menü, ortada ağaç, sağda ilerleme ve son rozetler. Vakit yetmezse tek sütun kalır.
-- [ ] **UI-11** **Yasak söz testi:** `tr.ts` (Motor Odası metinleri hariç) ve sahte veriyle çizilen öğrenci ekranlarında "yanılgı", "misconception", "hata yaptın" ve 17 etiket adı yok. Etiketleri elle yazma: test `contracts/catalog.py` dosyasını okuyup `^ {4}"([a-z_]+)": "` desenini arar ve 17 ad bulduğunu da doğrular.
+- [x] **UI-1** Vite iskeleti, Tailwind v4, shadcn/ui, renkler, `public/theme.js` (sayfaya gömülü betik yok), router, `tr.ts`, `VITE_MOCK=1` iken `contracts/examples` ile çalışan sahte API. Hemen push et.
+- [x] **UI-2** `<Mascot pose size />` (bölüm 4.6, 5 poz, inline SVG) ve giriş: "Jüri olarak gir", "Demo: Ayşe", "Demo: Mehmet", kullanıcı adı ve şifre. Altında not: "Başka yerde kullandığın şifreyi yazma."
+- [x] **UI-3** Ağaç sayfası (bölüm 3). Konum yalnız sunucudan gelen `side` ile belirlenir, kendin hesaplama. Üst çubukta XP var, seri yok. `can_view_trace` true ise Motor Odası düğmesi.
+- [x] **UI-4** Level ekranı: kod, şıklar, ipucu, "Bilmiyorum", tek deneme, açıklama, Fidan pozları, kısayollar (`1`-`4`, `Enter`, `H`, `Esc`). Level sonu: XP, doğru sayısı, `concept_changes` yaprakları, yeni rozet. Puan yok.
+- [x] **UI-5** Konu, level uzunluğu ve yerleştirme. "AI ile önceden üretildi" etiketi görünür.
+- [x] **UI-6** Gerçek API. Üretim sürerken 2 saniyede bir `state`.
+- [x] **UI-7** Motor Odası: tek bileşen, üç yerde. Bilgisayarda sağ panel, telefonda alt çekmece (`Sheet`), bir de `/motor`. İzler zaman sırasıyla; `hidden` olanda "Soru cevaplanınca görünür". Yetkisi olmayan `/motor` yazarsa `/` sayfasına döner.
+- [x] **UI-8** README: takım şablonu. Bilmediğin alanı uydurma, "DOLDURULACAK" yaz. Jüri bölümüne şunu koy: "Agent'ın kararlarını görmek için Jüri olarak girin, ağaç sayfasındaki Motor Odası butonuna basın."
+- [x] **UI-9** **Güvenlik:** `dangerouslySetInnerHTML` yok; kod ve açıklama düz metin basılır. Token yalnız `sessionStorage`'da, adrese ve loga yazılmaz. Dış kaynak (CDN, font, analitik) yok.
+- [x] **UI-10** **Geniş ekran (1024 px üstü):** solda menü, ortada ağaç, sağda ilerleme ve son rozetler. Vakit yetmezse tek sütun kalır.
+- [x] **UI-11** **Yasak söz testi:** `tr.ts` (Motor Odası metinleri hariç) ve sahte veriyle çizilen öğrenci ekranlarında "yanılgı", "misconception", "hata yaptın" ve 17 etiket adı yok. Etiketleri elle yazma: test `contracts/catalog.py` dosyasını okuyup `^ {4}"([a-z_]+)": "` desenini arar ve 17 ad bulduğunu da doğrular.
 
 ### Bitti demek için
 - 360, 390 ve 1280 piksel genişlikte taşma yok; açık ve karanlık tema okunuyor, yenileyince beyaz parlama yok.
@@ -176,14 +176,14 @@ Plandaki adımı tasarlayan, kendi taslağını gerçek araçla sınatan ve redd
 `verify(spec, draft)` (Talha-Codex). Hazır değilken testte kabul ve ret döndüren sahte kullan.
 
 ### Görevler
-- [ ] **AI-1** `llm.py`: sağlayıcı ve model `.env`'den (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`). **Async istemci**, 20 saniye sınır, bir yeniden deneme, token sayısı kaydı. Sağlayıcıyı kullanıcına sor, güncel dokümanına bak.
-- [ ] **AI-2** Designer döngüsü. İki zorunlu araç: `get_learner_state`, `check_step`. `check_step` geçtiği anda bitir, modele yeniden sorma. En çok 2 düzeltme.
-- [ ] **AI-3** Her araç çağrısı, ret ve kabul için `emit(TraceEvent)`. Kod çıktısı ya da cevap içeren izde `sensitive=True`.
-- [ ] **AI-4** Talimat kuralları: en çok 8 satır, tek `print`, yalnız standart kütüphane, kavramın kendi etiketlerinden 2-3 yanılgı, sayılar yanılgıları ayıracak seçilsin (2² ile 2×2 aynıdır, 3 kullan), son bağlamlar tekrarlanmasın. Öğrencinin okuyacağı metinler (soru, açılış kartı, ipucu, açıklama) bölüm 5'teki ses tonuna uyar. Bu metinlerde `catalog.forbidden_in()` bir şey bulursa taslak düzeltilir; bu süzgeç Designer'dadır, Verifier kuralları değişmez.
-- [ ] **AI-5** Yedek adımlar: 9 kavramın her biri için 2 doğrulanmış adım, farklı bağlamda. `target_misconception` varsa onu içereni seç. Test: yedek ve yerleştirme metinlerinde `forbidden_in()` boş döner.
-- [ ] **AI-6** Yerleştirme: **İşlemler, Döngüler, Fonksiyonlar, Tahmin**. Gerçek ajana ürettir, Verifier'dan geçir, JSON olarak sakla. Sıra ve kavramlar sahne tarifine bağlı, değiştirme (bölüm 13).
-- [ ] **AI-7** Serbest konu haritası: 8-12 kavram, `supported=False`. Konu metni veri olarak verilir.
-- [ ] **AI-8** **Güvenlik:** Konu metni talimattan ayrı, veri olarak verilir ve 200 karakterle sınırlanır. LLM çıktısı şemayla doğrulanır. Hata mesajı ve iz içinde anahtar, talimat metni ya da ham yanıt görünmez. Kötü niyetli 5 konu metniyle test et.
+- [x] **AI-1** `llm.py`: sağlayıcı ve model `.env`'den (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`). **Async istemci**, 20 saniye sınır, bir yeniden deneme, token sayısı kaydı. Sağlayıcıyı kullanıcına sor, güncel dokümanına bak.
+- [x] **AI-2** Designer döngüsü. İki zorunlu araç: `get_learner_state`, `check_step`. `check_step` geçtiği anda bitir, modele yeniden sorma. En çok 2 düzeltme.
+- [x] **AI-3** Her araç çağrısı, ret ve kabul için `emit(TraceEvent)`. Kod çıktısı ya da cevap içeren izde `sensitive=True`.
+- [x] **AI-4** Talimat kuralları: en çok 8 satır, tek `print`, yalnız standart kütüphane, kavramın kendi etiketlerinden 2-3 yanılgı, sayılar yanılgıları ayıracak seçilsin (2² ile 2×2 aynıdır, 3 kullan), son bağlamlar tekrarlanmasın. Öğrencinin okuyacağı metinler (soru, açılış kartı, ipucu, açıklama) bölüm 5'teki ses tonuna uyar. Bu metinlerde `catalog.forbidden_in()` bir şey bulursa taslak düzeltilir; bu süzgeç Designer'dadır, Verifier kuralları değişmez.
+- [x] **AI-5** Yedek adımlar: 9 kavramın her biri için 2 doğrulanmış adım, farklı bağlamda. `target_misconception` varsa onu içereni seç. Test: yedek ve yerleştirme metinlerinde `forbidden_in()` boş döner.
+- [x] **AI-6** Yerleştirme: **İşlemler, Döngüler, Fonksiyonlar, Tahmin**. Gerçek ajana ürettir, Verifier'dan geçir, JSON olarak sakla. Sıra ve kavramlar sahne tarifine bağlı, değiştirme (bölüm 13).
+- [x] **AI-7** Serbest konu haritası: 8-12 kavram, `supported=False`. Konu metni veri olarak verilir.
+- [x] **AI-8** **Güvenlik:** Konu metni talimattan ayrı, veri olarak verilir ve 200 karakterle sınırlanır. LLM çıktısı şemayla doğrulanır. Hata mesajı ve iz içinde anahtar, talimat metni ya da ham yanıt görünmez. Kötü niyetli 5 konu metniyle test et.
 
 ### Bitti demek için
 - 10 gerçek üretimin sonucu tabloyla yazılı: kavram, deneme sayısı, süre, ret nedeni.
@@ -225,13 +225,13 @@ Hepsi saf: veritabanı, ağ, saat ve rastgelelik yok. Girdiyi değiştirme, yeni
 Özgür-Claude'dan `current_user`, `get_session`, `load_history(session, user) -> History`. Talha-Claude'dan `api`, `useTheme`, `components/ui`, `Leaves`, `tr.ts`. Hazır olana kadar `contracts/examples/profile.json`.
 
 ### Görevler
-- [ ] **OG-1** Planlayıcı, öğrenci modeli, Evaluator. Bölüm 11.1'deki 16 kural, sırasıyla. `reason` Türkçe ve somut: hangi kurala göre, hangi kavram. **Hemen push et**, Özgür-Claude bunu bekliyor.
-- [ ] **OG-2** Testler: hep doğru, hep yanlış, tek kavramda takılan, aynı yanılgıyı seçen öğrenci. 5.000 rastgele öğrenci, 2, 3 ve 4 adım.
-- [ ] **OG-3** **Sahne testi:** bölüm 13'teki tarif birebir oynanır. 3. level'ın son adımı `functions`, Ayşe'nin 4. level'ı `functions`, Mehmet'inki `linear_prediction`, yönleri ters.
-- [ ] **OG-4** `stats.py` ve 12 rozet. Saat farkı için sabit UTC+3 kullan (slim imajda saat dilimi verisi yok).
-- [ ] **OG-5** `api/me.py`. Ad 2-24 karakter, avatar yalnız `catalog.AVATARS`. Yanıtta puan yok: yaprak `contracts.schemas.leaf_level()` ile hesaplanır, `can_view_trace` hesabın rolünden gelir (`TRACE_ROLES`).
-- [ ] **OG-6** Üç ekran (bölüm 6 ve `docs/gorseller/4-ilerleme-rozet-profil.png`). İlerlemede puan grafiği yerine kavram başına `<Leaves>`. Seri yalnız burada, sade bir satır. Profilde Motor Odası satırı `can_view_trace` false iken hiç çizilmez. Görünüm için `components/ui`, metin için `tr.ts`.
-- [ ] **OG-7** **Güvenlik:** `PATCH /api/me` yalnız oturumdaki kullanıcıyı değiştirir. Bilinmeyen alan 422 döner. Adda kontrol karakteri ve HTML etiketi kabul edilmez. `role` gibi alanların gönderilmesi test edilir.
+- [x] **OG-1** Planlayıcı, öğrenci modeli, Evaluator. Bölüm 11.1'deki 16 kural, sırasıyla. `reason` Türkçe ve somut: hangi kurala göre, hangi kavram. **Hemen push et**, Özgür-Claude bunu bekliyor.
+- [x] **OG-2** Testler: hep doğru, hep yanlış, tek kavramda takılan, aynı yanılgıyı seçen öğrenci. 5.000 rastgele öğrenci, 2, 3 ve 4 adım.
+- [x] **OG-3** **Sahne testi:** bölüm 13'teki tarif birebir oynanır. 3. level'ın son adımı `functions`, Ayşe'nin 4. level'ı `functions`, Mehmet'inki `linear_prediction`, yönleri ters.
+- [x] **OG-4** `stats.py` ve 12 rozet. Saat farkı için sabit UTC+3 kullan (slim imajda saat dilimi verisi yok).
+- [x] **OG-5** `api/me.py`. Ad 2-24 karakter, avatar yalnız `catalog.AVATARS`. Yanıtta puan yok: yaprak `contracts.schemas.leaf_level()` ile hesaplanır, `can_view_trace` hesabın rolünden gelir (`TRACE_ROLES`).
+- [x] **OG-6** Üç ekran (bölüm 6 ve `docs/gorseller/4-ilerleme-rozet-profil.png`). İlerlemede puan grafiği yerine kavram başına `<Leaves>`. Seri yalnız burada, sade bir satır. Profilde Motor Odası satırı `can_view_trace` false iken hiç çizilmez. Görünüm için `components/ui`, metin için `tr.ts`.
+- [x] **OG-7** **Güvenlik:** `PATCH /api/me` yalnız oturumdaki kullanıcıyı değiştirir. Bilinmeyen alan 422 döner. Adda kontrol karakteri ve HTML etiketi kabul edilmez. `role` gibi alanların gönderilmesi test edilir.
 
 ### Bitti demek için
 - Bütün testler geçiyor, rastgele testte 0 kural ihlali.
@@ -262,23 +262,23 @@ Uçtan uca akış: giriş, kurs, yerleştirme, level, cevap, sonraki level. Yeni
 `contracts/**`, `backend/requirements.txt`, `backend/app/{__init__,main,auth,db,models,orchestrator}.py`, `backend/app/api/{__init__,auth,courses,steps,trace,health}.py`, `backend/app/seed/**`, `backend/tests/{conftest.py,test_api*.py}`.
 
 ### İlk 15 dakika (herkes bunu bekliyor)
-- [ ] **API-1** `contracts/` v1.1'e göre hazır (bölüm 20). Gerçek Pydantic v2 ile yükleniyor mu, örnekler şemaya uyuyor mu: test yaz. `leaf_level()` eşikleri de testte: 39, 40, 79, 80.
-- [ ] **API-2** `requirements.txt`, boş `main.py`, `/api/health`. Push et ki Talha-Codex yayına başlasın.
-- [ ] **API-3** `current_user`, `get_session`, `load_history` imzalarını push et (içi sonra dolabilir).
+- [x] **API-1** `contracts/` v1.1'e göre hazır (bölüm 20). Gerçek Pydantic v2 ile yükleniyor mu, örnekler şemaya uyuyor mu: test yaz. `leaf_level()` eşikleri de testte: 39, 40, 79, 80.
+- [x] **API-2** `requirements.txt`, boş `main.py`, `/api/health`. Push et ki Talha-Codex yayına başlasın.
+- [x] **API-3** `current_user`, `get_session`, `load_history` imzalarını push et (içi sonra dolabilir).
 
 ### Görevler
-- [ ] **API-4** Tablolar (bölüm 8), WAL, `busy_timeout`, benzersiz alanlar.
-- [ ] **API-5** Giriş: bcrypt, JWT. `jury` her çağrıda boş hesap açar. `ayse` ve `mehmet` sahne durumunu kopyalar. Şablon yoksa 404 ve açık mesaj.
-- [ ] **API-6** `POST /courses`, `placement`, `GET state`. Kavramlarda puan yerine `leaf_level`, yanıtta `can_view_trace`.
-- [ ] **API-7** `answer`: aynı `request_id` gelirse kayıtlı yanıtı döndür. Deneme, puan, yanılgı, rozet farkı ve yeni level **tek işlemde**. Level bitince `concept_changes` (bölüm 20.2, madde 5).
-- [ ] **API-8** `orchestrator.py`: `asyncio.create_task` ile 1. adım, sonra kalanlar. Kayıt yalnız durum `generating` ise. LLM beklenirken işlem açık kalmaz.
-- [ ] **API-9** 60 saniyeyi geçen adımı `state` isteğinde yedeğe çevir.
-- [ ] **API-10** `hint` ve `trace`. `trace`: `student` 403 ve `"Bu bölüm yalnızca jüri ve ekip içindir."`, diğerleri yalnız kendi izi. Cevaplanmamış adımın `sensitive` izinde her rolde `payload=None, hidden=True`.
-- [ ] **API-11** Kopyalama: bütün satırlar yeni kimlikle, aradaki bağlar çevrilerek. Aynı işlev sahne hesaplarını `_b` ve `_c` yedekleriyle kurar.
-- [ ] **API-12** Seed komutu: `python -m app.seed`. Şifreler `.env`'den. Jüri ve sahne hesaplarına ek olarak bir `admin`, bir `student`. Yeniden çalışınca var olanı bozmaz.
-- [ ] **API-13** **Güvenlik:** `JWT_SECRET` yoksa ya da 32 karakterden kısaysa uygulama başlamaz. JWT algoritması sabit (HS256), 12 saat. Yanlış ad ve yanlış şifre aynı mesajı verir. Her sorguda kayıt sahibi denetlenir, başkasınınki 404. `/docs` ve `/openapi.json` canlıda kapalı. Beklenmeyen hata istemciye ayrıntı vermez.
-- [ ] **API-14** **Sınırlar:** İstek gövdesi 16 KB, kullanıcı başına 60 LLM çağrısı, aynı anda en çok 4 üretim. Demo hesapları 24 saat sonra silinebilir olarak işaretlenir.
-- [ ] **API-15** (P1, vakit kalırsa) `GET /api/trace?user_id=...` yalnız `admin`. Başka rol gönderirse 403, kullanıcı yoksa 404. `python -m app.seed --list` sahne hesaplarının kimliklerini yazar.
+- [x] **API-4** Tablolar (bölüm 8), WAL, `busy_timeout`, benzersiz alanlar.
+- [x] **API-5** Giriş: bcrypt, JWT. `jury` her çağrıda boş hesap açar. `ayse` ve `mehmet` sahne durumunu kopyalar. Şablon yoksa 404 ve açık mesaj.
+- [x] **API-6** `POST /courses`, `placement`, `GET state`. Kavramlarda puan yerine `leaf_level`, yanıtta `can_view_trace`.
+- [x] **API-7** `answer`: aynı `request_id` gelirse kayıtlı yanıtı döndür. Deneme, puan, yanılgı, rozet farkı ve yeni level **tek işlemde**. Level bitince `concept_changes` (bölüm 20.2, madde 5).
+- [x] **API-8** `orchestrator.py`: `asyncio.create_task` ile 1. adım, sonra kalanlar. Kayıt yalnız durum `generating` ise. LLM beklenirken işlem açık kalmaz.
+- [x] **API-9** 60 saniyeyi geçen adımı `state` isteğinde yedeğe çevir.
+- [x] **API-10** `hint` ve `trace`. `trace`: `student` 403 ve `"Bu bölüm yalnızca jüri ve ekip içindir."`, diğerleri yalnız kendi izi. Cevaplanmamış adımın `sensitive` izinde her rolde `payload=None, hidden=True`.
+- [x] **API-11** Kopyalama: bütün satırlar yeni kimlikle, aradaki bağlar çevrilerek. Aynı işlev sahne hesaplarını `_b` ve `_c` yedekleriyle kurar.
+- [x] **API-12** Seed komutu: `python -m app.seed`. Şifreler `.env`'den. Jüri ve sahne hesaplarına ek olarak bir `admin`, bir `student`. Yeniden çalışınca var olanı bozmaz.
+- [x] **API-13** **Güvenlik:** `JWT_SECRET` yoksa ya da 32 karakterden kısaysa uygulama başlamaz. JWT algoritması sabit (HS256), 12 saat. Yanlış ad ve yanlış şifre aynı mesajı verir. Her sorguda kayıt sahibi denetlenir, başkasınınki 404. `/docs` ve `/openapi.json` canlıda kapalı. Beklenmeyen hata istemciye ayrıntı vermez.
+- [x] **API-14** **Sınırlar:** İstek gövdesi 16 KB, kullanıcı başına 60 LLM çağrısı, aynı anda en çok 4 üretim. Demo hesapları 24 saat sonra silinebilir olarak işaretlenir.
+- [x] **API-15** (P1, vakit kalırsa) `GET /api/trace?user_id=...` yalnız `admin`. Başka rol gönderirse 403, kullanıcı yoksa 404. `python -m app.seed --list` sahne hesaplarının kimliklerini yazar.
 
 ### Beklediğin
 Öztürk-Codex (planlayıcı), Öztürk-Claude (`design_step`, `get_fallback`, `placement_items`). Hazır değilken testte sabit plan ve `examples/verified_step.json`.
@@ -322,14 +322,14 @@ Site erkenden canlıda olsun; LLM'in yazdığı kod yalıtılmış çalışsın;
 - `verifier.py`: `async verify(spec: PlanStep, draft: StepDraft) -> CheckResult`
 
 ### Görevler
-- [ ] **ALT-1** `.gitignore` ve `.env.example` hazır; eksik varsa tamamla, `.dockerignore` ekle (`.env`, `.git`, `*.db`). Denetimin çalıştığını sahte bir anahtarla dene, o denemeyi commit etme.
+- [x] **ALT-1** `.gitignore` ve `.env.example` hazır; eksik varsa tamamla, `.dockerignore` ekle (`.env`, `.git`, `*.db`). Denetimin çalıştığını sahte bir anahtarla dene, o denemeyi commit etme.
 - [ ] **ALT-2** Compose: `nginx` (80), `api`, `runner`. Derleme bağlamı **repo kökü**, `contracts/` imaja girer. SQLite volume'da. `deploy.sh`: çek, derle, başlat, `/api/health` bekle. **16:15'te telefondan açılmalı.**
-- [ ] **ALT-3** Runner: `exec.py` ve `server.py` (bölüm 11.4). Aynı anda tek iş, süre aşımında bütün süreç grubu kapanır. **Ağsız çalıştır:** `network_mode: none`, API ile paylaşılan Unix soketi. 20 dakikada olmazsa `sandbox_net` (`internal: true`) kullan ve bunu yaz.
-- [ ] **ALT-4** Verifier: bölüm 11.3'teki 7 kural. Ret gerekçesi ajana yol göstermeli: "mutable_default ve inplace_returns_none aynı çıktıyı verdi: [2]".
-- [ ] **ALT-5** Güvenlik testleri: sonsuz döngü, bellek şişirme, çok süreç, çok çıktı, ağa çıkış, dosya yazma.
-- [ ] **ALT-6** Gizli alan testi (`/api/trace` dışındaki bütün yanıtlar): `role`, `option_tags`, `misconception`, `score`, `before`, `after` alanı yok; `correct_option` yalnız cevap yanıtında. Alan adını birebir karşılaştır, `leaf_before` serbest. Ayrıca `student` ile `/api/trace` 403.
-- [ ] **ALT-11** Yasak söz testi: aynı yanıtların bütün metinlerinde `catalog.forbidden_in()` boş döner.
-- [ ] **ALT-7** nginx: `/api/auth/demo` dakikada 30 istek, güvenlik başlıkları, arayüz yolları `index.html`'e döner.
+- [x] **ALT-3** Runner: `exec.py` ve `server.py` (bölüm 11.4). Aynı anda tek iş, süre aşımında bütün süreç grubu kapanır. **Ağsız çalıştır:** `network_mode: none`, API ile paylaşılan Unix soketi. 20 dakikada olmazsa `sandbox_net` (`internal: true`) kullan ve bunu yaz.
+- [x] **ALT-4** Verifier: bölüm 11.3'teki 7 kural. Ret gerekçesi ajana yol göstermeli: "mutable_default ve inplace_returns_none aynı çıktıyı verdi: [2]".
+- [x] **ALT-5** Güvenlik testleri: sonsuz döngü, bellek şişirme, çok süreç, çok çıktı, ağa çıkış, dosya yazma.
+- [x] **ALT-6** Gizli alan testi (`/api/trace` dışındaki bütün yanıtlar): `role`, `option_tags`, `misconception`, `score`, `before`, `after` alanı yok; `correct_option` yalnız cevap yanıtında. Alan adını birebir karşılaştır, `leaf_before` serbest. Ayrıca `student` ile `/api/trace` 403.
+- [x] **ALT-11** Yasak söz testi: aynı yanıtların bütün metinlerinde `catalog.forbidden_in()` boş döner.
+- [x] **ALT-7** nginx: `/api/auth/demo` dakikada 30 istek, güvenlik başlıkları, arayüz yolları `index.html`'e döner.
 - [ ] **ALT-8** Bir adımın (4-5 kod) sunucudaki süresini ölç ve yaz.
 - [ ] **ALT-9** **Sunucu güvenliği:** `api` ve `runner` root değil. nginx'te giriş dakikada 10, demo dakikada 30 istek; gövde 16 KB; `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy`. Dışarıya yalnız 22 ve 80. `.env` izni 600.
 - [ ] **ALT-10** **Son güvenlik turu (17:45):** `test_security*` canlıya karşı çalışır, `npm audit` ve `pip-audit` bakılır, commit geçmişi taranır. Bulguları önem sırasıyla Talha'ya yaz.

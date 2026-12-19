@@ -106,6 +106,28 @@ export const tr = {
     root: 'Kök',
   },
 
+  home: {
+    hello: (name: string) => `Merhaba, ${name}!`,
+    goal: (topic: string) => `Hedef: ${topic}`,
+    statXp: 'XP',
+    statXpSub: 'toplam',
+    statLevels: 'Level',
+    statLevelsSub: 'tamamlandı',
+    statConcepts: 'Kavram',
+    statConceptsSub: (total: number) => `/ ${total} görüldü`,
+    continueLabel: 'Sıradaki level',
+    progress: (done: number, total: number) => `${done} / ${total} soru`,
+    start: 'Başla',
+    resume: 'Devam et',
+    preparing: 'Dalın hazırlanıyor',
+    preparingText: 'Son cevaplarına göre yeni sorular tasarlanıyor.',
+    pathTitle: 'Yolun',
+    pathSub: (n: number) => (n > 0 ? `${n}. level` : 'İlk level'),
+    goalNode: 'Hedef',
+    nextBranch: 'Sonraki dal cevaplarınla şekillenecek',
+    startBubble: 'Başla',
+  },
+
   level: {
     question: 'Bu kod ekrana ne yazar?',
     answer: 'Cevapla',

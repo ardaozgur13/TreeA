@@ -264,10 +264,10 @@ Uçtan uca akış: giriş, kurs, yerleştirme, level, cevap, sonraki level. Yeni
 ### İlk 15 dakika (herkes bunu bekliyor)
 - [x] **API-1** `contracts/` v1.1'e göre hazır (bölüm 20). Gerçek Pydantic v2 ile yükleniyor mu, örnekler şemaya uyuyor mu: test yaz. `leaf_level()` eşikleri de testte: 39, 40, 79, 80.
 - [x] **API-2** `requirements.txt`, boş `main.py`, `/api/health`. Push et ki Talha-Codex yayına başlasın.
-- [ ] **API-3** `current_user`, `get_session`, `load_history` imzalarını push et (içi sonra dolabilir).
+- [x] **API-3** `current_user`, `get_session`, `load_history` imzalarını push et (içi sonra dolabilir).
 
 ### Görevler
-- [ ] **API-4** Tablolar (bölüm 8), WAL, `busy_timeout`, benzersiz alanlar.
+- [x] **API-4** Tablolar (bölüm 8), WAL, `busy_timeout`, benzersiz alanlar.
 - [ ] **API-5** Giriş: bcrypt, JWT. `jury` her çağrıda boş hesap açar. `ayse` ve `mehmet` sahne durumunu kopyalar. Şablon yoksa 404 ve açık mesaj.
 - [ ] **API-6** `POST /courses`, `placement`, `GET state`. Kavramlarda puan yerine `leaf_level`, yanıtta `can_view_trace`.
 - [ ] **API-7** `answer`: aynı `request_id` gelirse kayıtlı yanıtı döndür. Deneme, puan, yanılgı, rozet farkı ve yeni level **tek işlemde**. Level bitince `concept_changes` (bölüm 20.2, madde 5).

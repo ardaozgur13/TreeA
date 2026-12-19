@@ -40,3 +40,12 @@ def get_session() -> Iterator[Session]:
     """FastAPI bağımlılığı: istek başına bir oturum. LLM beklenirken oturum açık tutulmaz."""
     with Session(engine) as session:
         yield session
+
+
+def init_db() -> None:
+    """Tabloları açar (yoksa). Uygulama açılışında ve seed'de çağrılır."""
+    from sqlmodel import SQLModel
+
+    from app import models  # noqa: F401  tabloları kaydeder
+
+    SQLModel.metadata.create_all(engine)

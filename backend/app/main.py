@@ -6,11 +6,13 @@ Beklenmeyen hata istemciye ayrıntı vermez.
 """
 import logging
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.api import health
+from app.db import init_db
 
 log = logging.getLogger("treeway")
 
@@ -26,8 +28,14 @@ def _check_secret() -> None:
 def create_app() -> FastAPI:
     _check_secret()
     dev = os.environ.get("TREEWAY_ENV", "prod") in ("dev", "test")
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        init_db()
+        yield
+
     app = FastAPI(
         title="TreeWay",
+        lifespan=lifespan,
         docs_url="/api/docs" if dev else None,
         redoc_url=None,
         openapi_url="/api/openapi.json" if dev else None,

@@ -9,12 +9,12 @@
 
 ## Test / Demo Hesabı
 
-Şifre gerekmez. Giriş ekranındaki **Jüri olarak gir** düğmesi her basışta boş, yeni bir öğrenci hesabı açar.
+Giriş ekranındaki **Jüri olarak gir**, **Demo: Ayşe** ve **Demo: Mehmet** düğmeleri ortak bir şifre sorar. Şifre jüriye başvuru formuyla iletilmiştir; repo herkese açık olduğu için burada yazmaz.
 
-- **Kullanıcı adı / E-posta:** Gerekmiyor, **Jüri olarak gir** düğmesini kullanın.
-- **Şifre:** Gerekmiyor.
+- **Kullanıcı adı / E-posta:** Gerekmiyor, düğmelerden birine basın.
+- **Şifre:** Başvuru formundaki demo şifresi (üç düğme için aynı).
 
-Hazır ilerlemesi olan iki öğrenci de var: **Demo: Ayşe** ve **Demo: Mehmet**. İkisi aynı noktadan başlayıp farklı cevaplar verdiği için farklı dallara ayrılmıştır. Kendi hesabınızı açmak isterseniz girişin altındaki **Kayıt ol** bağlantısını kullanın.
+**Jüri olarak gir** her girişte boş, yeni bir öğrenci hesabı açar. Hazır ilerlemesi olan iki öğrenci de var: **Demo: Ayşe** ve **Demo: Mehmet**. İkisi aynı noktadan başlayıp farklı cevaplar verdiği için farklı dallara ayrılmıştır. Kendi hesabınızı açmak isterseniz girişin altındaki **Kayıt ol** bağlantısını kullanın.
 
 Agent'ın kararlarını görmek için: Jüri olarak girin, bir konu yazıp başlayın, ağaç sayfasındaki **Motor Odası** düğmesine basın. Orada her sorunun nasıl planlandığı, ajanın hangi aracı çağırdığı ve taslağın neden kabul ya da reddedildiği adım adım görünür.
 
@@ -77,7 +77,7 @@ Ayrıntı: [docs/TreeWay-Teknik-Dokuman.md](docs/TreeWay-Teknik-Dokuman.md)
 
 - Yeni bir level hazırlanırken ajan soruyu yazıp gerçek kodla doğruladığı için ilk sorunun gelmesi 10-20 saniye sürebilir; bu sırada ekranda bekleme gösterilir.
 - Ajan zaman sınırında doğrulanmış bir soru üretemezse önceden doğrulanmış yedek soru gelir; Motor Odası'nda bu durum "yedek" olarak görünür.
-- Jüri ve demo hesapları geçicidir; her girişte yeni kopya açılır, yapılan ilerleme ve mağaza alımları sonraki girişe taşınmaz.
+- Jüri ve demo girişleri sunucudaki ortak `DEMO_PASSWORD` ile açılır; değer tanımlı değilse canlıda demo girişi kapalıdır. Jüri ve demo hesapları geçicidir; her girişte yeni kopya açılır, yapılan ilerleme ve mağaza alımları sonraki girişe taşınmaz.
 - Soru tasarımı LLM'e bağlıdır; her hesabın bir çağrı sınırı vardır, sınıra ulaşan hesap yedek sorularla devam eder.
 - LLM'in yazdığı kod ağsız, yetkisiz ve sınırlı bir container'da çalışır. Container bir sanal makine kadar güçlü bir duvar değildir.
 

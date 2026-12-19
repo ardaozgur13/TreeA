@@ -74,3 +74,28 @@ it('8 karakterden kısa şifreyle gönderilmez, geçerli formda hesap açıp ba�
   expect(sent).toEqual({ username: 'deniz_1', password: 'Agaclar-2026!', display_name: 'Deniz' })
   expect(getSession()?.display_name).toBe('Deniz')
 })
+
+it('demo düğmesi şifre sorar; şifreyle girer, yanlışta uyarır', async () => {
+  const sent: unknown[] = []
+  setFetcher(async (_url, init) => {
+    const body = JSON.parse(String(init.body))
+    sent.push(body)
+    if (body.password !== 'ortak-sifre') return new Response(JSON.stringify({ detail: 'x' }), { status: 401 })
+    return new Response(JSON.stringify({ token: 't', display_name: 'Jüri', label: null, active_course_id: null, can_view_trace: true }), { status: 200 })
+  })
+  render(<ThemeProvider><MemoryRouter initialEntries={['/giris']}><Routes>
+    <Route path="/giris" element={<Login />} />
+    <Route path="/basla" element={<p>başla-sayfası</p>} />
+    <Route path="/" element={<p>başla-sayfası</p>} />
+  </Routes></MemoryRouter></ThemeProvider>)
+  fireEvent.click(screen.getByRole('button', { name: tr.login.jury }))
+  const input = await screen.findByPlaceholderText(tr.login.demoPassword)
+  fireEvent.change(input, { target: { value: 'yanlis' } })
+  fireEvent.click(screen.getByRole('button', { name: tr.login.demoEnter }))
+  await screen.findByText(tr.login.demoWrong)
+  fireEvent.change(input, { target: { value: 'ortak-sifre' } })
+  fireEvent.click(screen.getByRole('button', { name: tr.login.demoEnter }))
+  await screen.findByText('başla-sayfası')
+  expect(sent).toEqual([{ template: 'jury', password: 'yanlis' }, { template: 'jury', password: 'ortak-sifre' }])
+  setFetcher(null)
+})

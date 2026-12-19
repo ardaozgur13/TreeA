@@ -38,7 +38,7 @@ const COLOR: Record<Kind, string | undefined> = {
 
 export function CodeBlock({ code }: { code: string }) {
   return (
-    <pre className="overflow-x-auto rounded-2xl bg-code-bg p-5 font-mono text-base leading-[1.75] text-code-text" data-testid="code">
+    <pre className="overflow-x-auto rounded-2xl bg-code-bg p-5 ring-1 ring-line font-mono text-base leading-[1.75] text-code-text" data-testid="code">
       <code>
         {tokenize(code).map((t, i) =>
           t.kind === 'txt' ? (

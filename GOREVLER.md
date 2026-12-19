@@ -124,7 +124,7 @@ Telefonda akıcı, kökten yukarı büyüyen ağaçlı öğrenme arayüzü. Tak�
 - [x] **UI-2** `<Mascot pose size />` (bölüm 4.6, 5 poz, inline SVG) ve giriş: "Jüri olarak gir", "Demo: Ayşe", "Demo: Mehmet", kullanıcı adı ve şifre. Altında not: "Başka yerde kullandığın şifreyi yazma."
 - [x] **UI-3** Ağaç sayfası (bölüm 3). Konum yalnız sunucudan gelen `side` ile belirlenir, kendin hesaplama. Üst çubukta XP var, seri yok. `can_view_trace` true ise Motor Odası düğmesi.
 - [x] **UI-4** Level ekranı: kod, şıklar, ipucu, "Bilmiyorum", tek deneme, açıklama, Fidan pozları, kısayollar (`1`-`4`, `Enter`, `H`, `Esc`). Level sonu: XP, doğru sayısı, `concept_changes` yaprakları, yeni rozet. Puan yok.
-- [ ] **UI-5** Konu, level uzunluğu ve yerleştirme. "AI ile önceden üretildi" etiketi görünür.
+- [x] **UI-5** Konu, level uzunluğu ve yerleştirme. "AI ile önceden üretildi" etiketi görünür.
 - [ ] **UI-6** Gerçek API. Üretim sürerken 2 saniyede bir `state`.
 - [ ] **UI-7** Motor Odası: tek bileşen, üç yerde. Bilgisayarda sağ panel, telefonda alt çekmece (`Sheet`), bir de `/motor`. İzler zaman sırasıyla; `hidden` olanda "Soru cevaplanınca görünür". Yetkisi olmayan `/motor` yazarsa `/` sayfasına döner.
 - [ ] **UI-8** README: takım şablonu. Bilmediğin alanı uydurma, "DOLDURULACAK" yaz. Jüri bölümüne şunu koy: "Agent'ın kararlarını görmek için Jüri olarak girin, ağaç sayfasındaki Motor Odası butonuna basın."

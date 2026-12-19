@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import httpx
 
-from contracts import schemas
+from contracts import catalog, schemas
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "contracts" / "examples"
 PRIVATE = {"role", "option_tags", "misconception", "score", "before", "after",
@@ -38,6 +38,9 @@ def check_public(value, *, answer=False):
     elif isinstance(value, list):
         for item in value:
             check_public(item)
+    elif isinstance(value, str) and catalog.forbidden_in(value):
+        # Never echo a response body, generated code or session value in test logs.
+        raise AssertionError("Öğrenci metninde yasak söz bulundu.")
 
 
 class PublicResponseTests(unittest.TestCase):
@@ -56,6 +59,12 @@ class PublicResponseTests(unittest.TestCase):
             check_public({"correct_option": "1"})
         check_public({"correct_option": "2", "summary": [{"leaf_before": 2, "leaf_after": 3}]},
                      answer=True)
+
+    def test_forbidden_text_in_nested_values(self):
+        for text in [*catalog.FORBIDDEN_PHRASES, *catalog.MISCONCEPTIONS]:
+            with self.assertRaisesRegex(AssertionError, "yasak söz"):
+                check_public({"summary": [{"description": f"Örnek ({text})!"}]}, answer=True)
+        check_public({"steps": [{"question": "Bu kod ekrana ne yazar?"}]})
 
     def test_student_contract(self):
         self.assertIs(example("session_student")["can_view_trace"], False)

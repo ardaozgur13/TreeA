@@ -328,7 +328,7 @@ Site erkenden canlıda olsun; LLM'in yazdığı kod yalıtılmış çalışsın;
 - [x] **ALT-4** Verifier: bölüm 11.3'teki 7 kural. Ret gerekçesi ajana yol göstermeli: "mutable_default ve inplace_returns_none aynı çıktıyı verdi: [2]".
 - [x] **ALT-5** Güvenlik testleri: sonsuz döngü, bellek şişirme, çok süreç, çok çıktı, ağa çıkış, dosya yazma.
 - [x] **ALT-6** Gizli alan testi (`/api/trace` dışındaki bütün yanıtlar): `role`, `option_tags`, `misconception`, `score`, `before`, `after` alanı yok; `correct_option` yalnız cevap yanıtında. Alan adını birebir karşılaştır, `leaf_before` serbest. Ayrıca `student` ile `/api/trace` 403.
-- [ ] **ALT-11** Yasak söz testi: aynı yanıtların bütün metinlerinde `catalog.forbidden_in()` boş döner.
+- [x] **ALT-11** Yasak söz testi: aynı yanıtların bütün metinlerinde `catalog.forbidden_in()` boş döner.
 - [ ] **ALT-7** nginx: `/api/auth/demo` dakikada 30 istek, güvenlik başlıkları, arayüz yolları `index.html`'e döner.
 - [ ] **ALT-8** Bir adımın (4-5 kod) sunucudaki süresini ölç ve yaz.
 - [ ] **ALT-9** **Sunucu güvenliği:** `api` ve `runner` root değil. nginx'te giriş dakikada 10, demo dakikada 30 istek; gövde 16 KB; `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy`. Dışarıya yalnız 22 ve 80. `.env` izni 600.

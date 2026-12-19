@@ -1,11 +1,9 @@
 #!/bin/sh
-# TreeWay pre-push: master ve integration dallarına doğrudan push'u durdurur.
-# Bu dallar GitHub'da PR ile birleştirilir.
-while read local_ref local_sha remote_ref remote_sha; do
-  case "$remote_ref" in
+# master ve integration yalnız GitHub'da PR ile değişir.
+while read -r yerel _ uzak _; do
+  case "$uzak" in
     refs/heads/master|refs/heads/integration)
-      echo "pre-push: ${remote_ref#refs/heads/} dalına doğrudan push yok. Kendi dalına push et, PR aç." >&2
-      exit 1 ;;
+      echo "DUR: ${uzak#refs/heads/} dalına doğrudan push yok. Kendi dalını push et, GitHub'da PR aç."; exit 1 ;;
   esac
 done
 exit 0

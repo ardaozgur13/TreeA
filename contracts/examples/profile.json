@@ -1,42 +1,196 @@
 {
-  "username": "jury_7f3a",
-  "display_name": "Jüri 7",
-  "avatar": "owl",
-  "goal": "Python ile makine öğrenmesine giriş",
+  "display_name": "Ayşe",
+  "avatar": "sprout",
+  "goal": "Python'dan makine öğrenmesine",
+  "step_count": 2,
   "stats": {
-    "levels_done": 2,
-    "answered": 5,
+    "levels_done": 3,
+    "answered": 6,
     "correct": 5,
-    "duration_ms": 214000,
-    "xp": 45,
+    "seconds": 540,
     "streak_days": 1,
+    "xp": 45,
     "concepts_seen": 6,
-    "concepts_total": 9,
-    "concepts": [
-      {"key": "operations", "name": "İşlemler", "leaf_level": 3},
-      {"key": "conditionals", "name": "Koşullar", "leaf_level": 3},
-      {"key": "loops", "name": "Döngüler", "leaf_level": 2},
-      {"key": "lists", "name": "Listeler", "leaf_level": 2},
-      {"key": "functions", "name": "Fonksiyonlar", "leaf_level": 2},
-      {"key": "dicts", "name": "Sözlükler", "leaf_level": 2},
-      {"key": "linear_prediction", "name": "Tahmin", "leaf_level": 0},
-      {"key": "mse_loss", "name": "Kayıp (MSE)", "leaf_level": 0},
-      {"key": "gradient_step", "name": "Öğrenme adımı", "leaf_level": 0}
-    ]
+    "concepts_total": 9
   },
+  "concepts": [
+    {
+      "key": "operators",
+      "name": "İşlemler",
+      "status": "review",
+      "leaf_level": 3,
+      "prerequisites": []
+    },
+    {
+      "key": "conditions",
+      "name": "Koşullar",
+      "status": "review",
+      "leaf_level": 3,
+      "prerequisites": [
+        "operators"
+      ]
+    },
+    {
+      "key": "loops",
+      "name": "Döngüler",
+      "status": "learning",
+      "leaf_level": 2,
+      "prerequisites": [
+        "conditions"
+      ]
+    },
+    {
+      "key": "lists",
+      "name": "Listeler",
+      "status": "learning",
+      "leaf_level": 2,
+      "prerequisites": [
+        "loops"
+      ]
+    },
+    {
+      "key": "functions",
+      "name": "Fonksiyonlar",
+      "status": "learning",
+      "leaf_level": 1,
+      "prerequisites": [
+        "lists"
+      ]
+    },
+    {
+      "key": "dicts",
+      "name": "Sözlükler",
+      "status": "learning",
+      "leaf_level": 2,
+      "prerequisites": [
+        "lists"
+      ]
+    },
+    {
+      "key": "linear_prediction",
+      "name": "Tahmin (y = wx + b)",
+      "status": "unseen",
+      "leaf_level": 0,
+      "prerequisites": [
+        "functions"
+      ]
+    },
+    {
+      "key": "mse",
+      "name": "Hata (MSE)",
+      "status": "unseen",
+      "leaf_level": 0,
+      "prerequisites": [
+        "linear_prediction"
+      ]
+    },
+    {
+      "key": "gradient_step",
+      "name": "Gradyan adımı",
+      "status": "unseen",
+      "leaf_level": 0,
+      "prerequisites": [
+        "mse"
+      ]
+    }
+  ],
   "badges": [
-    {"key": "ilk_filiz", "name": "İlk Filiz", "description": "1 soru cevapla", "earned": true, "earned_at": "2026-12-19T13:03:00Z"},
-    {"key": "ilk_yaprak", "name": "İlk Yaprak", "description": "1 level tamamla", "earned": true, "earned_at": "2026-12-19T13:05:00Z"},
-    {"key": "dort_adim", "name": "Dört Adım", "description": "4 soru cevapla", "earned": true, "earned_at": "2026-12-19T13:09:00Z"},
-    {"key": "kok_saldim", "name": "Kök Saldım", "description": "3 level tamamla", "earned": false, "earned_at": null},
-    {"key": "dal_verdim", "name": "Dal Verdim", "description": "4 level tamamla", "earned": false, "earned_at": null},
-    {"key": "merakli", "name": "Meraklı", "description": "1 soruda ipucunu aç", "earned": true, "earned_at": "2026-12-19T13:07:00Z"},
-    {"key": "yeniden_filiz", "name": "Yeniden Filiz", "description": "Önce kaçırdığın bir kavramda doğru cevap ver", "earned": true, "earned_at": "2026-12-19T13:07:30Z"},
-    {"key": "kasif", "name": "Kâşif", "description": "3 kavram gör", "earned": true, "earned_at": "2026-12-19T13:01:00Z"},
-    {"key": "yeni_ufuk", "name": "Yeni Ufuk", "description": "8 kavram gör", "earned": false, "earned_at": null},
-    {"key": "kis_agaci", "name": "Kış Ağacı", "description": "15 Aralık - 7 Ocak arasında 1 level tamamla", "earned": true, "earned_at": "2026-12-19T13:05:00Z"},
-    {"key": "on_yaprak", "name": "On Yaprak", "description": "10 level tamamla", "earned": false, "earned_at": null},
-    {"key": "ulu_cinar", "name": "Ulu Çınar", "description": "50 soru cevapla", "earned": false, "earned_at": null}
+    {
+      "key": "ilk_filiz",
+      "name": "İlk Filiz",
+      "condition": "1 soru cevapla",
+      "earned": true,
+      "progress": 1,
+      "target": 1
+    },
+    {
+      "key": "ilk_yaprak",
+      "name": "İlk Yaprak",
+      "condition": "1 level tamamla",
+      "earned": true,
+      "progress": 1,
+      "target": 1
+    },
+    {
+      "key": "dort_adim",
+      "name": "Dört Adım",
+      "condition": "4 soru cevapla",
+      "earned": true,
+      "progress": 4,
+      "target": 4
+    },
+    {
+      "key": "kok_saldim",
+      "name": "Kök Saldım",
+      "condition": "3 level tamamla",
+      "earned": true,
+      "progress": 3,
+      "target": 3
+    },
+    {
+      "key": "dal_verdim",
+      "name": "Dal Verdim",
+      "condition": "4 level tamamla",
+      "earned": false,
+      "progress": 3,
+      "target": 4
+    },
+    {
+      "key": "merakli",
+      "name": "Meraklı",
+      "condition": "1 soruda ipucunu aç",
+      "earned": true,
+      "progress": 1,
+      "target": 1
+    },
+    {
+      "key": "yeniden_filiz",
+      "name": "Yeniden Filiz",
+      "condition": "Önce kaçırdığın bir kavramda doğru cevap ver",
+      "earned": false,
+      "progress": 0,
+      "target": 1
+    },
+    {
+      "key": "kasif",
+      "name": "Kâşif",
+      "condition": "3 kavram gör",
+      "earned": true,
+      "progress": 3,
+      "target": 3
+    },
+    {
+      "key": "yeni_ufuk",
+      "name": "Yeni Ufuk",
+      "condition": "8 kavram gör",
+      "earned": false,
+      "progress": 6,
+      "target": 8
+    },
+    {
+      "key": "kis_agaci",
+      "name": "Kış Ağacı",
+      "condition": "15 Aralık - 7 Ocak arasında 1 level tamamla",
+      "earned": true,
+      "progress": 1,
+      "target": 1
+    },
+    {
+      "key": "on_yaprak",
+      "name": "On Yaprak",
+      "condition": "10 level tamamla",
+      "earned": false,
+      "progress": 3,
+      "target": 10
+    },
+    {
+      "key": "ulu_cinar",
+      "name": "Ulu Çınar",
+      "condition": "50 soru cevapla",
+      "earned": false,
+      "progress": 6,
+      "target": 50
+    }
   ],
   "can_view_trace": true
 }

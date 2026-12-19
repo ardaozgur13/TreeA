@@ -1,22 +1,20 @@
 # TreeWay Teknik Doküman v1.1
 
-> Herkes aynı kökten başlar, herkes kendi dalında büyür.
+**Herkes aynı kökten başlar, herkes kendi dalında büyür.**
 
-TreeWay bir web uygulaması: telefonda ve bilgisayarda tarayıcıdan açılır, kurulum istemez. Temel: **TreeWay - Son Plan v3.3**. Bu doküman onun üstüne tasarımı, profil, rozet ve istatistiği, kesin modül sözleşmelerini ve 5 ajanın iş bölümünü ekler. Teknik konuda çelişki olursa bu doküman geçerlidir. v1.0: 19 Aralık 2026, 15:30. v1.1: aynı gün, 15:50.
-
-> Not: Bu dosya `docs/TreeWay-Teknik-Dokuman1.1.pdf` dosyasından Markdown'a çevrilmiştir. PDF'teki görseller burada *(Görsel: ...)* satırıyla belirtilir; görsellerin kendisi için PDF'e bakın.
+TreeWay bir **web uygulaması**: telefonda ve bilgisayarda tarayıcıdan açılır, kurulum istemez. Temel: `TreeWay - Son Plan v3.3`. Bu doküman onun üstüne tasarımı, profil, rozet ve istatistiği, kesin modül sözleşmelerini ve 5 ajanın iş bölümünü ekler. Teknik konuda çelişki olursa bu doküman geçerlidir. v1.0: 19 Aralık 2026, 15:30. v1.1: aynı gün, 15:50.
 
 ## v1.0'a göre değişenler
 
 | Ne | Neden |
 |---|---|
-| Motor Odası role bağlı. `student` göremez ve 403 alır. `jury`, `stage`, `demo_copy`, `admin` görür | İzlerde yanılgı etiketi ve plan gerekçesi var. Öğrenciye söylenmez, yol sessizce değişir |
+| **Motor Odası role bağlı.** `student` göremez ve 403 alır. `jury`, `stage`, `demo_copy`, `admin` görür | İzlerde yanılgı etiketi ve plan gerekçesi var. Öğrenciye söylenmez, yol sessizce değişir |
 | Yeni hesap rolü: `admin` | Takım, sunumda iki öğrencinin izini izleyebilsin |
 | Ağaç sayfasının üst çubuğunda Motor Odası düğmesi, yan panel ve çekmece | Jüri ajanın kararlarını ağaçtan çıkmadan görsün |
-| Tailwind CSS, shadcn/ui ve Framer Motion | Tasarım kalitesi artsın, iki ajan aynı görünümü üretsin |
+| **Tailwind CSS, shadcn/ui ve Framer Motion** | Tasarım kalitesi artsın, iki ajan aynı görünümü üretsin |
 | Tema betiği ayrı dosya: `public/theme.js`. CSP'de stil izni açıldı | Eski CSP, sayfaya gömülü betiği ve shadcn'in eklediği stilleri engellerdi |
-| Maskot: Fidan, 5 poz | İpucu, geri bildirim ve bekleme daha sıcak olsun |
-| Kavram puanı öğrenciye gitmez. Yerine 0-3 yaprak ve durum yazısı | 35 gibi bir puan karne hissi verir |
+| **Maskot: Fidan**, 5 poz | İpucu, geri bildirim ve bekleme daha sıcak olsun |
+| **Kavram puanı öğrenciye gitmez.** Yerine 0-3 yaprak ve durum yazısı | 35 gibi bir puan karne hissi verir |
 | `score_changes` yerine `concept_changes`, `score` yerine `leaf_level` | Puan yalnız sunucuda ve Motor Odası'nda kalsın |
 | Seri yalnız İlerleme sayfasında. Üst çubukta yalnız XP | Seri 1 günken öne çıkmasın |
 | `--primary-strong`, `--success-strong`, `--danger-strong` renkleri | Beyaz yazı en az 4,5:1 kontrast ister. Eski yeşil 3,2, karanlık temadaki mor 3,5 idi. Karanlıkta düğme kenarı da bir ton koyulaştı |
@@ -25,9 +23,8 @@ TreeWay bir web uygulaması: telefonda ve bilgisayarda tarayıcıdan açılır, 
 | Yasak söz testi | Etiket adı ya da "yanılgı" sözü öğrenciye sızmasın |
 | numpy kuralı `catalog.py` içinde | Runner'da numpy yokken numpy isteyen kavram seçilmesin |
 | "Neden bu level?" fikri öğrenciden kaldırıldı (bölüm 18) | Plan gerekçesini öğrenciye açıyordu |
-| Arayüz Talha-Claude'da, API Özgür-Claude'da. | Takım kararı. Eski `docs/ajanlar/` klasörü yok |
-| Görevler tek dosyada: `GOREVLER.md` | Takım kararı |
-| Güvenlik bölümü genişledi, commit denetimi eklendi | |
+| Arayüz Talha-Claude'da, API Özgür-Claude'da. Görevler tek dosyada: `GOREVLER.md` | Takım kararı. Eski `docs/ajanlar/` klasörü yok |
+| Güvenlik bölümü genişledi, commit denetimi eklendi | Takım kararı |
 
 **Dondurulmuş imzalar:** Bölüm 10'daki fonksiyon imzalarının hiçbiri değişmedi. Değişen yalnız `contracts/schemas.py` alanları. Etkilenenler: Özgür-Claude, Talha-Claude, Öztürk-Codex, Talha-Codex. Tam liste bölüm 20'de.
 
@@ -64,7 +61,7 @@ TreeWay bir web uygulaması: telefonda ve bilgisayarda tarayıcıdan açılır, 
 
 Üç seçenek çizildi ve bir Astra ajanına görüntü olarak gösterildi.
 
-*(Görsel: Soldan sağa: A sırayla inen yol, B adım adım açılan kart, C büyüyen ağaç)*
+![Soldan sağa: A sırayla inen yol, B adım adım açılan kart, C büyüyen ağaç](gorseller/1-secenekler.png)
 
 | Ölçüt | A: Sırayla inen | B: Adım adım açılan | C: Büyüyen ağaç |
 |---|---|---|---|
@@ -80,7 +77,7 @@ A'yı elememizin asıl nedeni dürüstlük. Duolingo'nun yolu baştan bellidir. 
 
 ## 3. Ağacın kuralları
 
-*(Görsel: Ayşe ve Mehmet aynı gövdeden ayrılıyor; sağda karanlık tema. Üst çubuğun sağındaki simge Motor Odası düğmesi)*
+![Ayşe ve Mehmet aynı gövdeden ayrılıyor; sağda karanlık tema. Üst çubuğun sağındaki simge Motor Odası düğmesi](gorseller/2-agac.png)
 
 ### 3.1 Düğümler
 
@@ -101,27 +98,27 @@ Biten her düğüm yeşildir. Yanlış yapılan level kırmızı gösterilmez.
 - Gövde, düğümleri birleştiren tek bir SVG eğrisidir. Ağaç kütüphanesi gerekmez.
 - Son 4 biten level açık görünür. Eskiler "Önceki 6 level" satırında toplanır, dokununca açılır.
 - Ağaç en çok 480 px genişler ve ortalanır.
-- 1024 px ve üstü: Solda menü, ortada ağaç, sağda ilerleme ve son rozetler. Altında tek sütun ve alt menü. Sahnedeki yan yana iki pencere tek sütunda kalır.
-- Üst çubuk: Simge, ad, XP. Seri yok. Yetkili rollerde bir de Motor Odası simge düğmesi.
+- **1024 px ve üstü:** Solda menü, ortada ağaç, sağda ilerleme ve son rozetler. Altında tek sütun ve alt menü. Sahnedeki yan yana iki pencere tek sütunda kalır.
+- **Üst çubuk:** Simge, ad, XP. Seri yok. Yetkili rollerde bir de **Motor Odası** simge düğmesi.
 
 ### 3.3 Dal hangi yöne gider?
 
 Yönü sunucu belirler (`side`). Arayüz yalnız çizer.
 
-| İlk adımın rolü | Yön | note |
+| İlk adımın rolü | Yön | `note` |
 |---|---|---|
 | Yeni kavram | Tek sayılı level sol, çift sayılı level sağ | yeni kavram |
 | Yanılgı ya da geri adım | Yukarıdakinin tersi | yeni örneklerle |
 | Tekrar | Orta | tekrar |
 
-Aynı level'da biri yeni kavrama, öbürü pekiştirmeye gidiyorsa dalları her zaman ters yöne ayrılır. Sol ya da sağ tek başına "kötü" anlamına gelmez, çünkü yön her level'da değişir.
+Aynı level'da biri yeni kavrama, öbürü pekiştirmeye gidiyorsa dalları **her zaman** ters yöne ayrılır. Sol ya da sağ tek başına "kötü" anlamına gelmez, çünkü yön her level'da değişir.
 
 ### 3.4 Motor Odası düğmesi
 
 - Yalnız `can_view_trace` true ise çizilir. `student` için sayfada hiç bulunmaz, gizlenmiş de olmaz.
 - Bilgisayarda sağdan açılıp kapanan yan panel, telefonda alttan çekmece. Ağaç arkada kalır.
 - `/motor` tam sayfası da durur. Yetkisi olmayan `/` sayfasına döner. Asıl koruma sunucudaki 403'tür.
-- Cevaplanmamış adımın hassas izi her rolde gizlidir: "Soru cevaplanınca görünür".
+- Cevaplanmamış adımın hassas izi **her rolde** gizlidir: "Soru cevaplanınca görünür".
 
 ## 4. Görsel dil
 
@@ -129,21 +126,21 @@ Aynı level'da biri yeni kavrama, öbürü pekiştirmeye gidiyorsa dalları her 
 
 | Değişken | Açık | Karanlık | Kullanım |
 |---|---|---|---|
-| `--bg` | `#F8F8FC` | `#14132A` | Sayfa zemini |
-| `--surface` | `#FFFFFF` | `#1F1D3D` | Kart, çubuk |
-| `--surface-2` | `#EFEDFB` | `#2A2750` | Boş çubuk, kapalı rozet |
-| `--text` | `#24233B` | `#F1EFFF` | Yazı |
-| `--muted` | `#6A6885` | `#C5C5DE` | İkincil yazı |
-| `--line` | `#DFDCF0` | `#34315E` | Kenarlık |
-| `--primary` | `#7257FF` | `#8B74FF` | Simge, seçili çerçeve, odak halkası |
-| `--primary-strong` | `#7257FF` | `#7159F2` | Beyaz yazılı düğme, aktif level |
-| `--primary-dark` | `#553BDB` | `#553BDB` | Düğmenin alt kenarı |
-| `--success` | `#2FA36B` | `#3DBB7E` | Çubuk, çerçeve, yaprak, simge |
-| `--success-strong` | `#1F7F51` | `#1F7F51` | Beyaz yazılı ya da beyaz tikli yeşil zemin, biten level |
-| `--error` | `#D94A5E` | `#FF7C8F` | Yanlış şıkkın çerçevesi |
-| `--danger-strong` | `#C73A4F` | `#C73A4F` | Beyaz yazılı kırmızı düğme |
-| `--gold` | `#FFB938` | `#FFB938` | Yıldız, XP simgesi (yazı için kullanılmaz) |
-| `--trunk` | `#B9A58F` | `#A48C7E` | Gövde |
+| `--bg` | #F8F8FC | #14132A | Sayfa zemini |
+| `--surface` | #FFFFFF | #1F1D3D | Kart, çubuk |
+| `--surface-2` | #EFEDFB | #2A2750 | Boş çubuk, kapalı rozet |
+| `--text` | #24233B | #F1EFFF | Yazı |
+| `--muted` | #6A6885 | #C5C5DE | İkincil yazı |
+| `--line` | #DFDCF0 | #34315E | Kenarlık |
+| `--primary` | #7257FF | #8B74FF | Simge, seçili çerçeve, odak halkası |
+| `--primary-strong` | #7257FF | #7159F2 | Beyaz yazılı düğme, aktif level |
+| `--primary-dark` | #553BDB | #553BDB | Düğmenin alt kenarı |
+| `--success` | #2FA36B | #3DBB7E | Çubuk, çerçeve, yaprak, simge |
+| `--success-strong` | #1F7F51 | #1F7F51 | Beyaz yazılı ya da beyaz tikli yeşil zemin, biten level |
+| `--error` | #D94A5E | #FF7C8F | Yanlış şıkkın çerçevesi |
+| `--danger-strong` | #C73A4F | #C73A4F | Beyaz yazılı kırmızı düğme |
+| `--gold` | #FFB938 | #FFB938 | Yıldız, XP simgesi (yazı için kullanılmaz) |
+| `--trunk` | #B9A58F | #A48C7E | Gövde |
 
 **Kontrast kuralı:** Beyaz yazı yalnız `-strong` ile biten üç renge konur. Ölçülen değerler: mor 4,64 (açık) ve 4,76 (karanlık), yeşil 4,98, kırmızı 5,06. `--success`, `--error` ve `--gold` üstüne beyaz yazı konmaz, bu üç renk yazı rengi de olmaz. "Doğru" ve "Yanlış" bilgisi simge ve çerçeveyle verilir, yazı `--text` kalır.
 
@@ -151,26 +148,26 @@ Aynı level'da biri yeni kavrama, öbürü pekiştirmeye gidiyorsa dalları her 
 
 - Yazı tipi: Nunito (`@fontsource-variable/nunito`, dışarıdan CDN yok). Kod: `ui-monospace, Consolas`.
 - Boyutlar: başlık 24, bölüm 18, gövde 16, ikincil 14. 14'ten küçük yazı yok.
-- Düğme tek bileşendir (`components/ui/button.tsx`): 48 px yükseklik, 16 px köşe, altta 4 px koyu kenar. Basınca 4 px iner.
+- **Düğme** tek bileşendir (`components/ui/button.tsx`): 48 px yükseklik, 16 px köşe, altta 4 px koyu kenar. Basınca 4 px iner.
 
 | Varyant | Zemin | Yazı | Nerede |
 |---|---|---|---|
-| primary | `--primary-strong` | beyaz | Cevapla, Devam, Başla |
-| success | `--success-strong` | beyaz | Doğru cevaptan sonra Devam |
-| danger | `--danger-strong` | beyaz | Çıkış onayı |
-| secondary | `--surface`, `--line` çerçeve | `--text` | İpucu, Bilmiyorum, Demo |
-| ghost | yok | `--muted` | Kapat, Motor Odası simgesi |
+| `primary` | `--primary-strong` | beyaz | Cevapla, Devam, Başla |
+| `success` | `--success-strong` | beyaz | Doğru cevaptan sonra Devam |
+| `danger` | `--danger-strong` | beyaz | Çıkış onayı |
+| `secondary` | `--surface`, `--line` çerçeve | `--text` | İpucu, Bilmiyorum, Demo |
+| `ghost` | yok | `--muted` | Kapat, Motor Odası simgesi |
 
-Tailwind v4. Renkler CSS değişkeni olarak kalır; `tailwind.config.ts` onları ada bağlar: `bg`, `surface`, `surface-2`, `text`, `muted`, `line`, `primary`, `primary-strong`, `primary-dark`, `success`, `success-strong`, `error`, `danger-strong`, `gold`, `trunk`. v4 bu dosyayı kendiliğinden okumaz, CSS'te çağrılır:
+- **Tailwind v4.** Renkler CSS değişkeni olarak kalır; `tailwind.config.ts` onları ada bağlar: `bg`, `surface`, `surface-2`, `text`, `muted`, `line`, `primary`, `primary-strong`, `primary-dark`, `success`, `success-strong`, `error`, `danger-strong`, `gold`, `trunk`. v4 bu dosyayı kendiliğinden okumaz, CSS'te çağrılır:
 
-```css
+```
 @import "tailwindcss";
 @config "../../tailwind.config.ts";
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 ```
 
-- shadcn/ui bileşenleri `src/components/ui/` içine alınır ve bizim renklerle biçimlenir: Button, Card, Dialog, Sheet, Progress, Tabs, Switch, Sonner. Sayfa içinde sabit renk kodu (`#7257FF` gibi) yazılmaz.
-- Framer Motion (`motion` paketi) yalnız kutlama ve geçişte kullanılır. Uygulama `MotionConfig reducedMotion="user"` ile sarılır.
+- **shadcn/ui** bileşenleri `src/components/ui/` içine alınır ve bizim renklerle biçimlenir: Button, Card, Dialog, Sheet, Progress, Tabs, Switch, Sonner. Sayfa içinde sabit renk kodu (`#7257FF` gibi) yazılmaz.
+- **Framer Motion** (`motion` paketi) yalnız kutlama ve geçişte kullanılır. Uygulama `MotionConfig reducedMotion="user"` ile sarılır.
 - Simge: `lucide-react`. Emoji kullanılmaz, cihazdan cihaza değişir.
 - Durum yalnız renkle anlatılmaz; simge ve yazı da olur.
 
@@ -197,7 +194,7 @@ Level bitince mor düğüm 0,9 saniyede yeşile döner. XP ve varsa yeni rozet y
 
 Yuvarlak, yeşil, iki yapraklı, büyük gözlü küçük bir fidan. Tek bileşen: `<Mascot pose size />`, düz inline SVG. Bilinen bir karaktere benzetilmez, emoji kullanılmaz.
 
-*(Görsel: Fidan'ın beş pozu ve isteğe bağlı kış atkısı, açık ve karanlık temada)*
+![Fidan'ın beş pozu ve isteğe bağlı kış atkısı, açık ve karanlık temada](gorseller/5-fidan.png)
 
 | Yer | Poz |
 |---|---|
@@ -209,14 +206,14 @@ Yuvarlak, yeşil, iki yapraklı, büyük gözlü küçük bir fidan. Tek bileşe
 | "Sorun hazırlanıyor" | `growing` |
 
 - Hiçbir pozda üzgün ya da kızgın değildir.
-- Ağaç sayfasında yoktur. Soru ekranında yalnız ipucu ve geri bildirimde çıkar.
-- Dış kontur temadan gelir: açıkta `#1C5A3C`, karanlıkta `#C9F3DC`. Yüz çizgileri iki temada da koyu kalır.
+- **Ağaç sayfasında yoktur.** Soru ekranında yalnız ipucu ve geri bildirimde çıkar.
+- Dış kontur temadan gelir: açıkta #1C5A3C, karanlıkta #C9F3DC. Yüz çizgileri iki temada da koyu kalır.
 - Kış süsleri açıksa giriş ve level sonunda atkı takabilir (isteğe bağlı).
 - Vakit yetmezse iki poz kalır: `idle` ve `happy`. O durumda yanlış cevapta `idle` görünür.
 
 ## 5. Sayfalar
 
-*(Görsel: Giriş, yanlış cevap sonrası geri bildirim ve level sonu)*
+![Giriş, yanlış cevap sonrası geri bildirim ve level sonu](gorseller/3-giris-soru-sonuc.png)
 
 | Yol | Sayfa | Veri | Sahibi |
 |---|---|---|---|
@@ -237,13 +234,13 @@ Bütün uçlar `/api` ile başlar. Alt menü: Öğren, İlerleme, Rozetler, Prof
 1. Açılış kartı varsa gösterilir (yalnız doğrulanmış yanılgıda).
 2. Kod ve en az 3 şık. Öğrenci şık seçer, "Cevapla" açılır. İpucu ve "Bilmiyorum" hep görünür. İpucu Fidan'ın balonunda açılır.
 3. Cevap gönderilirken düğme kilitlenir. Aynı `request_id` ile yeniden denenebilir.
-4. Doğru şık yeşil çerçeve ve tik alır. Yanlışta seçilen şık kırmızı çerçeve alır. Altta Fidan ve açıklama çıkar.
+4. Doğru şık yeşil çerçeve ve tik alır. Yanlışsa seçilen şık kırmızı çerçeve alır. Altta Fidan ve açıklama çıkar.
 5. Sonraki adım hazırsa açılır. Değilse "Sorun hazırlanıyor" görünür, 2 saniyede bir sorulur.
 6. Son adımdan sonra sonuç ekranı, sonra ağaç.
 
 ### Level sonu ekranı
 
-Kazanılan XP, "2 / 2" doğru sayısı, kavram satırları, varsa yeni rozet. Puan yazılmaz. Her kavram için:
+Kazanılan XP, "2 / 2" doğru sayısı, kavram satırları, varsa yeni rozet. **Puan yazılmaz.** Her kavram için:
 
 | Yaprak | Görünen |
 |---|---|
@@ -256,7 +253,7 @@ Kazanılan XP, "2 / 2" doğru sayısı, kavram satırları, varsa yeni rozet. Pu
 
 | Tuş | İş |
 |---|---|
-| `1`-`4` | Şık seçer |
+| `1` - `4` | Şık seçer |
 | `Enter` | "Cevapla", cevaptan sonra "Devam" |
 | `H` | İpucunu açar |
 | `Esc` | "Level'dan çıkmak istiyor musun?" onayını açar |
@@ -286,7 +283,7 @@ Bütün arayüz metinleri tek dosyadadır: `src/copy/tr.ts`.
 
 ## 6. Profil, rozet ve istatistik
 
-*(Görsel: İlerleme, rozetler ve profil)*
+![İlerleme, rozetler ve profil](gorseller/4-ilerleme-rozet-profil.png)
 
 ### 6.1 İstatistikler
 
@@ -312,7 +309,7 @@ Seri 1 günken öne çıkarılmaz, yalnız İlerleme sayfasındadır. Üst çubu
 | 40-79 | 2 | Öğreniliyor |
 | 80 ve üstü | 3 | Pekişti |
 
-Yazı `status` alanından değil yaprak sayısından seçilir. Yoksa 85 puanda yanlış yapan öğrenci 3 yaprağın yanında "Öğreniliyor" görürdü. Puan yalnız sunucuda ve Motor Odası'nda kalır.
+Yazı `status` alanından değil **yaprak sayısından** seçilir. Yoksa 85 puanda yanlış yapan öğrenci 3 yaprağın yanında "Öğreniliyor" görürdü. Puan yalnız sunucuda ve Motor Odası'nda kalır.
 
 ### 6.2 Rozetler
 
@@ -343,21 +340,21 @@ Simge (6 hazır simgeden), görünen ad (2-24 karakter), hedef, XP, level ve roz
 ## 7. Mimari
 
 ```
-React (Talha-Claude, Öztürk-Codex)
-       | HTTP /api, JWT
-FastAPI + orchestrator (Özgür-Claude) ---- SQLite
-       |      |                   \
-       |      |                   stats.py: istatistik, rozet (Öztürk-Codex)
-       |   planner, learner_model, evaluator (Öztürk-Codex, saf kod)
-       |
-Designer ajanı (Öztürk-Claude) ---- LLM
-       | araçlar: get_learner_state, check_step
-Verifier (Talha-Codex)
-       | tek istek, bütün kodlar
-Runner container (Talha-Codex, internetsiz)
+ React (Talha-Claude, Öztürk-Codex)
+    | HTTP /api, JWT
+ FastAPI + orchestrator (Özgür-Claude) ---- SQLite
+    |            |               \
+    |            |                stats.py: istatistik, rozet (Öztürk-Codex)
+    |         planner, learner_model, evaluator (Öztürk-Codex, saf kod)
+    |
+ Designer ajanı (Öztürk-Claude) ---- LLM
+    |  araçlar: get_learner_state, check_step
+ Verifier (Talha-Codex)
+    |  tek istek, bütün kodlar
+ Runner container (Talha-Codex, internetsiz)
 ```
 
-**Kim karar verir?** Ne üretileceğini planlayıcı kuralları seçer. Nasıl üretileceğini Designer ajanı tasarlar. Doğru cevabı kodun gerçek çıktısı belirler. LLM öğrenci modelini değiştiremez.
+**Kim karar verir?** Ne öğretileceğini planlayıcı kuralları seçer. Nasıl öğretileceğini Designer ajanı tasarlar. Doğru cevabı kodun gerçek çıktısı belirler. LLM öğrenci modelini değiştiremez.
 
 ### 7.1 Yığın
 
@@ -365,8 +362,8 @@ Runner container (Talha-Codex, internetsiz)
 |---|---|
 | Arayüz | React, TypeScript, Vite, react-router-dom, Tailwind CSS v4, shadcn/ui, lucide-react, Framer Motion (`motion`) |
 | Sunucu | Python 3.11, FastAPI, Pydantic v2, SQLModel, tek Uvicorn süreci |
-| Veritabanı | SQLite, WAL, busy_timeout 5 sn, Docker volume |
-| Kimlik | bcrypt, JWT (12 saat), sessionStorage |
+| Veritabanı | SQLite, WAL, `busy_timeout` 5 sn, Docker volume |
+| Kimlik | bcrypt, JWT (12 saat), `sessionStorage` |
 | Runner | `python:3.11-slim`, ayrı container. numpy yalnız vakit kalırsa (`RUNNER_NUMPY=1`) |
 | Yayın | Docker Compose, nginx (80), `/api` sunucuya, gerisi arayüze |
 
@@ -375,30 +372,30 @@ Runner container (Talha-Codex, internetsiz)
 ### 7.2 Repo
 
 ```
-contracts/                                              Özgür-Claude
-  schemas.py catalog.py examples/*.json
+contracts/                      Özgür-Claude
+  schemas.py  catalog.py  examples/*.json
 backend/
-  requirements.txt                                      Özgür-Claude
-  Dockerfile                                            Talha-Codex
+  requirements.txt              Özgür-Claude
+  Dockerfile                    Talha-Codex
   app/
-    main.py auth.py db.py models.py orchestrator.py seed/   Özgür-Claude
-    api/{auth,courses,steps,trace,health}.py                Özgür-Claude
-    api/me.py planner.py learner_model.py evaluator.py stats.py   Öztürk-Codex
-    llm.py agents/ fallback/ placement/                     Öztürk-Claude
-    verifier.py runner_client.py                            Talha-Codex
-  tests/                    her sahip kendi test_*.py dosyasını yazar
-runner/                                                 Talha-Codex
-frontend/                                               Talha-Claude
-  tailwind.config.ts components.json public/theme.js
-  src/components/ui/        shadcn bileşenleri ve 3B düğme
-  src/components/           Mascot.tsx, Leaves.tsx, TopBar, BottomNav
-  src/copy/tr.ts            bütün arayüz metinleri
-  src/styles/tokens.css     renk değişkenleri
-  src/features/account/     Öztürk-Codex
-docker-compose.yml nginx/ .env.example .gitignore .dockerignore   Talha-Codex
-README.md                                               Talha-Claude
-GOREVLER.md                 bütün ajanların görevleri
-AGENTS.md CLAUDE.md docs/   ortak kurallar ve bu doküman
+    main.py auth.py db.py models.py orchestrator.py seed/      Özgür-Claude
+    api/{auth,courses,steps,trace,health}.py                   Özgür-Claude
+    api/me.py  planner.py  learner_model.py  evaluator.py  stats.py   Öztürk-Codex
+    llm.py  agents/  fallback/  placement/                     Öztürk-Claude
+    verifier.py  runner_client.py                              Talha-Codex
+  tests/                        her sahip kendi test_*.py dosyasını yazar
+runner/                         Talha-Codex
+frontend/                       Talha-Claude
+  tailwind.config.ts  components.json  public/theme.js
+  src/components/ui/            shadcn bileşenleri ve 3B düğme
+  src/components/               Mascot.tsx, Leaves.tsx, TopBar, BottomNav
+  src/copy/tr.ts                bütün arayüz metinleri
+  src/styles/tokens.css         renk değişkenleri
+  src/features/account/         Öztürk-Codex
+docker-compose.yml  nginx/  .env.example  .gitignore  .dockerignore   Talha-Codex
+README.md                       Talha-Claude
+GOREVLER.md                     bütün ajanların görevleri
+AGENTS.md  CLAUDE.md  docs/    ortak kurallar ve bu doküman
 ```
 
 ## 8. Veri modeli
@@ -416,7 +413,7 @@ AGENTS.md CLAUDE.md docs/   ortak kurallar ve bu doküman
 | `attempts` | id, user_id, step_id, concept_key, answer_option, correct, misconception_tag, hint_used, xp, duration_ms, request_id, response_json, created_at |
 | `agent_traces` | id, user_id, level_id, step_id (boş olabilir), kind, text, payload JSON, sensitive, created_at |
 
-Benzersiz alanlar: `(course_id, seq)`, `(level_id, idx)`, `(user_id, step_id)`, `(user_id, request_id)`, `(course_id, concept_key)`.
+**Benzersiz alanlar:** `(course_id, seq)`, `(level_id, idx)`, `(user_id, step_id)`, `(user_id, request_id)`, `(course_id, concept_key)`.
 
 Kimlikler metindir (`uuid4`). Demo kopyası bütün satırları yeni kimliklerle kopyalar ve aradaki bağları (level, adım, deneme) yeni kimliklere çevirir. Zamanlar UTC saklanır.
 
@@ -443,7 +440,7 @@ Kimlikler metindir (`uuid4`). Demo kopyası bütün satırları yeni kimliklerle
 
 Hesap rolü yanıtlarda `role` adıyla gitmez. Arayüz `can_view_trace` alanına bakar.
 
-Kesin şemalar `contracts/schemas.py` içinde hazır. Her yanıtın örneği `contracts/examples/` klasöründe. Arayüz, sunucu hazır olana kadar bu dosyalarla çalışır.
+**Kesin şemalar** `contracts/schemas.py` içinde hazır. Her yanıtın örneği `contracts/examples/` klasöründe. Arayüz, sunucu hazır olana kadar bu dosyalarla çalışır.
 
 ## 10. Modüller arası imzalar
 
@@ -455,23 +452,21 @@ Bu imzalar dondurulmuştur. İçini sahibi yazar, dışını kimse değiştirmez
 | API | `plan(state, step_count: int, seq: int) -> tuple[LevelPlan, LearnerState]` | Öztürk-Codex |
 | API | `evaluate(secret: StepSecret, option: str or None, hint_used: bool) -> Evaluation` | Öztürk-Codex |
 | API | `apply_answer(state, step: PlanStep, ev: Evaluation, seq: int, level_end: bool) -> LearnerState` | Öztürk-Codex |
-| API, api/me.py | `compute_stats(h: History, now: datetime) -> Stats` ve `badges(h: History) -> list[Badge]` | Öztürk-Codex |
+| API | `compute_stats(h: History, now: datetime) -> Stats` ve `badges(h: History) -> list[Badge]` | Öztürk-Codex |
 | API | `async design_step(spec: PlanStep, state: LearnerState, emit) -> DesignResult` | Öztürk-Claude |
 | API | `get_fallback(spec: PlanStep) -> VerifiedStep` | Öztürk-Claude |
 | API | `async curriculum(topic: str) -> Graph` | Öztürk-Claude |
 | API | `placement_items() -> list[tuple[str, VerifiedStep]]` (kavram, adım) | Öztürk-Claude |
 | Designer | `async verify(spec: PlanStep, draft: StepDraft) -> CheckResult` | Talha-Codex |
 | Verifier | `async run_batch(codes: list[str]) -> list[RunResult]` | Talha-Codex |
-| api/me.py | `current_user`, `get_session`, `load_history(session, user) -> History` | Özgür-Claude |
-| Account | `api<T>(path, init?): Promise<T>` ve `useTheme()` | Talha-Claude |
+| `api/me.py` | `current_user`, `get_session`, `load_history(session, user) -> History` | Özgür-Claude |
+| Account | `api<T>(path, init?) : Promise<T>` ve `useTheme()` | Talha-Claude |
 | Router | `ProfilePage`, `ProgressPage`, `BadgesPage` | Öztürk-Codex |
 
-> Çeviri notu: PDF'te "Çağıran" sütunu tablo kırılması yüzünden kaymış görünüyor; satır eşleşmesi içerikten çıkarıldı.
-
-- Planlayıcı fonksiyonları saf: veritabanına dokunmaz, yeni `LearnerState` döndürür. Kaydetmek API'nin işidir.
+- Planlayıcı fonksiyonları **saf**: veritabanına dokunmaz, yeni `LearnerState` döndürür. Kaydetmek API'nin işidir.
 - `plan()` sayaçları da (hedeflenen level, sıfırlanan seri) dönen state içine yazar.
 - `emit(TraceEvent)` her olayda hemen çağrılır. Motor Odası böylece canlı akar.
-- LLM istemcisi async olmalı. Tek süreçte senkron çağrı bütün siteyi dondurur.
+- LLM istemcisi **async** olmalı. Tek süreçte senkron çağrı bütün siteyi dondurur.
 
 ## 11. Kurallar
 
@@ -512,7 +507,7 @@ Bu kurallar 9 kavramlık gerçek haritada 20.000 rastgele öğrenciyle 12'şer l
 ### 11.3 Verifier
 
 1. Şema ve plan uyumu. Etiketler o kavramın listesinde, hedef yanılgı varyantlar içinde.
-2. Yasak modül yok: `os`, `sys`, `subprocess`, `socket`, `pathlib`, `shutil`, `random`, `time`, `datetime` ve `open`, `eval`, `exec`, `input`, `__import__`. Metin araması değil, `ast` ile bakılır.
+2. Yasak modül yok: `os, sys, subprocess, socket, pathlib, shutil, random, time, datetime` ve `open, eval, exec, input, __import__`. Metin araması değil, `ast` ile bakılır.
 3. Kod en çok 8 satır, çıktı boş değil ve en çok 60 karakter.
 4. Asıl kod iki kez aynı çıktıyı verir.
 5. Aynı çıktıyı veren yanılgılardan biri düşer. Hedef yanılgı düşerse ya da geriye 2'den az yanılgı kalırsa ret.
@@ -523,7 +518,7 @@ Bu kurallar 9 kavramlık gerçek haritada 20.000 rastgele öğrenciyle 12'şer l
 
 `POST /run {"codes": [...]}`, en çok 6 kod. Asıl kod iki kez, her yanılgı bir kez. Aynı anda tek iş. Kod başına 3 saniye, 2 KB çıktı. `python -I`, ayrı süreç grubu, ayrı geçici klasör, iş bitince silinir. Container: root değil, salt okunur, `cap_drop: ALL`, `no-new-privileges`, 64 süreç, 512 MB, 0,5 CPU.
 
-**Ağ hiç yok:** `network_mode: none`. API ile konuşma, paylaşılan volume'daki bir Unix soketi üzerinden olur (`uvicorn --uds`, `httpx uds`). İki container aynı kullanıcı numarasıyla çalışır ki soketi açabilsin. 20 dakikada kurulamazsa v3.3'teki `sandbox_net` (`internal: true`) kullanılır.
+**Ağ hiç yok:** `network_mode: none`. API ile konuşma, paylaşılan volume'daki bir Unix soketi üzerinden olur (`uvicorn --uds`, `httpx` `uds`). İki container aynı kullanıcı numarasıyla çalışır ki soketi açabilsin. 20 dakikada kurulamazsa v3.3'teki `sandbox_net` (`internal: true`) kullanılır.
 
 ## 12. Güvenlik
 
@@ -566,8 +561,6 @@ Güvenlik, yarışma puanında altyapı başlığında ve bizim için kesilmeyec
 | Sunucu | Dışarıya yalnız 22 ve 80. Container'lar root değil | Dışarıdan port taraması | Talha-Codex |
 | Paketler | Sürümler sabit, `npm audit`, `pip-audit` | 17:45 turu | Talha-Codex |
 
-> Çeviri notu: PDF'te bu tablonun sütunları sayfa kırılmasında kaymış; satırlar içerikten eşleştirildi.
-
 ### 12.3 Commit denetimi
 
 `.githooks/pre-commit` her commit'te üç şeye bakar: gizli dosya (`.env`, veritabanı, anahtar dosyası), metinde anahtar benzeri değer ve ajanın kendi dosya sınırı. `.githooks/pre-push` ise `master` ve `integration` dallarına doğrudan push'u durdurur. Denetim bir kez kurulur:
@@ -576,7 +569,7 @@ Güvenlik, yarışma puanında altyapı başlığında ve bizim için kesilmeyec
 git config core.hooksPath .githooks
 ```
 
-Denetim her anahtar biçimini tanıyamaz. Bu yüzden Özgür, GitHub'da Settings, Security altında gizli bilgi taramasını ve push korumasını da açar.
+Denetim her anahtar biçimini tanıyamaz. Bu yüzden Özgür, GitHub'da **Settings, Security** altında gizli bilgi taramasını ve push korumasını da açar.
 
 ### 12.4 Anahtar yanlışlıkla giderse
 
@@ -586,20 +579,20 @@ Denetim her anahtar biçimini tanıyamaz. Bu yüzden Özgür, GitHub'da Settings
 
 ### 12.5 Dürüst sınırlar
 
-- Yarışma adresi HTTP. Aynı ağdaki biri trafiği görebilir. Bu yüzden giriş ekranında "Başka yerde kullandığın şifreyi yazma" notu olur.
+- Yarışma adresi HTTP. Aynı ağdaki biri trafiği görebilir. Bu yüzden giriş ekranında **"Başka yerde kullandığın şifreyi yazma"** notu olur.
 - `sessionStorage` içindeki token, sayfaya zararlı betik girerse okunabilir. CSP ve ham HTML yasağı bunun içindir.
 - CSP stillere izin verir, çünkü shadcn bileşenleri sayfaya stil ekler. Betiklere izin verilmez; asıl tehlike onlardır.
 - Container, sanal makine kadar güçlü bir duvar değildir. Sunumda "tamamen güvenli" denmez.
 
 ## 13. Sahne hazırlığı
 
-v3.3'teki sahne, kurallarla kendiliğinden oluşmuyor. Ortak hesap her şeyi ipucusuz doğru yaparsa 3. level'ın son sorusu Fonksiyonlar değil Döngüler oluyor. Aşağıdaki tarif denendi ve tutuyor. Hızlı mod, 2 soru:
+v3.3'teki sahne, kurallarla kendiliğinden oluşmuyor. Ortak hesap her şeyi ipucusuz doğru yaparsa 3. level'ın son sorusu Fonksiyonlar değil **Döngüler** oluyor. Aşağıdaki tarif denendi ve tutuyor. Hızlı mod, 2 soru:
 
 | Aşama | Yapılacak | Sonuç |
 |---|---|---|
 | Yerleştirme | İşlemler ve Döngüler doğru. Fonksiyonlar ve Tahmin yanlış | İlk üç kavram 60 |
 | Level 1 | Listeler doğru, İşlemler doğru | +20 XP |
-| Level 2 | Fonksiyonlar ipucuyla doğru, Koşullar doğru | Fonksiyonlar 50, +15 XP |
+| Level 2 | **Fonksiyonlar ipucuyla doğru**, Koşullar doğru | Fonksiyonlar 50, +15 XP |
 | Level 3, 1. soru | Sözlükler doğru | +10 XP |
 | Level 3, 2. soru | Cevaplanmaz. Hesap burada Ayşe ve Mehmet diye kopyalanır | Soru: Fonksiyonlar |
 
@@ -620,21 +613,21 @@ Yerleştirme soruları bu yüzden şu 4 kavramdan olmalı: İşlemler, Döngüle
 
 | Ajan | Dal | Görevi |
 |---|---|---|
-| Özgür-Claude | `feat/api` | Sözleşme, veritabanı, giriş, API, üretim akışı, demo kopyası |
-| Öztürk-Claude | `feat/ai` | LLM, Designer ajanı, iki araç, yedek ve yerleştirme soruları |
-| Öztürk-Codex | `feat/learning` | Planlayıcı, öğrenci modeli, istatistik, rozet; sonra profil ekranları |
-| Talha-Claude | `feat/ui` | Arayüz: giriş, ağaç, level, sonuç, Motor Odası, tema, Fidan, ortak bileşenler, metinler. README |
-| Talha-Codex | `feat/infra` | Yayın, runner, Verifier, güvenlik testleri |
+| **Özgür-Claude** | `feat/api` | Sözleşme, veritabanı, giriş, API, üretim akışı, demo kopyası |
+| **Öztürk-Claude** | `feat/ai` | LLM, Designer ajanı, iki araç, yedek ve yerleştirme soruları |
+| **Öztürk-Codex** | `feat/learning` | Planlayıcı, öğrenci modeli, istatistik, rozet; sonra profil ekranları |
+| **Talha-Claude** | `feat/ui` | Arayüz: giriş, ağaç, level, sonuç, Motor Odası, tema, Fidan, ortak bileşenler, metinler. README |
+| **Talha-Codex** | `feat/infra` | Yayın, runner, Verifier, güvenlik testleri |
 
-Bütün görevler repo kökündeki `GOREVLER.md` dosyasında. Her ajan hepsini okur, yalnız kendi bölümünü yapar, her görevden sonra push eder.
+Bütün görevler repo kökündeki **`GOREVLER.md`** dosyasında. Her ajan hepsini okur, yalnız kendi bölümünü yapar, her görevden sonra push eder.
 
-En riskli iş Özgür-Claude'da. Veritabanı, giriş, üretim ve kopyalama onda toplanıyor. Geride kalırsa ilk devredilecek iş demo kopyasıdır, Öztürk-Codex alır.
+**En riskli iş Özgür-Claude'da.** Veritabanı, giriş, üretim ve kopyalama onda toplanıyor. Geride kalırsa ilk devredilecek iş demo kopyasıdır, Öztürk-Codex alır.
 
 ### İnsanların işi
 
 | Kişi | Ajan yönetmek dışında |
 |---|---|
-| Özgür | Öztürk ve Talha'ya repoda yazma yetkisi verir. GitHub'da gizli bilgi korumasını açar. PR'ları birleştirir |
+| Özgür | **Öztürk ve Talha'ya repoda yazma yetkisi verir.** GitHub'da gizli bilgi korumasını açar. PR'ları birleştirir |
 | Öztürk | LLM anahtarını ve bir çağrının süresini dener. Sahne hesabını oynar |
 | Talha | Sunucuya girer, `.env` dosyasını elle yazar, yayını yapar. Sunumu toparlar |
 
@@ -664,18 +657,16 @@ Talha için adlar `TreeWay-ui` / `feat/ui` ve `TreeWay-infra` / `feat/infra`. He
 |---|---|---|---|---|---|
 | 15:40-15:50 | Klasörler | Anahtar denemesi | Klasörler | `contracts/` testi | Sunucu kontrolü |
 | 15:50-16:50 | İskelet, tema, giriş, ağaç, soru | `llm.py`, Designer, araçlar | Planlayıcı ve testleri, rozet, istatistik | Tablolar, giriş, `state`, `answer` | Yayın iskeleti, runner, Verifier |
-| 16:15 | | | | jury1 girişi | Telefondan `/api/health` |
-| 16:50 | 1. birleştirme (Özgür) | | | | |
+| **16:15** | | | | `jury1` girişi | Telefondan `/api/health` |
+| **16:50** | **1. birleştirme (Özgür)** | | | | |
 | 16:50-17:45 | Gerçek API, sonuç, Motor Odası | Yerleştirme, yedekler, 10 deneme | Profil, rozet, ilerleme ekranları | Üretim akışı, ipucu, iz, demo kopyası | Güvenlik testleri, kalıcılık |
-| 17:45 | 2. birleştirme (Özgür) | | | | |
+| **17:45** | **2. birleştirme (Özgür)** | | | | |
 | 17:45-18:20 | Telefon ve karanlık tema | Sahne içeriği | Ekran düzeltmeleri | Çift gönderim, sahne yedekleri | Yayın kontrolü |
 | 18:20-19:00 | README, prova | Prova, kayıt | Test turu | Jüri hesapları | Gizli bilgi taraması |
 
-> Çeviri notu: PDF'teki saat tablosu sayfa düzeninde kaymış; satırlar içerikten eşleştirildi.
-
 | Kontrol | Tek kanıt | Olmadıysa |
 |---|---|---|
-| 16:15 | Telefondan site açılıyor, jury1 giriyor | Talha-Codex ve Özgür-Claude birlikte yayına bakar |
+| 16:15 | Telefondan site açılıyor, `jury1` giriyor | Talha-Codex ve Özgür-Claude birlikte yayına bakar |
 | 16:50 | Canlıda gerçek LLM'in yazdığı, Verifier'dan geçen bir soru cevaplanıyor | Araçlar çalışmıyorsa kod sırayla yönetir, "ajan araç çağırıyor" denmez |
 | 17:45 | Ayşe ve Mehmet farklı 4. level alıyor | Yeni ekran işi durur, herkes buna bakar |
 | 18:20 | Yeni özellik yok | Yarım kalan parça menüden kaldırılır |
@@ -694,21 +685,21 @@ Talha için adlar `TreeWay-ui` / `feat/ui` ve `TreeWay-infra` / `feat/infra`. He
 
 ## 17. Bitti demek için
 
-- Yeni jüri hesabı yardımsız 2. level'a ulaşıyor (telefonda)
-- Sahne tarifi canlıda bir kez baştan sona oynandı, ekran kaydı var
-- Planlayıcı: hep doğru, hep yanlış, takılan ve aynı yanılgıyı seçen öğrenci testleri ve rastgele test geçiyor
-- Demo kopyasının istatistiği ve rozetleri aslıyla aynı
-- Aynı cevap iki kez gönderilince puan bir kez değişiyor
-- Yanıtlarda gizli alan ve kavram puanı yok
-- `student` Motor Odası'nda 403 alıyor, ekranında bağlantı yok; jüri düğmeyi görüyor
-- Yasak söz testi geçiyor
-- Soru ekranı yalnız klavyeyle çözülüyor
-- Açık, karanlık ve telefon teması deneniyor, yenileyince beyaz parlama yok
-- İki pencere aynı tarayıcıda iki ayrı hesapla çalışıyor
-- Sunucu yeniden başlayınca veriler duruyor
-- Yedek soru, demo kopyası ve önceden üretilen sorular etiketli
-- Repoda ve geçmişinde anahtar yok, repo 19:00'da public
-- README şablonu dolu: model adı, ajanlar, kütüphaneler, sınırlar
+- [ ] Yeni jüri hesabı yardımsız 2. level'a ulaşıyor (telefonda)
+- [ ] Sahne tarifi canlıda bir kez baştan sona oynandı, ekran kaydı var
+- [ ] Planlayıcı: hep doğru, hep yanlış, takılan ve aynı yanılgıyı seçen öğrenci testleri ve rastgele test geçiyor
+- [ ] Demo kopyasının istatistiği ve rozetleri aslıyla aynı
+- [ ] Aynı cevap iki kez gönderilince puan bir kez değişiyor
+- [ ] Yanıtlarda gizli alan ve kavram puanı yok
+- [ ] `student` Motor Odası'nda 403 alıyor, ekranında bağlantı yok; jüri düğmeyi görüyor
+- [ ] Yasak söz testi geçiyor
+- [ ] Soru ekranı yalnız klavyeyle çözülüyor
+- [ ] Açık, karanlık ve telefon teması deneniyor, yenileyince beyaz parlama yok
+- [ ] İki pencere aynı tarayıcıda iki ayrı hesapla çalışıyor
+- [ ] Sunucu yeniden başlayınca veriler duruyor
+- [ ] Yedek soru, demo kopyası ve önceden üretilen sorular etiketli
+- [ ] Repoda ve geçmişinde anahtar yok, repo 19:00'da public
+- [ ] README şablonu dolu: model adı, ajanlar, kütüphaneler, sınırlar
 
 ## 18. Söylemediğiniz ama güzel olur
 
@@ -717,7 +708,7 @@ Talha için adlar `TreeWay-ui` / `feat/ui` ve `TreeWay-infra` / `feat/infra`. He
 | Kayıt ol ekranı | Profil varken jüri "kendi hesabımı açayım" diyebilir. Açılan hesap `student` olur | Kolay |
 | Giriş ekranında QR kod | Jüri telefonundan anında dener | Kolay |
 | Jüriye canlı üretim aşaması: "Taslak yazıldı, kod çalıştırılıyor" | Bekleme, ürünün en iyi anlatımına dönüşür. Yalnız Motor Odası yetkisi olanlara | Orta |
-| Motor Odası'nda "Neden bu level?" kartı | Jüri kararı tek cümlede okur. Plan gerekçesi hazır | Kolay |
+| Motor Odası'nda "Neden bu level?" kartı | Jüri kararı tek cümlede okur. `plan` gerekçesi hazır | Kolay |
 | Geçmiş soruları açıklamasıyla görme | Gerçek öğrenci değeri | Orta |
 | Öğrenci basamakları: Tohum, Filiz, Genç Ağaç, Ağaç, Orman | XP'ye anlam verir | Kolay |
 | Rozeti ağaca süs olarak takma | Yılbaşı temasıyla birebir uyar | Orta |
@@ -737,16 +728,16 @@ Talha için adlar `TreeWay-ui` / `feat/ui` ve `TreeWay-infra` / `feat/infra`. He
 
 ## 20. Sözleşme değişiklikleri (v1.1)
 
-`contracts/schemas.py`, `catalog.py` ve örnekler güncellendi. Aşağıdaki liste Özgür-Claude'un ilk işidir: dosyaları gerçek Pydantic ile dener, sonra sunucuyu buna göre yazar.
+`contracts/schemas.py`, `catalog.py` ve örnekler **güncellendi**. Aşağıdaki liste Özgür-Claude'un ilk işidir: dosyaları gerçek Pydantic ile dener, sonra sunucuyu buna göre yazar.
 
 ### 20.1 Alanlar
 
 | Yer | v1.0 | v1.1 |
 |---|---|---|
-| `UserRole`, `TRACE_ROLES` | yok | `student`, `jury`, `stage`, `demo_copy`, `admin`. İzi görenler: son dördü |
+| `UserRole`, `TRACE_ROLES` | yok | `student, jury, stage, demo_copy, admin`. İzi görenler: son dördü |
 | `LeafLevel`, `leaf_level(status, score)` | yok | 0-3 ve onu hesaplayan tek fonksiyon |
 | `ConceptView` | `score` | `leaf_level` |
-| `ScoreChange` | `concept_name`, `before`, `after` | Adı `ConceptChange`: `concept_name`, `leaf_before`, `leaf_after`, `status` |
+| `ScoreChange` | `concept_name, before, after` | Adı `ConceptChange`: `concept_name, leaf_before, leaf_after, status` |
 | `LevelSummary` | `score_changes` | `concept_changes` |
 | `SessionResponse`, `StateResponse`, `ProfileResponse` | yok | `can_view_trace: bool` |
 | `catalog.py` | yok | `REQUIRES_NUMPY`, `FORBIDDEN_PHRASES`, `forbidden_in(text)` |
@@ -760,7 +751,7 @@ Talha için adlar `TreeWay-ui` / `feat/ui` ve `TreeWay-infra` / `feat/infra`. He
 2. `can_view_trace = user.role in TRACE_ROLES`. Üç yanıtta da doldur.
 3. `GET /api/trace`: rol uygun değilse 403 ve `"Bu bölüm yalnızca jüri ve ekip içindir."`.
 4. `state`, `answer` ve `profile` içinde yaprağı yalnız `leaf_level()` ile hesapla.
-5. `leaf_before`, kavramın level başındaki yaprağıdır. Yeni kavramda 0'dır. `leaf_after` level bitince hesaplanır. Level'da sorulan her kavram bir satırdır.
+5. `leaf_before`, kavramın **level başındaki** yaprağıdır. Yeni kavramda 0'dır. `leaf_after` level bitince hesaplanır. Level'da sorulan her kavram bir satırdır.
 6. `attempts.response_json` yeni biçimi saklar. Tekrar gelen istek aynı yanıtı alır.
 7. Test: 5 rolle `/api/trace`; öğrenci yanıtlarında `score`, `before`, `after`, `role` alanı yok.
 8. P1: `?user_id=` yalnız `admin`. Kullanıcı yoksa 404. `python -m app.seed --list` sahne hesaplarının kimliklerini takıma yazar.
@@ -774,7 +765,3 @@ Talha için adlar `TreeWay-ui` / `feat/ui` ve `TreeWay-infra` / `feat/infra`. He
 | Öztürk-Codex | `api/me.py` yanıtı, İlerleme ve Profil ekranları |
 | Talha-Codex | Gizli alan ve yasak söz testleri, CSP |
 | Öztürk-Claude | Yalnız `forbidden_in()` süzgeci ve numpy kuralı |
-
-## Ek: GÖREVLER
-
-PDF'in son sayfaları `GOREVLER.md` dosyasının bir kopyasıdır. Tekrarı önlemek için burada yer almaz; güncel ve geçerli metin repo kökündeki [`GOREVLER.md`](../GOREVLER.md) dosyasındadır.

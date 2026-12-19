@@ -1,455 +1,370 @@
-# VARSAYIM: Doküman modellerin adlarını ve v1.1 alan değişikliklerini veriyor, alanların
-# tamamını vermiyor. Eksik alanlar bölüm 3, 5, 6, 8, 9, 10, 11 ve 20'ye göre tamamlandı.
-# VARSAYIM: Şık kimlikleri "1"-"4" metinleridir (klavye kısayolu 1-4 ile birebir).
-# VARSAYIM: CourseRequest.step_count 2, 3 ya da 4 olabilir (hızlı mod 2).
-# VARSAYIM: Rol adları (misconception, backstep, new, review) yalnız sunucu içindedir.
-"""TreeWay sözleşmesi: bütün modüllerin ve arayüzün paylaştığı Pydantic v2 modelleri.
-
-Bu dosya dondurulmuştur. Alan eklemek ya da ad değiştirmek için Özgür-Claude'a sorun.
-
-Öğrenciye giden yanıt modelleri (`*Response`, `StepPublic`, `ConceptView`, `ConceptChange`,
-`LevelSummary`, `LevelView`, `Badge`, `Stats`) şu alanları içermez:
-role, option_tags, misconception, score, before, after.
-`correct_option` yalnız `AnswerResponse` içindedir.
-"""
-from __future__ import annotations
-
+"""TreeWay ortak sözleşmesi. Değişiklik üç kişinin onayıyla, yalnız Özgür-Claude tarafından yapılır."""
 from datetime import datetime
-from typing import Any, Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-# ---------------------------------------------------------------- temel tipler
-
-UserRole = Literal["student", "jury", "stage", "demo_copy", "admin"]
-USER_ROLES: tuple[str, ...] = ("student", "jury", "stage", "demo_copy", "admin")
-TRACE_ROLES: frozenset[str] = frozenset({"jury", "stage", "demo_copy", "admin"})
-
-LeafLevel = Literal[0, 1, 2, 3]
+Role = Literal["misconception", "step_back", "new", "review"]
 ConceptStatus = Literal["unseen", "learning", "review"]
-MisconceptionStatus = Literal["suspected", "confirmed", "resolved", "parked"]
-StepRole = Literal["misconception", "backstep", "new", "review"]  # yalnız sunucuda
+TagStatus = Literal["suspected", "confirmed", "resolved", "parked"]
 Side = Literal["left", "center", "right"]
 StepStatus = Literal["generating", "ready", "fallback"]
-CourseStatus = Literal["placement", "active"]
-LevelStatus = Literal["active", "done"]
-OptionId = Literal["1", "2", "3", "4"]
-TraceKind = Literal[
-    "plan", "tool_call", "tool_result", "draft", "reject", "accept", "fallback", "error", "info"
-]
-ChangeStatus = Literal["grew", "steady", "solid"]
-AvatarKey = str  # değeri catalog.AVATARS içinde olmalı; sunucu denetler
+
+# Hesap rolü yalnız sunucuda durur. Yanıtlarda "role" alanı YOKTUR; arayüz can_view_trace alanına bakar.
+UserRole = Literal["student", "jury", "stage", "demo_copy", "admin"]
+TRACE_ROLES: frozenset[str] = frozenset({"jury", "stage", "demo_copy", "admin"})
+
+# Öğrenciye puan yerine giden yaprak doluluğu.
+LeafLevel = Literal[0, 1, 2, 3]
 
 
-def leaf_level(status: str, score: int) -> int:
-    """Kavramın yaprak sayısı (0-3). Puanın öğrenciye görünen tek karşılığı.
-
-    görülmedi -> 0, 40'ın altı -> 1, 40-79 -> 2, 80 ve üstü -> 3.
-    """
-    if status == "unseen":
+def leaf_level(status: ConceptStatus, score: int | None) -> LeafLevel:
+    """Puandan yaprak. Tek kaynak burasıdır; state, answer ve profile aynı fonksiyonu kullanır."""
+    if status == "unseen" or score is None:
         return 0
     if score < 40:
         return 1
-    if score < 80:
-        return 2
-    return 3
+    return 2 if score < 80 else 3
 
 
-class Strict(BaseModel):
-    """Bilinmeyen alan 422 döner."""
-
-    model_config = ConfigDict(extra="forbid")
-
-
-# ---------------------------------------------------------------- istekler
-
-class LoginRequest(Strict):
-    username: str = Field(min_length=1, max_length=32)
-    password: str = Field(min_length=1, max_length=128)
-
-
-class DemoRequest(Strict):
-    # admin burada yoktur: /auth/demo ile admin istenince 422.
-    kind: Literal["jury", "ayse", "mehmet"]
-
-
-class CourseRequest(Strict):
-    topic: str = Field(min_length=1, max_length=200)
-    step_count: Literal[2, 3, 4] = 2
-
-
-class PlacementAnswer(Strict):
-    item_id: str = Field(min_length=1, max_length=64)
-    option: Optional[OptionId] = None  # None = "Bilmiyorum"
-
-
-class PlacementRequest(Strict):
-    answers: list[PlacementAnswer] = Field(min_length=1, max_length=8)
-
-
-class AnswerRequest(Strict):
-    option: Optional[OptionId] = None  # None = "Bilmiyorum"
-    request_id: str = Field(min_length=8, max_length=64)
-    duration_ms: int = Field(default=0, ge=0, le=86_400_000)
-
-
-class ProfilePatch(Strict):
-    display_name: Optional[str] = Field(default=None, min_length=2, max_length=24)
-    avatar: Optional[str] = Field(default=None, max_length=32)
-
-
-# ---------------------------------------------------------------- harita ve öğrenci modeli
-
-class ConceptNode(Strict):
+# ---------- Öğrenci modeli ve plan (yalnız sunucu içinde) ----------
+class Concept(BaseModel):
     key: str
     name: str
     description: str = ""
-    prerequisites: list[str] = Field(default_factory=list)
-    misconception_tags: list[str] = Field(default_factory=list)
+    prerequisites: list[str] = []
+    order_index: int
+    misconception_tags: list[str] = []
 
 
-class Graph(Strict):
+class Graph(BaseModel):
     topic: str
-    supported: bool
-    concepts: list[ConceptNode]  # harita sırası
+    supported: bool  # False: yalnız harita gösterilir, level üretilmez
+    concepts: list[Concept]
 
 
-class Mastery(Strict):
-    concept_key: str
+class Mastery(BaseModel):
+    concept: str
     status: ConceptStatus = "unseen"
-    score: int = Field(default=0, ge=0, le=100)  # yalnız sunucuda
+    score: int | None = None  # 0-100, unseen iken None
     interval: int = 1
-    next_review_level: int = 0
+    next_review_level: int | None = None
     fail_streak: int = 0
 
 
-class MisconceptionState(Strict):
-    concept_key: str
+class Misconception(BaseModel):
+    concept: str
     tag: str
     evidence_count: int = 0
-    status: MisconceptionStatus = "suspected"
+    status: TagStatus = "suspected"
     targeted_levels: int = 0
 
 
-class LearnerState(Strict):
+class LevelResult(BaseModel):
+    concept: str
+    correct: bool
+
+
+class LearnerState(BaseModel):
     graph: Graph
-    mastery: dict[str, Mastery]
-    misconceptions: list[MisconceptionState] = Field(default_factory=list)
-    seq: int = 0  # son açılan level'ın sırası
-    recent_contexts: list[str] = Field(default_factory=list)
+    mastery: list[Mastery]
+    misconceptions: list[Misconception] = []
+    current_level: list[LevelResult] = []  # açık level'da şu ana kadar cevaplananlar
+    recent_contexts: list[str] = []  # son 6 adımın bağlamı; aynısı yazılmasın
 
 
-class PlacementResult(Strict):
-    concept_key: str
-    correct: bool
-    misconception: Optional[str] = None  # yalnız sunucuda
-
-
-class PlanStep(Strict):
-    idx: int = Field(ge=0)
-    role: StepRole  # yalnız sunucuda
-    concept_key: str
-    difficulty: Literal[1, 2, 3] = 1
-    target_misconception: Optional[str] = None
-    avoid_contexts: list[str] = Field(default_factory=list)
-
-
-class LevelPlan(Strict):
-    seq: int = Field(ge=1)
-    steps: list[PlanStep] = Field(min_length=1)
-    side: Side
-    note: str
-    reason: str  # Türkçe, somut. Yalnız Motor Odası
-
-
-class Evaluation(Strict):
-    correct: bool
-    gave_up: bool = False  # "Bilmiyorum"
-    hint_used: bool = False
-    misconception: Optional[str] = None  # yalnız sunucuda
-    xp: int = 0
-    score_delta: int = 0  # yalnız sunucuda
-
-
-# ---------------------------------------------------------------- adım içeriği
-
-class Option(Strict):
-    id: OptionId
-    text: str = Field(max_length=60)
-
-
-class MisconceptionVariant(Strict):
-    tag: str
-    code: str  # yanılgıyı taşıyan öğrencinin zihnindeki kod
-
-
-class StepDraft(Strict):
-    """Designer'ın yazdığı taslak. Şıklar Verifier'da gerçek çıktılardan üretilir."""
-
-    concept_key: str
-    context: str = Field(max_length=80)
-    question: str = Field(max_length=300)
-    code: str = Field(max_length=600)
-    variants: list[MisconceptionVariant] = Field(min_length=2, max_length=5)
-    hint: str = Field(max_length=300)
-    explanation: str = Field(max_length=600)
-    opening_card: Optional[str] = Field(default=None, max_length=300)
-
-
-class RunResult(Strict):
-    ok: bool
-    stdout: str = ""
-    error: Optional[str] = None
-    timed_out: bool = False
-    duration_ms: int = 0
-
-
-class VerifiedStep(Strict):
-    """Verifier'dan geçmiş adım. Sunucu bunu StepPublic ve StepSecret diye ayırır."""
-
-    concept_key: str
-    context: str
-    question: str
-    code: str
-    options: list[Option] = Field(min_length=3, max_length=4)
-    correct_option: OptionId
-    option_tags: dict[str, Optional[str]]  # şık -> etiket, doğru şıkta None
-    output: str
-    hint: str
-    explanation: str
-    opening_card: Optional[str] = None
-    prepared: bool = False  # yedek ya da önceden üretilmiş: "hazır soru" etiketi
-
-
-class CheckResult(Strict):
-    ok: bool
-    reasons: list[str] = Field(default_factory=list)  # Türkçe, düzeltilebilir
-    step: Optional[VerifiedStep] = None
-
-
-class DesignResult(Strict):
-    step: Optional[VerifiedStep] = None  # LLM hatasında None
-    attempts: int = 0
-    llm_calls: int = 0
-    reason: Optional[str] = None
-
-
-class StepSecret(Strict):
-    """Yalnız sunucuda durur, cevaptan önce tarayıcıya gitmez."""
-
-    correct_option: OptionId
-    option_tags: dict[str, Optional[str]]
-    output: str
-    hint: str
-    explanation: str
-
-
-class StepPublic(Strict):
-    """Tarayıcıya giden adım. Hazırlanırken içerik alanları boştur."""
-
-    id: str
+class PlanStep(BaseModel):
     idx: int
-    status: StepStatus
-    concept_name: str
-    prepared: bool = False
-    question: Optional[str] = None
-    code: Optional[str] = None
-    options: list[Option] = Field(default_factory=list)
-    opening_card: Optional[str] = None
-    has_hint: bool = False
-    hint_opened: bool = False
-    answered: bool = False
-    chosen_option: Optional[OptionId] = None
-    answered_correct: Optional[bool] = None
+    role: Role
+    concept: str
+    difficulty: Literal[1, 2, 3]
+    target_misconception: str | None = None
+    needs_intro: bool = False  # yalnız confirmed yanılgıda True
 
 
-# ---------------------------------------------------------------- iz
-
-class TraceEvent(Strict):
-    """Designer ve orchestrator'ın emit() ile yaydığı olay."""
-
-    kind: TraceKind
-    text: str
-    payload: Optional[dict[str, Any]] = None
-    sensitive: bool = False  # kod çıktısı ya da cevap içeriyorsa True
-
-
-class TraceItem(Strict):
-    id: str
-    level_id: Optional[str] = None
-    step_id: Optional[str] = None
-    kind: TraceKind
-    text: str
-    payload: Optional[dict[str, Any]] = None  # hidden iken None
-    sensitive: bool
-    hidden: bool = False  # cevaplanmamış adımın hassas izi
-    created_at: datetime
-
-
-# ---------------------------------------------------------------- görünümler
-
-class ConceptView(Strict):
-    key: str
-    name: str
-    leaf_level: LeafLevel
-
-
-class ConceptChange(Strict):
-    concept_key: str
-    concept_name: str
-    leaf_before: LeafLevel
-    leaf_after: LeafLevel
-    status: ChangeStatus  # grew: arttı, steady: aynı ya da azaldı, solid: 3'tü 3 kaldı
-
-
-class Badge(Strict):
-    key: str
-    name: str
-    description: str
-    earned: bool
-    earned_at: Optional[datetime] = None
-
-
-class LevelSummary(Strict):
-    level_id: str
+class LevelPlan(BaseModel):
     seq: int
-    correct_count: int
-    step_count: int
-    xp_earned: int
-    concept_changes: list[ConceptChange]
-    new_badges: list[Badge] = Field(default_factory=list)
+    steps: list[PlanStep]
+    reason: str  # Motor Odası'nda görünen Türkçe gerekçe
+    safe: bool = False
+    side: Side = "center"  # ağaçtaki yön, bkz. bölüm 3.3
+    note: str = ""  # "yeni kavram" / "yeni örneklerle" / "tekrar"
 
 
-class LevelView(Strict):
+class PlacementResult(BaseModel):
+    concept: str
+    correct: bool
+
+
+# ---------- Adım üretimi (yalnız sunucu içinde) ----------
+class Variant(BaseModel):
+    tag: str
+    belief: str
+    code: str
+
+
+class StepDraft(BaseModel):
+    idx: int
+    role: Role
+    concept: str
+    difficulty: Literal[1, 2, 3]
+    target_misconception: str | None = None
+    context: str
+    intro_card: str | None = None
+    prompt: str
+    code: str
+    misconception_variants: list[Variant]
+    hint: str
+    explanation: str
+
+
+class Option(BaseModel):
     id: str
-    seq: int
-    title: str
-    side: Side
-    note: str
-    status: LevelStatus
-    generating: bool = False  # adımlarından biri hâlâ hazırlanıyor
-    correct_count: int = 0
-    step_count: int = 0
-    xp_earned: int = 0
-    finished_at: Optional[datetime] = None
+    text: str
 
 
-class PlacementItemPublic(Strict):
-    id: str
-    concept_name: str
-    question: str
+class StepPublic(BaseModel):
+    """Öğrenciye giden tek adım biçimi. role, concept ve etiket BURAYA EKLENMEZ."""
+    type: Literal["predict_output"] = "predict_output"
+    intro_card: str | None = None
+    prompt: str
     code: str
     options: list[Option]
-    prepared: bool = True  # "AI ile önceden üretildi"
 
 
-class Stats(Strict):
-    levels_done: int = 0
-    answered: int = 0
-    correct: int = 0
-    duration_ms: int = 0
-    xp: int = 0
-    streak_days: int = 0
-    concepts_seen: int = 0
-    concepts_total: int = 0
-    concepts: list[ConceptView] = Field(default_factory=list)
-
-
-# ---------------------------------------------------------------- yanıtlar
-
-class SessionResponse(Strict):
-    token: str
-    display_name: str
-    avatar: str
-    course_id: Optional[str] = None
-    can_view_trace: bool
-
-
-class StateResponse(Strict):
-    course_id: str
-    topic: str
-    supported: bool
-    status: CourseStatus
-    step_count: int
-    xp: int
-    placement: list[PlacementItemPublic] = Field(default_factory=list)
-    levels: list[LevelView] = Field(default_factory=list)  # eskiden yeniye
-    current_level_id: Optional[str] = None
-    steps: list[StepPublic] = Field(default_factory=list)  # aktif level'ın adımları
-    concepts: list[ConceptView] = Field(default_factory=list)
-    can_view_trace: bool
-
-
-class HintResponse(Strict):
-    step_id: str
+class StepSecret(BaseModel):
+    correct_option: str
+    option_tags: dict[str, str | None]
     hint: str
-
-
-class AnswerResponse(Strict):
-    step_id: str
-    chosen_option: Optional[OptionId]
-    correct: bool
-    gave_up: bool
-    correct_option: OptionId
-    output: str
     explanation: str
+
+
+class VerifiedStep(BaseModel):
+    public: StepPublic
+    secret: StepSecret
+
+
+class CheckResult(BaseModel):
+    ok: bool
+    reasons: list[str] = []
+    step: VerifiedStep | None = None
+
+
+class RunResult(BaseModel):
+    ok: bool
+    stdout: str = ""
+    error: str = ""
+    timed_out: bool = False
+    truncated: bool = False
+
+
+class TraceEvent(BaseModel):
+    kind: Literal["plan", "safe_plan", "design", "tool_call", "run", "reject",
+                  "revise", "accept", "evidence", "update", "fallback"]
+    text: str
+    payload: dict = {}
+    sensitive: bool = False  # True: adım cevaplanana kadar payload gizlenir
+
+
+class DesignResult(BaseModel):
+    step: VerifiedStep | None = None  # None: 3 denemede geçemedi, yedek adım kullanılır
+    context: str = ""
+    attempts: int = 0
+
+
+class Evaluation(BaseModel):
+    correct: bool
+    dont_know: bool = False
+    misconception_tag: str | None = None
+    score_delta: int
     xp: int
-    next_step_id: Optional[str] = None
-    level_done: bool = False
-    summary: Optional[LevelSummary] = None
-    new_badges: list[Badge] = Field(default_factory=list)
 
 
-class ProfileResponse(Strict):
-    username: str
-    display_name: str
-    avatar: str
-    goal: Optional[str] = None  # aktif kursun konusu
-    stats: Stats
-    badges: list[Badge]
-    can_view_trace: bool
-
-
-class HealthResponse(Strict):
-    api: str
-    db: str
-    runner: str
-
-
-class ErrorResponse(Strict):
-    detail: str
-
-
-# ---------------------------------------------------------------- geçmiş (yalnız sunucuda)
-
-class AttemptRecord(Strict):
-    step_id: str
-    concept_key: str
+# ---------- İstatistik ve rozet ----------
+class AttemptView(BaseModel):
+    concept: str
     correct: bool
     hint_used: bool
     xp: int
     duration_ms: int
-    placement: bool = False
     created_at: datetime
 
 
-class LevelRecord(Strict):
-    seq: int
-    status: LevelStatus
-    finished_at: Optional[datetime] = None
+class History(BaseModel):
+    attempts: list[AttemptView] = []
+    level_finished_at: list[datetime] = []
+    concepts_seen: int = 0
+    concepts_total: int = 0
 
 
-class ConceptRecord(Strict):
+class Stats(BaseModel):
+    levels_done: int
+    answered: int
+    correct: int
+    seconds: int
+    streak_days: int
+    xp: int
+    concepts_seen: int
+    concepts_total: int
+
+
+class Badge(BaseModel):
+    key: str
+    name: str
+    condition: str
+    earned: bool
+    progress: int
+    target: int
+
+
+# ---------- HTTP istek ve yanıtları ----------
+class Request(BaseModel):
+    """Dışarıdan gelen her istek. Bilinmeyen alan 422 döner."""
+    model_config = ConfigDict(extra="forbid")
+
+
+class LoginRequest(Request):
+    username: str = Field(min_length=1, max_length=40)
+    password: str = Field(min_length=1, max_length=72)  # bcrypt sınırı 72 bayt
+
+
+class DemoRequest(Request):
+    template: Literal["jury", "ayse", "mehmet"]
+
+
+class SessionResponse(BaseModel):
+    token: str
+    display_name: str
+    label: str | None = None  # "demo kopyası" gibi; üst çubukta görünür
+    active_course_id: str | None = None
+    can_view_trace: bool = False  # Motor Odası; True yalnız TRACE_ROLES için
+
+
+class CourseRequest(Request):
+    topic: str = Field(min_length=2, max_length=200)
+    step_count: Literal[2, 3, 4] = 2
+
+
+class PlacementQuestion(BaseModel):
+    id: str
+    step: StepPublic
+    note: str = "AI ile önceden üretildi"
+
+
+class PlacementAnswer(Request):
+    id: str = Field(max_length=64)
+    answer_option: str | None = Field(default=None, max_length=16)  # None: Bilmiyorum
+
+
+class PlacementRequest(Request):
+    answers: list[PlacementAnswer] = Field(max_length=8)
+
+
+class ConceptView(BaseModel):
+    """Öğrenciye giden kavram durumu. Puan BURAYA EKLENMEZ."""
     key: str
     name: str
     status: ConceptStatus
-    score: int  # yalnız sunucuda; Stats'a leaf_level olarak geçer
+    leaf_level: LeafLevel
+    prerequisites: list[str] = []
 
 
-class History(Strict):
-    """load_history(session, user) çıktısı: stats.py'nin tek girdisi."""
+class LevelNode(BaseModel):
+    """Ağaçtaki bir düğüm."""
+    seq: int
+    title: str
+    note: str
+    status: Literal["done", "active"]
+    side: Side
+    step_count: int
+    correct: int = 0
+    xp_earned: int = 0
 
-    attempts: list[AttemptRecord] = Field(default_factory=list)  # zaman sırasıyla
-    levels: list[LevelRecord] = Field(default_factory=list)
-    concepts: list[ConceptRecord] = Field(default_factory=list)
-    hints_opened: int = 0
+
+class StepSlot(BaseModel):
+    id: str
+    idx: int
+    status: StepStatus
+    answered: bool = False
+    hint_opened: bool = False
+    step: StepPublic | None = None  # generating iken None
+
+
+class StateResponse(BaseModel):
+    course_id: str
+    topic: str
+    supported: bool
+    status: Literal["placement", "active"]
+    display_name: str
+    avatar: str
+    label: str | None = None
+    can_view_trace: bool = False
+    xp: int
+    concepts: list[ConceptView]
+    placement: list[PlacementQuestion] = []
+    levels: list[LevelNode] = []
+    active_steps: list[StepSlot] = []
+
+
+class HintResponse(BaseModel):
+    hint: str
+
+
+class AnswerRequest(Request):
+    answer_option: str | None = Field(default=None, max_length=16)  # None: Bilmiyorum
+    duration_ms: int = Field(ge=0)
+    request_id: str = Field(min_length=8, max_length=64)
+
+
+class ConceptChange(BaseModel):
+    """Level'da sorulan bir kavram. leaf_before level başındaki, leaf_after level sonundaki yaprak."""
+    concept_name: str
+    leaf_before: LeafLevel
+    leaf_after: LeafLevel
+    status: ConceptStatus
+
+
+class LevelSummary(BaseModel):
+    title: str
+    xp_earned: int
+    correct: int
+    total: int
+    concept_changes: list[ConceptChange]
+    next_hint: str  # "Sıradaki dalın yeni örneklerle geliyor." gibi
+
+
+class AnswerResponse(BaseModel):
+    correct: bool
+    correct_option: str
+    explanation: str
+    xp: int
+    level_complete: bool
+    summary: LevelSummary | None = None
+    new_badges: list[Badge] = []
+
+
+class ProfileResponse(BaseModel):
+    display_name: str
+    avatar: str
+    goal: str | None = None
+    step_count: int | None = None
+    stats: Stats
+    concepts: list[ConceptView]
+    badges: list[Badge]
+    can_view_trace: bool = False
+
+
+class ProfilePatch(Request):
+    display_name: str | None = Field(default=None, min_length=2, max_length=24)
+    avatar: str | None = Field(default=None, max_length=20)  # yalnız catalog.AVATARS
+
+
+class TraceItem(BaseModel):
+    """Yalnız TRACE_ROLES görür. payload puan ve etiket içerebilir."""
+    id: int
+    level_seq: int | None = None
+    kind: str
+    text: str
+    payload: dict | None = None  # gizliyse None
+    hidden: bool = False
+    created_at: datetime

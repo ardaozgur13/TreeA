@@ -1,160 +1,160 @@
 {
- "source": "Öztürk-Claude taslağı; gerçek ajanın ürettiğiyle değiştirilecek (AI-6)",
+ "source": "TreeWay Designer ajanı üretti (19.12.2026, Gemini), gerçek Verifier'dan geçti, elle okundu",
  "items": [
   {
    "draft": {
     "idx": 1,
-    "role": "review",
+    "role": "new",
     "concept": "operators",
     "difficulty": 1,
     "target_misconception": null,
-    "context": "Kitap rafları",
+    "context": "Mutfakta kurabiye paylaşımı",
     "intro_card": null,
-    "prompt": "Bu kod ne yazdırır?",
-    "code": "books = 14\nprint(3 + books // 4 * 2)",
+    "prompt": "Bu kod çalıştırıldığında ekrana ne yazdırır?",
+    "code": "kurabiye = 10\nkisi = 4\nprint(kurabiye + 6 // kisi)",
     "misconception_variants": [
      {
       "tag": "integer_division",
-      "belief": "// ondalıklı böler",
-      "code": "books = 14\nprint(3 + books / 4 * 2)"
+      "belief": "// işlemini normal bölme (/) sanıp ondalıklı sonuç bekler.",
+      "code": "kurabiye = 10\nkisi = 4\nprint(kurabiye + 6 / kisi)"
      },
      {
       "tag": "left_to_right",
-      "belief": "İşlemler soldan sağa yapılır",
-      "code": "books = 14\nprint((3 + books) // 4 * 2)"
+      "belief": "İşlem önceliğini göz ardı edip soldan sağa toplama ve sonra bölme yapar.",
+      "code": "kurabiye = 10\nkisi = 4\nprint((kurabiye + 6) // kisi)"
      }
     ],
-    "hint": "Toplama en sona kalır. İki eğik çizgi nasıl bir bölme yapar?",
-    "explanation": "14 // 4 tam bölümü verir: 3. 3 * 2 = 6, en son 3 eklenir ve 9 olur."
+    "hint": "Önce hangi işlemin yapılacağını ve // işaretinin ondalıklı kısmı nasıl ele aldığını düşün.",
+    "explanation": "Python'da // (tam bölme) işlemi toplamadan önce yapılır. 6 // 4 işlemi 1 sonucunu verir (kalan atılır), ardından 10 + 1 = 11 olur."
    },
    "step": {
     "public": {
      "type": "predict_output",
      "intro_card": null,
-     "prompt": "Bu kod ne yazdırır?",
-     "code": "books = 14\nprint(3 + books // 4 * 2)",
+     "prompt": "Bu kod çalıştırıldığında ekrana ne yazdırır?",
+     "code": "kurabiye = 10\nkisi = 4\nprint(kurabiye + 6 // kisi)",
      "options": [
       {
        "id": "o1",
-       "text": "9"
+       "text": "4"
       },
       {
        "id": "o2",
-       "text": "10.0"
+       "text": "11.5"
       },
       {
        "id": "o3",
-       "text": "8"
+       "text": "11"
       }
      ]
     },
     "secret": {
-     "correct_option": "o1",
+     "correct_option": "o3",
      "option_tags": {
-      "o1": null,
+      "o1": "left_to_right",
       "o2": "integer_division",
-      "o3": "left_to_right"
+      "o3": null
      },
-     "hint": "Toplama en sona kalır. İki eğik çizgi nasıl bir bölme yapar?",
-     "explanation": "14 // 4 tam bölümü verir: 3. 3 * 2 = 6, en son 3 eklenir ve 9 olur."
+     "hint": "Önce hangi işlemin yapılacağını ve // işaretinin ondalıklı kısmı nasıl ele aldığını düşün.",
+     "explanation": "Python'da // (tam bölme) işlemi toplamadan önce yapılır. 6 // 4 işlemi 1 sonucunu verir (kalan atılır), ardından 10 + 1 = 11 olur."
     }
    }
   },
   {
    "draft": {
     "idx": 1,
-    "role": "review",
+    "role": "new",
     "concept": "loops",
     "difficulty": 1,
     "target_misconception": null,
-    "context": "Çiçek sulama",
+    "context": "kitap sayfalari toplami",
     "intro_card": null,
-    "prompt": "Bu kod ne yazdırır?",
-    "code": "water = 0\nfor day in range(3):\n    water += 2\nprint(water)",
+    "prompt": "Okunan kitapların günlük sayfa sayıları listelenmiştir. Döngü tamamlandığında ekrana ne yazdırılır?",
+    "code": "toplam = 0\nfor sayi in [2, 4, 6]:\n    toplam += sayi\nprint(toplam)",
     "misconception_variants": [
      {
       "tag": "off_by_one",
-      "belief": "range bitiş değerini de içerir",
-      "code": "water = 0\nfor day in range(4):\n    water += 2\nprint(water)"
+      "belief": "range ve dilimlemede bitiş değeri dahildir",
+      "code": "toplam = 0\nfor sayi in range(1, 5):\n    toplam += sayi\nprint(toplam)"
      },
      {
       "tag": "last_value_only",
-      "belief": "Yalnız son ekleme kalır",
-      "code": "water = 0\nfor day in range(3):\n    water = 2\nprint(water)"
+      "belief": "Biriktirme yerine yalnızca son değer kalır",
+      "code": "toplam = 0\nfor sayi in [2, 4, 6]:\n    toplam = sayi\nprint(toplam)"
      }
     ],
-    "hint": "Döngü kaç tur döner? Her turda ne ekleniyor?",
-    "explanation": "range(3) üç tur döner. Her turda 2 eklenir: 2 + 2 + 2 = 6."
+    "hint": "Döngü her çalıştığında toplam değişkenine listedeki sıradaki sayı ekleniyor. Adım adım toplayarak ilerle.",
+    "explanation": "for döngüsü listedeki her sayıyı sırayla toplam değişkenine ekler. 2, 4 ve 6'nın toplamı 12 yapar."
    },
    "step": {
     "public": {
      "type": "predict_output",
      "intro_card": null,
-     "prompt": "Bu kod ne yazdırır?",
-     "code": "water = 0\nfor day in range(3):\n    water += 2\nprint(water)",
+     "prompt": "Okunan kitapların günlük sayfa sayıları listelenmiştir. Döngü tamamlandığında ekrana ne yazdırılır?",
+     "code": "toplam = 0\nfor sayi in [2, 4, 6]:\n    toplam += sayi\nprint(toplam)",
      "options": [
       {
        "id": "o1",
-       "text": "6"
+       "text": "10"
       },
       {
        "id": "o2",
-       "text": "8"
+       "text": "12"
       },
       {
        "id": "o3",
-       "text": "2"
+       "text": "6"
       }
      ]
     },
     "secret": {
-     "correct_option": "o1",
+     "correct_option": "o2",
      "option_tags": {
-      "o1": null,
-      "o2": "off_by_one",
+      "o1": "off_by_one",
+      "o2": null,
       "o3": "last_value_only"
      },
-     "hint": "Döngü kaç tur döner? Her turda ne ekleniyor?",
-     "explanation": "range(3) üç tur döner. Her turda 2 eklenir: 2 + 2 + 2 = 6."
+     "hint": "Döngü her çalıştığında toplam değişkenine listedeki sıradaki sayı ekleniyor. Adım adım toplayarak ilerle.",
+     "explanation": "for döngüsü listedeki her sayıyı sırayla toplam değişkenine ekler. 2, 4 ve 6'nın toplamı 12 yapar."
     }
    }
   },
   {
    "draft": {
     "idx": 1,
-    "role": "review",
+    "role": "new",
     "concept": "functions",
-    "difficulty": 2,
+    "difficulty": 1,
     "target_misconception": null,
-    "context": "Davetli listesi",
+    "context": "Günlük görev listesi",
     "intro_card": null,
-    "prompt": "Bu kod ne yazdırır?",
-    "code": "def invite(name, guests=[]):\n    guests.append(name)\n    return guests\ninvite(\"Ada\")\nprint(invite(\"Efe\"))",
+    "prompt": "Bu kod çalıştırıldığında ekrana ne yazdırılır?",
+    "code": "def ekle(gorev, liste=[]):\n    sonuc = liste.append(gorev)\n    return liste\nilk = ekle(\"oku\")\nikinci = ekle(\"yaz\")\nprint(ikinci)",
     "misconception_variants": [
      {
       "tag": "mutable_default",
-      "belief": "Liste her çağrıda boş başlar",
-      "code": "def invite(name, guests=None):\n    guests = []\n    guests.append(name)\n    return guests\ninvite(\"Ada\")\nprint(invite(\"Efe\"))"
+      "belief": "Varsayılan argüman her çağrıda yeniden oluşturulur",
+      "code": "def ekle(gorev, liste=None):\n    liste = [] if liste is None else liste\n    sonuc = liste.append(gorev)\n    return liste\nilk = ekle(\"oku\")\nikinci = ekle(\"yaz\")\nprint(ikinci)"
      },
      {
       "tag": "inplace_returns_none",
-      "belief": "append yeni listeyi döndürür",
-      "code": "def invite(name, guests=[]):\n    guests = guests.append(name)\n    return guests\ninvite(\"Ada\")\nprint(invite(\"Efe\"))"
+      "belief": "Yerinde değiştiren metotlarla yeni değer döndürenleri karıştırır",
+      "code": "def ekle(gorev, liste=[]):\n    sonuc = liste.append(gorev)\n    return sonuc\nilk = ekle(\"oku\")\nikinci = ekle(\"yaz\")\nprint(ikinci)"
      }
     ],
-    "hint": "İki çağrı aynı listeyi mi kullanıyor, yoksa her biri yeni bir liste mi alıyor?",
-    "explanation": "Varsayılan liste bir kez oluşur ve çağrılar onu paylaşır. Bu yüzden iki isim de listededir."
+    "hint": "Varsayılan liste argümanının her çağrıda sıfırdan oluşturulup oluşturulmadığını ve fonksiyonun neyi döndürdüğünü (return) adım adım takip et.",
+    "explanation": "Varsayılan liste yalnızca fonksiyon tanımlandığında bir kez oluşturulur, bu yüzden her çağrıda aynı liste üzerinde işlem yapılır. 'append' metodu listeyi yerinde değiştirir ve 'None' döndürür, ancak fonksiyonun kendisi güncellenen 'liste' değişkenini döndürdüğü için ekrana ['oku', 'yaz'] yazdırılır."
    },
    "step": {
     "public": {
      "type": "predict_output",
      "intro_card": null,
-     "prompt": "Bu kod ne yazdırır?",
-     "code": "def invite(name, guests=[]):\n    guests.append(name)\n    return guests\ninvite(\"Ada\")\nprint(invite(\"Efe\"))",
+     "prompt": "Bu kod çalıştırıldığında ekrana ne yazdırılır?",
+     "code": "def ekle(gorev, liste=[]):\n    sonuc = liste.append(gorev)\n    return liste\nilk = ekle(\"oku\")\nikinci = ekle(\"yaz\")\nprint(ikinci)",
      "options": [
       {
        "id": "o1",
-       "text": "['Ada', 'Efe']"
+       "text": "['yaz']"
       },
       {
        "id": "o2",
@@ -162,66 +162,66 @@
       },
       {
        "id": "o3",
-       "text": "['Efe']"
+       "text": "['oku', 'yaz']"
       }
      ]
     },
     "secret": {
-     "correct_option": "o1",
+     "correct_option": "o3",
      "option_tags": {
-      "o1": null,
+      "o1": "mutable_default",
       "o2": "inplace_returns_none",
-      "o3": "mutable_default"
+      "o3": null
      },
-     "hint": "İki çağrı aynı listeyi mi kullanıyor, yoksa her biri yeni bir liste mi alıyor?",
-     "explanation": "Varsayılan liste bir kez oluşur ve çağrılar onu paylaşır. Bu yüzden iki isim de listededir."
+     "hint": "Varsayılan liste argümanının her çağrıda sıfırdan oluşturulup oluşturulmadığını ve fonksiyonun neyi döndürdüğünü (return) adım adım takip et.",
+     "explanation": "Varsayılan liste yalnızca fonksiyon tanımlandığında bir kez oluşturulur, bu yüzden her çağrıda aynı liste üzerinde işlem yapılır. 'append' metodu listeyi yerinde değiştirir ve 'None' döndürür, ancak fonksiyonun kendisi güncellenen 'liste' değişkenini döndürdüğü için ekrana ['oku', 'yaz'] yazdırılır."
     }
    }
   },
   {
    "draft": {
     "idx": 1,
-    "role": "review",
+    "role": "new",
     "concept": "linear_prediction",
     "difficulty": 1,
     "target_misconception": null,
-    "context": "Haftalık harçlık",
+    "context": "Takside yolculuk ücreti",
     "intro_card": null,
-    "prompt": "Bu kod ne yazdırır?",
-    "code": "w = 20\nb = 15\nhours = 6\nprint(w * hours + b)",
+    "prompt": "Bir takside kilometre başına w lira ücret ve açılışta b lira sabit ücret alınıyor. x kilometrelik bir yolculuğun toplam ücretini hesaplayan bu kod ekrana ne yazdırır?",
+    "code": "w = 4\nx = 5\nb = 3\nprint(w * x + b)",
     "misconception_variants": [
      {
       "tag": "bias_ignored",
-      "belief": "Sabit ödeme eklenmez",
-      "code": "w = 20\nb = 15\nhours = 6\nprint(w * hours)"
+      "belief": "Sabit terim (b) hesaba katılmaz",
+      "code": "w = 4\nx = 5\nb = 3\nprint(w * x)"
      },
      {
       "tag": "bias_before_weight",
-      "belief": "Önce sabit eklenir, sonra çarpılır",
-      "code": "w = 20\nb = 15\nhours = 6\nprint(w * (hours + b))"
+      "belief": "Önce b eklenir, sonra w ile çarpılır",
+      "code": "w = 4\nx = 5\nb = 3\nprint(w * (x + b))"
      }
     ],
-    "hint": "Saatlik kazancı bul, sonra sabit ödemeyi düşün.",
-    "explanation": "20 * 6 = 120, üstüne sabit 15 eklenir: 135."
+    "hint": "İşlem önceliğini düşün: Python önce çarpma işlemini mi yoksa toplama işlemini mi yapar?",
+    "explanation": "Python'da çarpma işlemi toplamadan önce yapılır. Önce w * x ile 4 * 5 = 20 hesaplanır, ardından sabit terim b (3) eklenerek 23 bulunur."
    },
    "step": {
     "public": {
      "type": "predict_output",
      "intro_card": null,
-     "prompt": "Bu kod ne yazdırır?",
-     "code": "w = 20\nb = 15\nhours = 6\nprint(w * hours + b)",
+     "prompt": "Bir takside kilometre başına w lira ücret ve açılışta b lira sabit ücret alınıyor. x kilometrelik bir yolculuğun toplam ücretini hesaplayan bu kod ekrana ne yazdırır?",
+     "code": "w = 4\nx = 5\nb = 3\nprint(w * x + b)",
      "options": [
       {
        "id": "o1",
-       "text": "135"
+       "text": "23"
       },
       {
        "id": "o2",
-       "text": "120"
+       "text": "20"
       },
       {
        "id": "o3",
-       "text": "420"
+       "text": "32"
       }
      ]
     },
@@ -232,8 +232,8 @@
       "o2": "bias_ignored",
       "o3": "bias_before_weight"
      },
-     "hint": "Saatlik kazancı bul, sonra sabit ödemeyi düşün.",
-     "explanation": "20 * 6 = 120, üstüne sabit 15 eklenir: 135."
+     "hint": "İşlem önceliğini düşün: Python önce çarpma işlemini mi yoksa toplama işlemini mi yapar?",
+     "explanation": "Python'da çarpma işlemi toplamadan önce yapılır. Önce w * x ile 4 * 5 = 20 hesaplanır, ardından sabit terim b (3) eklenerek 23 bulunur."
     }
    }
   }

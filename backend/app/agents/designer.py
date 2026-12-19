@@ -1,8 +1,10 @@
 """Soru tasarlayan ajan: öğrenci durumunu okur, taslak yazar, gerçek araçla sınatır, reddedilirse düzeltir."""
+import ast
 import asyncio
 import inspect
 import json
 import logging
+import re
 
 from pydantic import ValidationError
 
@@ -24,18 +26,21 @@ Sıra:
 2. Taslağı check_step ile sınat. Ret gelirse gerekçeyi oku, yalnız gerekeni düzelt, yeniden sınat.
 
 Kod kuralları:
-- En çok 8 satır, sonda tek print. Çıktı tek satır ve en çok 60 karakter.
+- Asıl kod ve her varyant en çok 8 satır, boş satır yok. Programda tek print olur, çıktı tek satır ve en çok 60 karakter.
 - Yalnız yerleşik Python. import, dosya, ağ, input, rastgelelik ve saat yok.
 - Kod gerçekten verilen kavramı ölçsün ve hatasız çalışsın.
 - misconception_variants: verilen her etiket için bir kod. Her kod, o yanlış inanışla düşünen birinin
-  kafasındaki programdır; çalışınca onun beklediği çıktıyı yazdırır. Hatasız çalışmalı, tek print içermeli.
+  kafasındaki programdır; çalışınca onun beklediği çıktıyı yazdırır. Hatasız çalışmalı.
+  Varyant, asıl kodun aynısıdır; yalnız o inanışın değiştirdiği satır farklıdır. Aynı şeyi yazdırır,
+  başka bir değeri ya da uydurma bir sayıyı yazdırmaz.
 - Asıl kod ile bütün varyantların çıktıları birbirinden FARKLI olmalı. Sayıları buna göre seç:
   2 ** 2 ile 2 * 2 aynıdır, 3 kullan. 0 ve 1 çoğu farkı gizler.
 - Zorluk 1: 2-4 satır, tek fikir. Zorluk 2: 4-6 satır. Zorluk 3: 5-8 satır, iki adımlı düşünme.
 - Kodda yorum satırı ve cevabı ele veren ad kullanma.
 
 Metin kuralları (soru, açılış kartı, ipucu, açıklama):
-- Türkçe, kısa, sıcak, "sen" dili. Öğrenciyi suçlama. Etiket adı, "yanılgı" ya da "hata yaptın" yazma.
+- Türkçe (ı, ş, ğ, ç, ö, ü harfleriyle), kısa, sıcak, "sen" dili. Öğrenciyi suçlama. Etiket adı, "yanılgı" ya da "hata yaptın" yazma.
+- Kod sorunun altında ayrıca gösterilir; soru metnine kodu yazma.
 - İpucu düşündürür; cevabı, çıktıyı ya da çıktının bir parçasını söylemez.
 - Açıklama doğru cevabın nedenini 1-3 cümlede anlatır.
 - Soruda ve açılış kartında çıktı geçmez. Açılış kartı yalnız istenirse yazılır: 1-2 cümlelik hatırlatma.
@@ -107,15 +112,39 @@ def _task(spec: PlanStep, state: LearnerState) -> str:
     }, ensure_ascii=False)
 
 
+def _plain(text):
+    """Arayüz düz metin gösterir: kod bloğu ve ters tırnak temizlenir."""
+    return re.sub(r"```.*?(```|$)", "", text, flags=re.S).replace("`", "").strip() if isinstance(text, str) else text
+
+
+def _compact(code):
+    """Boş satırları atar; üç tırnaklı metin varsa koda dokunmaz."""
+    if not isinstance(code, str) or '"""' in code or "'''" in code:
+        return code
+    return "\n".join(line.rstrip() for line in code.splitlines() if line.strip())
+
+
 def _build_draft(spec: PlanStep, args: dict) -> StepDraft:
     """Planın alanlarını modelden almaz; modelin yazdığını şemayla doğrular."""
-    written = {k: args.get(k) for k in ("context", "prompt", "code", "misconception_variants", "hint", "explanation")}
-    intro = args.get("intro_card") if spec.needs_intro else None
+    written = {k: _plain(args.get(k)) for k in ("context", "prompt", "hint", "explanation")}
+    written["code"] = _compact(args.get("code"))
+    variants = args.get("misconception_variants")
+    written["misconception_variants"] = [
+        {**v, "code": _compact(v.get("code"))} if isinstance(v, dict) else v for v in variants
+    ] if isinstance(variants, list) else variants
+    intro = _plain(args.get("intro_card")) if spec.needs_intro else None
     return StepDraft(**written, intro_card=intro or None, idx=spec.idx, role=spec.role, concept=spec.concept,
                      difficulty=spec.difficulty, target_misconception=spec.target_misconception)
 
 
-def _text_problems(spec: PlanStep, draft: StepDraft, recent: list[str]) -> list[str]:
+def _print_count(code: str) -> int:
+    try:
+        return sum(isinstance(n, ast.Name) and n.id == "print" for n in ast.walk(ast.parse(code)))
+    except (SyntaxError, ValueError, RecursionError):
+        return 1  # bozuk kodu Verifier kendi gerekçesiyle geri çevirir
+
+
+def _draft_problems(spec: PlanStep, draft: StepDraft, recent: list[str]) -> list[str]:
     problems = []
     for name, label in STUDENT_FIELDS.items():
         found = forbidden_in(getattr(draft, name) or "")
@@ -127,6 +156,13 @@ def _text_problems(spec: PlanStep, draft: StepDraft, recent: list[str]) -> list[
         problems.append("açılış kartı isteniyor ama boş")
     if draft.context.strip().lower() in {c.strip().lower() for c in recent}:
         problems.append("bu bağlam yakında kullanıldı, başka bağlam seç")
+    if not re.search("[ığşçöüİĞŞÇÖÜ]", draft.hint + draft.explanation):
+        problems.append("metinleri Türkçe harflerle (ı, ş, ğ, ç, ö, ü) yaz")
+    if any(len(line.strip()) > 6 and line.strip() in draft.prompt for line in draft.code.splitlines()):
+        problems.append("soru metninde kod satırı var; kod ayrıca gösteriliyor, yalnız soruyu yaz")
+    for label, code in [("asıl kod", draft.code), *((v.tag, v.code) for v in draft.misconception_variants)]:
+        if _print_count(code) != 1:
+            problems.append(f"{label}: programda tam bir tane print olmalı")
     return problems
 
 
@@ -136,7 +172,7 @@ async def _check(spec: PlanStep, state: LearnerState, args: dict) -> tuple[Check
     except ValidationError as error:
         fields = sorted({str(e["loc"][0]) for e in error.errors()})
         return CheckResult(ok=False, reasons=[f"eksik ya da yanlış biçimli alan: {', '.join(fields)}"]), ""
-    problems = _text_problems(spec, draft, state.recent_contexts)
+    problems = _draft_problems(spec, draft, state.recent_contexts)
     if problems:
         return CheckResult(ok=False, reasons=problems), draft.context
     result = await _verify(spec, draft)

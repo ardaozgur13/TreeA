@@ -12,7 +12,7 @@ export function ProgressPage() {
       <h1 className="text-2xl font-extrabold">{t.progress}</h1>
       <p className="text-sm text-muted">{t.streak(s.streak_days)}</p>
     </header>
-    <Card className="space-y-2 font-bold">
+    <Card className="space-y-2 p-4 font-bold">
       <p className="flex justify-between gap-2">
         {t.seen}<span>{t.ratio(s.concepts_seen, s.concepts_total)}</span>
       </p>
@@ -27,7 +27,7 @@ export function ProgressPage() {
       <Counter label={t.correct} value={t.ratio(s.correct, s.answered)} />
       <Counter label={t.duration} value={t.time(s.seconds)} />
     </div>
-    <Card>
+    <Card className="p-4">
       <h2 className="mb-2 text-lg font-bold">{t.leaves}</h2>
       {concepts.length ? <ul>
         {concepts.map(c => (

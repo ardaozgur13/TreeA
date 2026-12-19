@@ -62,6 +62,25 @@ def test_retries_once_then_succeeds(monkeypatch, first):
     assert len(sent) == 2
 
 
+@pytest.mark.parametrize("after, sent_count, waits", [
+    ("16", 2, [16]), ("25", 2, [25]), ("26", 1, []), ("3600", 1, []), ("bozuk", 2, [0]),
+])
+def test_rate_limit_waits_as_told(monkeypatch, after, sent_count, waits):
+    slept = []
+
+    async def sleep(seconds):
+        slept.append(seconds)
+
+    monkeypatch.setattr(llm.asyncio, "sleep", sleep)
+    sent = serve(monkeypatch, httpx.Response(429, headers={"retry-after": after}), httpx.Response(200, json=OK))
+    if sent_count == 2:
+        assert call().text == "merhaba"
+    else:
+        with pytest.raises(llm.LLMError):
+            call()
+    assert len(sent) == sent_count and slept == waits
+
+
 def test_gives_up_after_second_failure(monkeypatch):
     sent = serve(monkeypatch, httpx.Response(503))
     with pytest.raises(llm.LLMError):

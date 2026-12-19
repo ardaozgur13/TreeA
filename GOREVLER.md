@@ -276,9 +276,9 @@ Uçtan uca akış: giriş, kurs, yerleştirme, level, cevap, sonraki level. Yeni
 - [x] **API-10** `hint` ve `trace`. `trace`: `student` 403 ve `"Bu bölüm yalnızca jüri ve ekip içindir."`, diğerleri yalnız kendi izi. Cevaplanmamış adımın `sensitive` izinde her rolde `payload=None, hidden=True`.
 - [x] **API-11** Kopyalama: bütün satırlar yeni kimlikle, aradaki bağlar çevrilerek. Aynı işlev sahne hesaplarını `_b` ve `_c` yedekleriyle kurar.
 - [x] **API-12** Seed komutu: `python -m app.seed`. Şifreler `.env`'den. Jüri ve sahne hesaplarına ek olarak bir `admin`, bir `student`. Yeniden çalışınca var olanı bozmaz.
-- [ ] **API-13** **Güvenlik:** `JWT_SECRET` yoksa ya da 32 karakterden kısaysa uygulama başlamaz. JWT algoritması sabit (HS256), 12 saat. Yanlış ad ve yanlış şifre aynı mesajı verir. Her sorguda kayıt sahibi denetlenir, başkasınınki 404. `/docs` ve `/openapi.json` canlıda kapalı. Beklenmeyen hata istemciye ayrıntı vermez.
-- [ ] **API-14** **Sınırlar:** İstek gövdesi 16 KB, kullanıcı başına 60 LLM çağrısı, aynı anda en çok 4 üretim. Demo hesapları 24 saat sonra silinebilir olarak işaretlenir.
-- [ ] **API-15** (P1, vakit kalırsa) `GET /api/trace?user_id=...` yalnız `admin`. Başka rol gönderirse 403, kullanıcı yoksa 404. `python -m app.seed --list` sahne hesaplarının kimliklerini yazar.
+- [x] **API-13** **Güvenlik:** `JWT_SECRET` yoksa ya da 32 karakterden kısaysa uygulama başlamaz. JWT algoritması sabit (HS256), 12 saat. Yanlış ad ve yanlış şifre aynı mesajı verir. Her sorguda kayıt sahibi denetlenir, başkasınınki 404. `/docs` ve `/openapi.json` canlıda kapalı. Beklenmeyen hata istemciye ayrıntı vermez.
+- [x] **API-14** **Sınırlar:** İstek gövdesi 16 KB, kullanıcı başına 60 LLM çağrısı, aynı anda en çok 4 üretim. Demo hesapları 24 saat sonra silinebilir olarak işaretlenir.
+- [x] **API-15** (P1, vakit kalırsa) `GET /api/trace?user_id=...` yalnız `admin`. Başka rol gönderirse 403, kullanıcı yoksa 404. `python -m app.seed --list` sahne hesaplarının kimliklerini yazar.
 
 ### Beklediğin
 Öztürk-Codex (planlayıcı), Öztürk-Claude (`design_step`, `get_fallback`, `placement_items`). Hazır değilken testte sabit plan ve `examples/verified_step.json`.

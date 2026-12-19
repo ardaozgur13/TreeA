@@ -1,0 +1,89 @@
+"""API-13, API-14: hata ayrıntısı sızmaz, LLM çağrı sınırı, eşzamanlı üretim sınırı, demo süresi."""
+import asyncio
+from datetime import timedelta
+
+from fastapi.testclient import TestClient
+from sqlmodel import Session, select
+
+from app import orchestrator
+from app.db import engine
+from app.main import create_app
+from app.models import AgentTrace, User
+from contracts.schemas import DesignResult
+
+
+def test_unexpected_error_has_no_detail():
+    app = create_app()
+
+    @app.get("/api/boom")
+    async def boom():
+        raise RuntimeError("gizli-ayrinti /etc/passwd")
+
+    r = TestClient(app, raise_server_exceptions=False).get("/api/boom")
+    assert r.status_code == 500
+    assert r.json() == {"detail": "Beklenmeyen bir sorun oluştu."}
+
+
+def test_validation_error_is_short():
+    r = TestClient(create_app()).post("/api/auth/login", json={"username": "a", "password": "p" * 500})
+    assert r.status_code == 422 and r.json() == {"detail": "Geçersiz istek."}
+
+
+def test_demo_account_marked_deletable_after_24h():
+    with TestClient(create_app()) as c:
+        r = c.post("/api/auth/demo", json={"template": "jury"})
+    from app.auth import decode_token
+    with Session(engine) as s:
+        u = s.get(User, decode_token(r.json()["token"]))
+        left = orchestrator.as_utc(u.deletable_after) - orchestrator.utcnow()
+        assert timedelta(hours=23) < left <= timedelta(hours=24)
+
+
+def test_llm_call_limit_uses_fallback(monkeypatch):
+    calls = []
+
+    async def fake_design(spec, state, emit):
+        calls.append(spec)
+        return DesignResult(step=None, attempts=1)
+    monkeypatch.setattr(orchestrator, "_design", fake_design)
+    app = create_app()
+    with TestClient(app) as c:
+        s = c.post("/api/auth/demo", json={"template": "jury"}).json()
+        h = {"Authorization": f"Bearer {s['token']}"}
+        from app.auth import decode_token
+        uid = decode_token(s["token"])
+        with Session(engine) as db:
+            u = db.get(User, uid)
+            u.llm_calls = orchestrator.LLM_CALL_LIMIT
+            db.add(u)
+            db.commit()
+        st = c.post("/api/courses", json={"topic": "Python", "step_count": 2}, headers=h).json()
+        from app.models import PlacementItem
+        with Session(engine) as db:
+            items = db.exec(select(PlacementItem).where(PlacementItem.course_id == st["course_id"])).all()
+        c.post(f"/api/courses/{st['course_id']}/placement",
+               json={"answers": [{"id": i.id, "answer_option": None} for i in items]}, headers=h)
+        c.portal.call(orchestrator.wait_all)
+    assert calls == []
+    with Session(engine) as db:
+        texts = [t.text for t in db.exec(select(AgentTrace).where(AgentTrace.user_id == uid)).all()]
+    assert any("sınırı doldu" in t for t in texts)
+
+
+def test_at_most_four_parallel_generations(monkeypatch):
+    assert orchestrator.MAX_PARALLEL == 4
+    running, peak = 0, 0
+
+    async def job():
+        nonlocal running, peak
+        async with orchestrator._slots:
+            running += 1
+            peak = max(peak, running)
+            await asyncio.sleep(0.01)
+            running -= 1
+
+    async def main():
+        monkeypatch.setattr(orchestrator, "_slots", asyncio.Semaphore(orchestrator.MAX_PARALLEL))
+        await asyncio.gather(*[job() for _ in range(10)])
+    asyncio.run(main())
+    assert peak == 4

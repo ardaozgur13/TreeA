@@ -1,0 +1,38 @@
+{
+  "correct": false,
+  "correct_option": "o2",
+  "explanation": "Varsayılan liste fonksiyon tanımlanırken bir kez oluşur ve çağrılar arasında paylaşılır.",
+  "xp": 0,
+  "level_complete": true,
+  "summary": {
+    "title": "Level 3: Sözlükler",
+    "xp_earned": 10,
+    "correct": 1,
+    "total": 2,
+    "concept_changes": [
+      {
+        "concept_name": "Sözlükler",
+        "leaf_before": 0,
+        "leaf_after": 2,
+        "status": "learning"
+      },
+      {
+        "concept_name": "Fonksiyonlar",
+        "leaf_before": 2,
+        "leaf_after": 1,
+        "status": "learning"
+      }
+    ],
+    "next_hint": "Sıradaki dalın cevaplarına göre hazırlanıyor."
+  },
+  "new_badges": [
+    {
+      "key": "kok_saldim",
+      "name": "Kök Saldım",
+      "condition": "3 level tamamla",
+      "earned": true,
+      "progress": 3,
+      "target": 3
+    }
+  ]
+}

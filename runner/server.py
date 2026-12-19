@@ -11,6 +11,8 @@ import tempfile
 import threading
 import time
 
+from contracts.schemas import RunResult
+
 CHILD = Path(__file__).with_name("exec.py").resolve()
 MAX_OUTPUT = 2048
 TIMEOUT = 3
@@ -30,13 +32,13 @@ def _collect(process, deadline):
                 break
             data.extend(chunk)
             if len(data) > MAX_OUTPUT:
-                return {"ok": False, "error": "Çıktı 2 KB sınırını geçti."}
+                return RunResult(ok=False, truncated=True, error="Çıktı 2 KB sınırını geçti.")
     if process.wait(timeout=max(0, deadline - time.monotonic())):
-        return {"ok": False, "error": "Kod çalıştırılamadı."}
-    return {"ok": True, "stdout": data.decode("utf-8")}
+        return RunResult(ok=False, error="Kod çalıştırılamadı.")
+    return RunResult(ok=True, stdout=data.decode("utf-8"))
 
 
-def _run(code):
+def _run(code: str) -> RunResult:
     start = time.monotonic()
     try:
         with tempfile.TemporaryDirectory() as directory, subprocess.Popen(
@@ -47,7 +49,7 @@ def _run(code):
             try:
                 process.stdin.write(code.encode("utf-8"))
                 process.stdin.close()
-                result = _collect(process, start + TIMEOUT)
+                return _collect(process, start + TIMEOUT)
             finally:
                 if process.returncode is None:
                     try:
@@ -56,11 +58,9 @@ def _run(code):
                         pass
                     process.wait()
     except (TimeoutError, subprocess.TimeoutExpired):
-        result = {"ok": False, "timed_out": True, "error": "3 saniye sınırı aşıldı."}
+        return RunResult(ok=False, timed_out=True, error="3 saniye sınırı aşıldı.")
     except (OSError, UnicodeError):
-        result = {"ok": False, "error": "Kod çalıştırılamadı."}
-    result["duration_ms"] = int((time.monotonic() - start) * 1000)
-    return result
+        return RunResult(ok=False, error="Kod çalıştırılamadı.")
 
 
 def run_codes(codes):
@@ -104,4 +104,4 @@ async def app(scope, receive, send):
     except (ValueError, RecursionError):
         return await _respond(send, 422, {})
     results = await asyncio.to_thread(run_codes, codes)
-    await _respond(send, 200, results)
+    await _respond(send, 200, {"results": [result.model_dump() for result in results]})

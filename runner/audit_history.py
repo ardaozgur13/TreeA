@@ -18,13 +18,17 @@ def git(*args):
     return subprocess.check_output(["git", *args])
 
 
-def scan():
+def key_pattern():
     # Reuse the repository hook's key formats without storing a second copy.
     hook = git("show", "HEAD:.githooks/pre-commit")
-    pattern = re.search(rb"(?m)^pattern='([^']+)'", hook)
+    pattern = re.search(rb"(?m)^kesin='([^']+)'", hook)
     if not pattern:
         raise RuntimeError("Anahtar deseni bulunamadı.")
-    key = re.compile(pattern[1])
+    return re.compile(pattern[1])
+
+
+def scan():
+    key = key_pattern()
     commits = git("rev-list", "--all").splitlines()
     seen = set()
     findings = 0

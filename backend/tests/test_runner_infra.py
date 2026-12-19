@@ -13,6 +13,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class InfraTests(unittest.TestCase):
+    def test_build_context_includes_contracts(self):
+        for component in ("backend", "frontend", "runner"):
+            with self.subTest(component=component):
+                dockerfile = (ROOT / component / "Dockerfile").read_text(encoding="utf-8")
+                self.assertIn("COPY contracts/ ", dockerfile)
+
     def test_development_health_only(self):
         with HTTPServer(("127.0.0.1", 0), HealthHandler) as server:
             thread = threading.Thread(target=server.serve_forever, daemon=True)

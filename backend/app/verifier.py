@@ -6,10 +6,13 @@ import secrets
 from pydantic import ValidationError
 
 from contracts.catalog import CONCEPTS
-from contracts.schemas import CheckResult, Option, PlanStep, StepDraft, VerifiedStep
+from contracts.schemas import (
+    CheckResult, Option, PlanStep, StepDraft, StepPublic, StepSecret, VerifiedStep,
+)
 
 from .runner_client import run_batch
 
+_TAGS_BY_CONCEPT = {key: frozenset(tags) for key, _, _, tags in CONCEPTS}
 
 # Keep imports in sync with the modules preloaded before the runner's syscall filter.
 _MODULES = {"collections", "decimal", "fractions", "functools", "itertools", "math", "statistics"}
@@ -59,21 +62,31 @@ async def verify(spec: PlanStep, draft: StepDraft) -> CheckResult:
     except (AttributeError, TypeError, ValidationError):
         return _reject("Taslak ve plan alanlarını şemaya göre düzelt.")
 
-    concept = CONCEPTS.get(spec.concept_key)
-    if not concept or draft.concept_key != spec.concept_key:
-        return _reject("Taslağı plandaki kavram için hazırla.")
-    if draft.context.strip().casefold() in {c.strip().casefold() for c in spec.avoid_contexts}:
-        return _reject("Yakın zamanda kullanılan bağlamı değiştir.")
-    if not all(s.strip() for s in (draft.context, draft.question, draft.hint, draft.explanation)):
+    for field in ("idx", "role", "concept", "difficulty", "target_misconception"):
+        if getattr(draft, field) != getattr(spec, field):
+            return _reject(f"{field} alanını plandaki değerle eşleştir.")
+    allowed = _TAGS_BY_CONCEPT.get(spec.concept)
+    if not allowed:
+        return _reject("Katalogda yer alan bir kavram seç.")
+    if spec.needs_intro and not (draft.intro_card or "").strip():
+        return _reject("Plan için bir açılış kartı yaz.")
+    if not spec.needs_intro and draft.intro_card is not None:
+        return _reject("Planda istenmeyen açılış kartını kaldır.")
+    if not all(s.strip() for s in (draft.context, draft.prompt, draft.hint, draft.explanation)):
         return _reject("Bağlam, soru, ipucu ve açıklamayı doldur.")
-    tags = [variant.tag for variant in draft.variants]
-    if len(set(tags)) != len(tags) or not set(tags).issubset(concept.misconception_tags):
+    variants = draft.misconception_variants
+    if not 2 <= len(variants) <= 3:
+        return _reject("İki veya üç yanılgı varyantı yaz.")
+    if any(not variant.belief.strip() for variant in variants):
+        return _reject("Her varyant için düşünceyi belief alanında açıkla.")
+    tags = [variant.tag for variant in variants]
+    if len(set(tags)) != len(tags) or not set(tags).issubset(allowed):
         return _reject("Kavramın listesinden birbirinden farklı etiketler seç.")
     target = spec.target_misconception
     if target is not None and target not in tags:
         return _reject("Plandaki hedef etikete ait bir varyant ekle.")
 
-    codes = [draft.code, *(variant.code for variant in draft.variants)]
+    codes = [draft.code, *(variant.code for variant in variants)]
     for label, code in zip(["Asıl kod", *tags], codes):
         problem = _check_code(code)
         if problem:
@@ -86,7 +99,9 @@ async def verify(spec: PlanStep, draft: StepDraft) -> CheckResult:
     for label, result in zip(["Asıl kod", "Tekrar", *tags], results):
         if result.timed_out:
             return _reject(f"{label}: 3 saniyeyi geçti. Döngüleri kısalt.")
-        if not result.ok:
+        if result.truncated:
+            return _reject(f"{label}: Çıktı kesildi. Daha kısa bir çıktı üret.")
+        if not result.ok or result.error:
             return _reject(f"{label}: Kod çalışmadı. İşlemleri ve değişkenleri denetle.")
         output = result.stdout.strip()
         if not 1 <= len(output) <= 60:
@@ -112,18 +127,22 @@ async def verify(spec: PlanStep, draft: StepDraft) -> CheckResult:
     pattern = re.escape(correct)
     if len(correct) == 1:
         pattern = rf"(?<!\w){pattern}(?!\w)"
-    for label, text in [("İpucu", draft.hint), ("Soru", draft.question),
-                        ("Açılış kartı", draft.opening_card)]:
+    for label, text in [("İpucu", draft.hint), ("Soru", draft.prompt),
+                        ("Açılış kartı", draft.intro_card)]:
         if text and re.search(pattern, text, re.IGNORECASE):
             return _reject(f"{label} doğru çıktıyı içeriyor. Sonucu göstermeden yeniden yaz.")
 
     values = list(choices)
     secrets.SystemRandom().shuffle(values)
-    options = [Option(id=str(i), text=value) for i, value in enumerate(values, 1)]
+    options = [Option(id=f"o{i}", text=value) for i, value in enumerate(values, 1)]
     step = VerifiedStep(
-        **draft.model_dump(exclude={"variants"}),
-        options=options, output=correct,
-        correct_option=next(o.id for o in options if o.text == correct),
-        option_tags={o.id: choices[o.text] for o in options},
+        public=StepPublic(
+            intro_card=draft.intro_card, prompt=draft.prompt, code=draft.code, options=options,
+        ),
+        secret=StepSecret(
+            correct_option=next(o.id for o in options if o.text == correct),
+            option_tags={o.id: choices[o.text] for o in options},
+            hint=draft.hint, explanation=draft.explanation,
+        ),
     )
     return CheckResult(ok=True, step=step)

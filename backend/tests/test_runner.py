@@ -1,4 +1,6 @@
 import asyncio
+import json
+from pathlib import Path
 import time
 import unittest
 from unittest.mock import patch
@@ -6,13 +8,29 @@ from unittest.mock import patch
 import httpx
 
 from backend.app import runner_client
+from contracts.schemas import RunResult
 from runner import server
+
+EXAMPLES = Path(__file__).resolve().parents[2] / "contracts" / "examples"
 
 
 class RunnerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_run_example(self):
+        sample = json.loads((EXAMPLES / "run.json").read_bytes())
+        expected = [RunResult.model_validate(row, strict=True)
+                    for row in sample["response"]["results"]]
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=server.app), base_url="http://runner"
+        ) as client:
+            with patch.object(server, "_run", side_effect=expected):
+                response = await client.post("/run", json=sample["request"])
+        self.assertEqual(response.json(), sample["response"])
+        with patch.object(httpx.AsyncClient, "post", return_value=response):
+            self.assertEqual(await runner_client.run_batch(sample["request"]["codes"]), expected)
+
     async def test_batch_round_trip(self):
         def fake_run(code):
-            return {"ok": True, "stdout": code}
+            return RunResult(ok=True, stdout=code)
 
         with patch.object(server, "_run", side_effect=fake_run), patch.object(
             httpx, "AsyncHTTPTransport", return_value=httpx.ASGITransport(app=server.app)
@@ -34,7 +52,10 @@ class RunnerTests(unittest.IsolatedAsyncioTestCase):
             await runner_client.run_batch(["a"] * 7)
 
     async def test_invalid_response_fails_closed(self):
-        for body in ([], [{"ok": "yes"}], [{"ok": True, "stdout": "x" * 2049}]):
+        for body in ([{"ok": True}], {"results": []}, {"results": [{"ok": "yes"}]},
+                     {"results": [{"ok": True, "stdout": "x" * 2049}]},
+                     {"results": [{"ok": True, "truncated": True}]},
+                     {"results": [{"ok": True, "timed_out": True}]}):
             with patch.object(httpx.AsyncClient, "post", return_value=httpx.Response(
                 200, json=body, request=httpx.Request("POST", "http://runner/run")
             )):

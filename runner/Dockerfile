@@ -5,6 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libseccomp2=2.6
 RUN mkdir -p /run/treeway && chown 10001:10001 /run/treeway
 COPY runner/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+COPY contracts/ contracts/
 COPY runner/server.py runner/exec.py ./
 USER 10001:10001
 CMD ["python", "-m", "uvicorn", "server:app", "--uds", "/run/treeway/runner.sock", "--workers", "1", "--no-access-log", "--lifespan", "off"]

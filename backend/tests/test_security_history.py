@@ -1,9 +1,14 @@
 import unittest
 
-from runner.audit_history import ASSIGNMENT, SECRET_FILE
+from runner.audit_history import ASSIGNMENT, SECRET_FILE, key_pattern
 
 
 class HistoryScanTests(unittest.TestCase):
+    def test_current_hook_pattern(self):
+        pattern = key_pattern()
+        self.assertIsNotNone(pattern.search(b"sk-" + b"x" * 20))
+        self.assertIsNone(pattern.search(b"sk-"))
+
     def test_names_and_empty_values(self):
         for name in (".env.local", ".env", "data.db-wal", "cache.sqlite3", "cert.pem"):
             self.assertIsNotNone(SECRET_FILE.fullmatch(name))

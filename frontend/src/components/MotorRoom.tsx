@@ -51,12 +51,11 @@ export function TraceList({ active = true }: { active?: boolean }) {
             <span
               className={cn(
                 'rounded-full px-2.5 py-0.5 font-bold',
-                t.kind === 'reject' || t.kind === 'error' ? 'bg-surface-2 text-text ring-2 ring-error' : 'bg-surface-2 text-text',
+                t.kind === 'reject' || t.kind === 'fallback' ? 'bg-surface-2 text-text ring-2 ring-error' : 'bg-surface-2 text-text',
               )}
             >
               {tr.motor.kinds[t.kind] ?? t.kind}
             </span>
-            {t.sensitive && <span className="text-muted">{tr.motor.sensitive}</span>}
             <time className="ml-auto text-muted" dateTime={t.created_at}>
               {new Date(t.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </time>

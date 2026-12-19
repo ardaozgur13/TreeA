@@ -22,12 +22,11 @@ const CourseContext = createContext<CourseValue | null>(null)
 /** Üretim bekleniyor mu? Aktif level'ın cevaplanmamış adımlarından biri hâlâ hazırlanıyorsa evet. */
 export function isGenerating(s: StateResponse | null): boolean {
   if (!s || s.status !== 'active') return false
-  if (s.steps.some((st) => !st.answered && st.status === 'generating')) return true
-  return s.levels.some((l) => l.status === 'active' && l.generating)
+  return s.active_steps.some((st) => !st.answered && st.status === 'generating')
 }
 
 export function CourseProvider({ children }: { children: ReactNode }) {
-  const [courseId, setCourseId] = useState<string | null>(() => getSession()?.course_id ?? null)
+  const [courseId, setCourseId] = useState<string | null>(() => getSession()?.active_course_id ?? null)
   const [state, setStateRaw] = useState<StateResponse | null>(null)
   const [loading, setLoading] = useState<boolean>(!!courseId)
   const [error, setError] = useState<string | null>(null)
@@ -36,12 +35,12 @@ export function CourseProvider({ children }: { children: ReactNode }) {
   const setState = useCallback((s: StateResponse) => {
     setStateRaw(s)
     setError(null)
-    if (s.course_id !== getSession()?.course_id) updateSession({ course_id: s.course_id })
+    if (s.course_id !== getSession()?.active_course_id) updateSession({ active_course_id: s.course_id })
     setCourseId(s.course_id)
   }, [])
 
   const reload = useCallback(async (): Promise<StateResponse | null> => {
-    const id = getSession()?.course_id ?? null
+    const id = getSession()?.active_course_id ?? null
     if (!id) {
       setLoading(false)
       return null

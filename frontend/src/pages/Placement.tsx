@@ -9,14 +9,14 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { tr } from '@/copy/tr'
 import { useCourse } from '@/course'
-import type { OptionId, PlacementAnswer, StateResponse } from '@/types'
+import type { PlacementAnswer, StateResponse } from '@/types'
 
 export function Placement() {
   const navigate = useNavigate()
   const { state, loading, error, reload, setState, courseId } = useCourse()
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<PlacementAnswer[]>([])
-  const [selected, setSelected] = useState<OptionId | null>(null)
+  const [selected, setSelected] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
 
@@ -44,9 +44,9 @@ export function Placement() {
     }
   }
 
-  function next(option: OptionId | null) {
+  function next(option: string | null) {
     if (busy) return
-    const all = [...answers.filter((a) => a.item_id !== item.id), { item_id: item.id, option }]
+    const all = [...answers.filter((a) => a.id !== item.id), { id: item.id, answer_option: option }]
     setAnswers(all)
     setSelected(null)
     if (last) void send(all)
@@ -66,16 +66,16 @@ export function Placement() {
 
       <section className="flex flex-col gap-4" aria-live="polite">
         <div className="flex flex-wrap items-center gap-2">
-          {item.prepared && (
+          {item.note && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-sm font-bold text-text">
               <Sparkles className="size-4 text-primary" aria-hidden />
-              {tr.common.aiPrepared}
+              {item.note}
             </span>
           )}
         </div>
-        <h2 className="text-lg font-extrabold">{item.question || tr.placement.question}</h2>
-        <CodeBlock code={item.code} />
-        <OptionList options={item.options} selected={selected} onSelect={setSelected} disabled={busy} />
+        <h2 className="text-lg font-extrabold">{item.step.prompt || tr.placement.question}</h2>
+        <CodeBlock code={item.step.code} />
+        <OptionList options={item.step.options} selected={selected} onSelect={setSelected} disabled={busy} />
       </section>
 
       {sendError && <ErrorCard message={sendError} onRetry={() => void send(answers)} />}

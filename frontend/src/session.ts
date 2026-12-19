@@ -1,5 +1,5 @@
 // Oturum yalnız sessionStorage'da durur: aynı tarayıcıda iki sekme iki ayrı hesapla çalışır.
-// Token adrese, loga ya da localStorage'a yazılmaz.
+// Token adrese, loga ya da kalıcı depoya yazılmaz.
 import type { SessionResponse } from './types'
 
 const KEY = 'tw_session'
@@ -7,8 +7,8 @@ const KEY = 'tw_session'
 export interface StoredSession {
   token: string
   display_name: string
-  avatar: string
-  course_id: string | null
+  label: string | null
+  active_course_id: string | null
   can_view_trace: boolean
 }
 
@@ -25,8 +25,8 @@ export function setSession(s: SessionResponse | StoredSession): void {
   const stored: StoredSession = {
     token: s.token,
     display_name: s.display_name,
-    avatar: s.avatar,
-    course_id: s.course_id,
+    label: s.label ?? null,
+    active_course_id: s.active_course_id ?? null,
     can_view_trace: s.can_view_trace,
   }
   sessionStorage.setItem(KEY, JSON.stringify(stored))

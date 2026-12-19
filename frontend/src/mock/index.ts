@@ -1,23 +1,21 @@
 // Sahte API: yalnız VITE_MOCK=1 ile geliştirmede ve testte çalışır, canlı derlemeye girmez.
 // Veriler contracts/examples klasöründen gelir; küçük bir bellek içi durum level akışını taklit eder.
-import answerJson from '@contracts/examples/answer.json'
-import answerEndJson from '@contracts/examples/answer_level_end.json'
-import hintJson from '@contracts/examples/hint.json'
+// Doğru şık yalnız burada, sahte sunucunun içinde bilinir; arayüz onu yalnız cevap yanıtından öğrenir.
+import answerJson from '@contracts/examples/answer_response.json'
 import profileJson from '@contracts/examples/profile.json'
-import profileEmptyJson from '@contracts/examples/profile_empty.json'
 import sessionJson from '@contracts/examples/session.json'
-import sessionStudentJson from '@contracts/examples/session_student.json'
 import stateJson from '@contracts/examples/state.json'
-import stateGeneratingJson from '@contracts/examples/state_generating.json'
-import statePlacementJson from '@contracts/examples/state_placement.json'
 import traceJson from '@contracts/examples/trace.json'
-import forbiddenJson from '@contracts/examples/error_trace_403.json'
 import type {
   AnswerRequest,
   AnswerResponse,
+  LevelSummary,
+  PlacementQuestion,
   ProfileResponse,
   SessionResponse,
   StateResponse,
+  StepPublic,
+  StepSlot,
   TraceItem,
 } from '../types'
 
@@ -30,17 +28,35 @@ interface World {
   state: StateResponse | null
   profile: ProfileResponse
   answered: Record<string, AnswerResponse>
+  levelStart: { correct: number; xp: number }
   generatingUntil: number
 }
 
 const WORLD_KEY = 'tw_mock_world'
+const FORBIDDEN = { detail: 'Bu bölüm yalnızca jüri ve ekip içindir.' }
+// Örnek state'teki iki adımın içeriği; yeni adımlar bunlardan üretilir.
+const TEMPLATES: StepPublic[] = (stateJson as StateResponse).active_steps.map((s) => s.step!).filter(Boolean)
+const CORRECT = 'o2' // örneklerde doğru şık o2 (answer_response.json); yalnız sahte sunucuda
+
+function baseState(persona: Persona): StateResponse {
+  const s = clone(stateJson) as StateResponse
+  s.can_view_trace = persona !== 'student'
+  s.label = persona === 'student' ? null : s.label
+  return s
+}
 
 function freshWorld(persona: Persona): World {
-  const base = persona === 'new' ? null : (clone(stateJson) as StateResponse)
-  if (base) base.can_view_trace = persona === 'jury'
-  const profile = clone(persona === 'new' ? profileEmptyJson : profileJson) as ProfileResponse
+  const profile = clone(profileJson) as ProfileResponse
   profile.can_view_trace = persona !== 'student'
-  return { persona, state: base, profile, answered: {}, generatingUntil: 0 }
+  if (persona === 'new') {
+    profile.stats = { ...profile.stats, levels_done: 0, answered: 0, correct: 0, seconds: 0, streak_days: 0, xp: 0, concepts_seen: 0 }
+    profile.badges = profile.badges.map((b) => ({ ...b, earned: false, progress: 0 }))
+    profile.concepts = profile.concepts.map((c) => ({ ...c, status: 'unseen', leaf_level: 0 }))
+    profile.goal = null
+  }
+  const state = persona === 'new' ? null : baseState(persona)
+  const active = state?.levels.find((l) => l.status === 'active')
+  return { persona, state, profile, answered: {}, levelStart: { correct: active?.correct ?? 0, xp: active?.xp_earned ?? 0 }, generatingUntil: 0 }
 }
 
 function load(): World {
@@ -58,67 +74,64 @@ function save(w: World): void {
 }
 
 function respond(status: number, body: unknown): Response {
-  return new Response(body === null ? '' : JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
+  return new Response(body === null ? '' : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms))
-
-function canTrace(w: World): boolean {
-  return w.persona !== 'student'
-}
+const canTrace = (w: World) => w.persona !== 'student'
 
 function session(w: World): SessionResponse {
-  const s = clone(w.persona === 'student' ? sessionStudentJson : sessionJson) as SessionResponse
+  const s = clone(sessionJson) as SessionResponse
   s.can_view_trace = canTrace(w)
-  s.course_id = w.state?.course_id ?? null
+  s.active_course_id = w.state?.course_id ?? null
+  if (w.persona === 'student') {
+    s.display_name = 'Deniz'
+    s.label = null
+  }
+  if (w.persona === 'new') {
+    s.display_name = 'Jüri'
+    s.label = null
+  }
   return s
+}
+
+function placementQuestions(): PlacementQuestion[] {
+  return ['p1', 'p2', 'p3', 'p4'].map((id, i) => ({ id, step: clone(TEMPLATES[i % TEMPLATES.length]), note: 'AI ile önceden üretildi' }))
 }
 
 /** Bekleyen üretimi süresi dolunca hazır yapar (2 saniyede bir sorulan state taklidi). */
 function tick(w: World): void {
   if (!w.state || !w.generatingUntil || Date.now() < w.generatingUntil) return
-  const ready = clone(stateJson).steps[1]
-  w.state.steps = w.state.steps.map((s, i) =>
-    s.status === 'generating'
-      ? {
-          ...s,
-          status: 'ready',
-          question: ready.question,
-          code: ready.code,
-          options: clone(ready.options) as StateResponse['steps'][number]['options'],
-          has_hint: true,
-          id: s.id || `s-gen-${i}`,
-        }
-      : s,
+  w.state.active_steps = w.state.active_steps.map((s, i) =>
+    s.status === 'generating' ? { ...s, status: 'ready', step: clone(TEMPLATES[(i + 1) % TEMPLATES.length]) } : s,
   )
-  w.state.levels = w.state.levels.map((l) => (l.status === 'active' ? { ...l, generating: false } : l))
   w.generatingUntil = 0
 }
 
-function startNextLevel(w: World): void {
-  if (!w.state) return
-  const st = w.state
+function openLevel(w: World): void {
+  const st = w.state!
   const seq = st.levels.length + 1
-  const gen = clone(stateGeneratingJson) as StateResponse
-  const levelId = `l-m${seq}`
-  st.levels = st.levels.map((l) => (l.status === 'active' ? { ...l, status: 'done', finished_at: new Date().toISOString() } : l))
   st.levels.push({
-    ...gen.levels[0],
-    id: levelId,
     seq,
+    title: `Level ${seq}: Fonksiyonlar`,
+    note: 'yeni örneklerle',
+    status: 'active',
     side: seq % 2 === 1 ? 'left' : 'right',
-    title: gen.levels[0].title,
+    step_count: 2,
+    correct: 0,
+    xp_earned: 0,
   })
-  st.current_level_id = levelId
-  st.steps = gen.steps.map((s, i) => ({ ...s, id: `s-m${seq}-${i}` }))
+  const slots: StepSlot[] = [
+    { id: `st_m${seq}_1`, idx: 1, status: 'generating', answered: false, hint_opened: false, step: null },
+    { id: `st_m${seq}_2`, idx: 2, status: 'fallback', answered: false, hint_opened: false, step: clone(TEMPLATES[0]) },
+  ]
+  st.active_steps = slots
+  w.levelStart = { correct: 0, xp: 0 }
   w.generatingUntil = Date.now() + 4000
 }
 
 export async function mockFetch(url: string, init: RequestInit = {}): Promise<Response> {
-  await delay(250)
+  await delay(200)
   const method = (init.method ?? 'GET').toUpperCase()
   const path = url.replace(/^\/api/, '').split('?')[0]
   const body = typeof init.body === 'string' && init.body ? JSON.parse(init.body) : {}
@@ -128,12 +141,10 @@ export async function mockFetch(url: string, init: RequestInit = {}): Promise<Re
   if (path === '/health') return respond(200, { api: 'ok', db: 'ok', runner: 'ok' })
 
   if (path === '/auth/demo' && method === 'POST') {
-    w = freshWorld(body.kind === 'jury' ? 'new' : 'jury')
-    if (body.kind === 'jury') w.persona = 'jury'
+    if (!['jury', 'ayse', 'mehmet'].includes(body.template)) return respond(422, { detail: 'Geçersiz istek.' })
+    w = freshWorld(body.template === 'jury' ? 'new' : 'jury')
     save(w)
-    const s = session(w)
-    if (body.kind === 'jury') s.course_id = null
-    return respond(200, s)
+    return respond(200, session(w))
   }
   if (path === '/auth/login' && method === 'POST') {
     if (!body.username || !body.password) return respond(422, { detail: 'Geçersiz istek.' })
@@ -146,10 +157,15 @@ export async function mockFetch(url: string, init: RequestInit = {}): Promise<Re
   if (!auth) return respond(401, { detail: 'Oturum yok.' })
 
   if (path === '/courses' && method === 'POST') {
-    const st = clone(statePlacementJson) as StateResponse
+    const st = baseState(w.persona)
+    st.course_id = `c_m${Date.now().toString(36)}`
     st.topic = body.topic ?? st.topic
-    st.step_count = body.step_count ?? 2
-    st.can_view_trace = canTrace(w)
+    st.status = 'placement'
+    st.xp = 0
+    st.levels = []
+    st.active_steps = []
+    st.concepts = st.concepts.map((c) => ({ ...c, status: 'unseen', leaf_level: 0 }))
+    st.placement = placementQuestions()
     w.state = st
     save(w)
     return respond(200, st)
@@ -157,12 +173,13 @@ export async function mockFetch(url: string, init: RequestInit = {}): Promise<Re
 
   const placement = path.match(/^\/courses\/([^/]+)\/placement$/)
   if (placement && method === 'POST') {
-    const gen = clone(stateGeneratingJson) as StateResponse
-    gen.can_view_trace = canTrace(w)
-    w.state = gen
-    w.generatingUntil = Date.now() + 4000
+    if (!w.state) return respond(404, { detail: 'Kurs bulunamadı.' })
+    w.state.status = 'active'
+    w.state.placement = []
+    w.state.concepts = w.state.concepts.map((c, i) => (i < 3 ? { ...c, status: 'learning', leaf_level: 2 } : c))
+    openLevel(w)
     save(w)
-    return respond(200, gen)
+    return respond(200, w.state)
   }
 
   const statePath = path.match(/^\/courses\/([^/]+)\/state$/)
@@ -175,67 +192,56 @@ export async function mockFetch(url: string, init: RequestInit = {}): Promise<Re
 
   const hint = path.match(/^\/steps\/([^/]+)\/hint$/)
   if (hint && method === 'POST') {
-    const step = w.state?.steps.find((s) => s.id === hint[1])
-    if (step) step.hint_opened = true
+    const slot = w.state?.active_steps.find((s) => s.id === hint[1])
+    if (!slot) return respond(404, { detail: 'Adım bulunamadı.' })
+    slot.hint_opened = true
     save(w)
-    return respond(200, { ...clone(hintJson), step_id: hint[1] })
+    return respond(200, { hint: 'Varsayılan değer olan liste ne zaman oluşturuluyor: fonksiyon tanımlanırken mi, her çağrıda mı?' })
   }
 
   const answer = path.match(/^\/steps\/([^/]+)\/answer$/)
   if (answer && method === 'POST') {
-    const stepId = answer[1]
     const req = body as AnswerRequest
     const prior = w.answered[req.request_id]
     if (prior) return respond(200, prior)
     const st = w.state
-    const step = st?.steps.find((s) => s.id === stepId)
-    if (!st || !step) return respond(404, { detail: 'Adım bulunamadı.' })
-    if (step.answered) return respond(409, { detail: 'Bu soru zaten cevaplandı.' })
-    if (step.status === 'generating') return respond(409, { detail: 'Soru henüz hazır değil.' })
+    const slot = st?.active_steps.find((s) => s.id === answer[1])
+    if (!st || !slot) return respond(404, { detail: 'Adım bulunamadı.' })
+    if (slot.answered) return respond(409, { detail: 'Bu soru zaten cevaplandı.' })
+    if (slot.status === 'generating') return respond(409, { detail: 'Soru henüz hazır değil.' })
 
-    const isLast = st.steps.every((s) => s.answered || s.id === stepId)
-    const template = clone(isLast ? answerEndJson : answerJson) as AnswerResponse
-    const correctOption = template.correct_option
-    const correct = req.option !== null && req.option === correctOption
+    const correct = req.answer_option === CORRECT
+    const xp = correct ? (slot.hint_opened ? 5 : 10) : 0
+    slot.answered = true
+    st.xp += xp
+    const level = st.levels.find((l) => l.status === 'active')!
+    level.xp_earned += xp
+    if (correct) level.correct += 1
+    const last = st.active_steps.every((s) => s.answered)
+    const template = clone(answerJson) as AnswerResponse
+    let summary: LevelSummary | null = null
+    if (last) {
+      summary = { ...template.summary!, title: level.title, xp_earned: level.xp_earned, correct: level.correct, total: level.step_count }
+      level.status = 'done'
+    }
     const res: AnswerResponse = {
-      ...template,
-      step_id: stepId,
-      chosen_option: req.option,
       correct,
-      gave_up: req.option === null,
-      xp: correct ? (step.hint_opened ? 5 : 10) : 0,
-      next_step_id: isLast ? null : (st.steps.find((s) => !s.answered && s.id !== stepId)?.id ?? null),
-      level_done: isLast,
+      correct_option: CORRECT,
+      explanation: template.explanation,
+      xp,
+      level_complete: last,
+      summary,
+      new_badges: last ? template.new_badges : [],
     }
-    step.answered = true
-    step.chosen_option = req.option
-    step.answered_correct = correct
-    st.xp += res.xp
-    const active = st.levels.find((l) => l.status === 'active')
-    if (active) {
-      active.xp_earned += res.xp
-      if (correct) active.correct_count += 1
-    }
-    if (isLast && res.summary) {
-      res.summary.level_id = active?.id ?? res.summary.level_id
-      res.summary.seq = active?.seq ?? res.summary.seq
-      res.summary.correct_count = active?.correct_count ?? res.summary.correct_count
-      res.summary.xp_earned = active?.xp_earned ?? res.summary.xp_earned
-      startNextLevel(w)
-    }
+    if (last) openLevel(w)
     w.answered[req.request_id] = res
     save(w)
     return respond(200, res)
   }
 
   if (path === '/trace' && method === 'GET') {
-    if (!canTrace(w)) return respond(403, forbiddenJson)
-    const items = clone(traceJson) as TraceItem[]
-    const answeredIds = new Set(w.state?.steps.filter((s) => s.answered).map((s) => s.id) ?? [])
-    return respond(
-      200,
-      items.map((t) => (t.sensitive && t.step_id && answeredIds.has(t.step_id) ? { ...t, hidden: false, payload: t.payload ?? { cikti: '[1, 2]' } } : t)),
-    )
+    if (!canTrace(w)) return respond(403, FORBIDDEN)
+    return respond(200, clone(traceJson) as TraceItem[])
   }
 
   if (path === '/me/profile' && method === 'GET') return respond(200, w.profile)

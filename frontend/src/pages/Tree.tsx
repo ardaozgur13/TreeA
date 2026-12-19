@@ -75,10 +75,8 @@ function WideAside({ concepts }: { concepts: ConceptView[] }) {
   }, [wide])
 
   if (!wide) return null
-  const recent = (badges ?? [])
-    .filter((b) => b.earned)
-    .sort((a, b) => new Date(b.earned_at ?? 0).getTime() - new Date(a.earned_at ?? 0).getTime())
-    .slice(0, 3)
+  // Sırası bilinmez; kazanılanların son üçü gösterilir.
+  const recent = (badges ?? []).filter((b) => b.earned).slice(-3).reverse()
 
   return (
     <aside className="sticky top-20 hidden w-80 shrink-0 flex-col gap-4 py-4 pr-4 lg:flex" data-testid="wide-aside">
@@ -107,7 +105,7 @@ function WideAside({ concepts }: { concepts: ConceptView[] }) {
               </span>
               <span>
                 <span className="block text-base font-bold">{b.name}</span>
-                <span className="block text-sm text-muted">{b.description}</span>
+                <span className="block text-sm text-muted">{b.condition}</span>
               </span>
             </li>
           ))}

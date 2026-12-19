@@ -19,22 +19,22 @@ export function Login() {
   const { winter } = useTheme()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [busy, setBusy] = useState<null | 'login' | DemoRequest['kind']>(null)
+  const [busy, setBusy] = useState<null | 'login' | DemoRequest['template']>(null)
   const [error, setError] = useState<string | null>(null)
 
   if (getSession()) return <Navigate to="/" replace />
 
   function done(s: SessionResponse) {
     setSession(s)
-    navigate(s.course_id ? '/' : '/basla', { replace: true })
+    navigate(s.active_course_id ? '/' : '/basla', { replace: true })
   }
 
-  async function demo(kind: DemoRequest['kind']) {
+  async function demo(kind: DemoRequest['template']) {
     if (busy) return
     setBusy(kind)
     setError(null)
     try {
-      done(await api<SessionResponse>('/auth/demo', json('POST', { kind })))
+      done(await api<SessionResponse>('/auth/demo', json('POST', { template: kind })))
     } catch (e) {
       setError(e instanceof ApiError && e.status !== 0 ? e.detail || tr.login.demoFailed : tr.common.errorNetwork)
     } finally {

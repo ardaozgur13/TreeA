@@ -2,7 +2,7 @@
 import { Check, X } from 'lucide-react'
 import { tr } from '@/copy/tr'
 import { cn } from '@/lib/utils'
-import type { Option, OptionId } from '@/types'
+import type { Option } from '@/types'
 
 export function CodeBlock({ code }: { code: string }) {
   return (
@@ -19,12 +19,12 @@ export type OptionMark = 'none' | 'correct' | 'wrong'
 
 interface OptionListProps {
   options: Option[]
-  selected: OptionId | null
-  onSelect: (id: OptionId) => void
+  selected: string | null
+  onSelect: (id: string) => void
   disabled?: boolean
   /** Cevaptan sonra: doğru şık ve öğrencinin seçimi */
-  correctOption?: OptionId | null
-  chosen?: OptionId | null
+  correctOption?: string | null
+  chosen?: string | null
 }
 
 export function OptionList({ options, selected, onSelect, disabled, correctOption, chosen }: OptionListProps) {

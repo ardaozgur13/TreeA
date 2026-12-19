@@ -45,7 +45,7 @@ function AppShell() {
   const s = getSession()
   return (
     <div className="min-h-dvh pb-20 lg:pb-0">
-      <TopBar avatar={s?.avatar ?? 'sapling'} name={s?.display_name ?? ''} xp={state?.xp ?? 0} canViewTrace={canViewTrace} />
+      <TopBar avatar={state?.avatar ?? 'sprout'} name={state?.display_name ?? s?.display_name ?? ''} label={state?.label ?? s?.label} xp={state?.xp ?? 0} canViewTrace={canViewTrace} />
       <div className="mx-auto flex max-w-6xl lg:items-start">
         <BottomNav />
         <main className="min-w-0 flex-1">

@@ -3,8 +3,8 @@
 import { Check, Loader2, Play, Star } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { tr } from '@/copy/tr'
-import { cn, shortDate } from '@/lib/utils'
-import type { LevelView, Side, StateResponse } from '@/types'
+import { cn } from '@/lib/utils'
+import type { LevelNode, Side, StateResponse } from '@/types'
 import { Button } from './ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog'
 
@@ -15,15 +15,14 @@ const VISIBLE_DONE = 4
 type Row =
   | { kind: 'goal'; x: number }
   | { kind: 'next'; x: number }
-  | { kind: 'active'; x: number; level: LevelView; preparing: boolean }
-  | { kind: 'done'; x: number; level: LevelView }
+  | { kind: 'active'; x: number; level: LevelNode; preparing: boolean }
+  | { kind: 'done'; x: number; level: LevelNode }
   | { kind: 'older'; x: number; count: number }
   | { kind: 'root'; x: number }
 
 export function isPreparing(state: StateResponse): boolean {
-  const pending = state.steps.filter((s) => !s.answered)
-  if (pending.length === 0) return state.levels.some((l) => l.status === 'active' && l.generating)
-  return pending[0].status === 'generating'
+  const pending = state.active_steps.filter((s) => !s.answered)
+  return pending.length > 0 && pending[0].status === 'generating'
 }
 
 export function buildRows(state: StateResponse, showOlder: boolean): Row[] {
@@ -58,7 +57,7 @@ interface Props {
 
 export function TreeView({ state, onStart, onGoal }: Props) {
   const [showOlder, setShowOlder] = useState(false)
-  const [summary, setSummary] = useState<LevelView | null>(null)
+  const [summary, setSummary] = useState<LevelNode | null>(null)
   const [nextInfo, setNextInfo] = useState(false)
   const rows = buildRows(state, showOlder)
   const height = rows.length * ROW_H
@@ -94,9 +93,8 @@ export function TreeView({ state, onStart, onGoal }: Props) {
         <DialogContent>
           {summary && (
             <>
-              <DialogTitle>{tr.tree.levelTitle(summary.seq, summary.title)}</DialogTitle>
-              <DialogDescription>{tr.tree.doneSummary(summary.correct_count, summary.step_count, summary.xp_earned)}</DialogDescription>
-              {summary.finished_at && <p className="mt-2 text-sm text-muted">{tr.tree.finishedOn(shortDate(summary.finished_at))}</p>}
+              <DialogTitle>{summary.title}</DialogTitle>
+              <DialogDescription>{tr.tree.doneSummary(summary.correct, summary.step_count, summary.xp_earned)}</DialogDescription>
             </>
           )}
         </DialogContent>
@@ -146,7 +144,7 @@ function RowView({
   row: Row
   onStart: () => void
   onGoal: () => void
-  onDone: (l: LevelView) => void
+  onDone: (l: LevelNode) => void
   onNext: () => void
   onOlder: () => void
   showOlder: boolean
@@ -195,7 +193,7 @@ function RowView({
           type="button"
           onClick={onStart}
           className="absolute inset-0 w-full rounded-2xl"
-          aria-label={`${tr.tree.start}: ${tr.tree.levelTitle(level.seq, level.title)}`}
+          aria-label={`${tr.tree.start}: ${level.title}`}
           data-testid="active-level"
         >
           <Positioned x={row.x}>
@@ -214,7 +212,7 @@ function RowView({
             <button
               type="button"
               onClick={() => onDone(row.level)}
-              aria-label={tr.tree.doneAria(row.level.seq, row.level.title)}
+              aria-label={tr.tree.doneAria(row.level.title)}
               className="flex size-14 items-center justify-center rounded-full bg-success-strong text-[var(--on-strong)] shadow-[0_4px_0_color-mix(in_srgb,var(--success-strong)_70%,black)]"
             >
               <Check className="size-7" strokeWidth={3} aria-hidden />

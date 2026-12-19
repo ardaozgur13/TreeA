@@ -10,7 +10,7 @@ import { ThemeProvider } from '@/theme'
 export function login(persona: 'jury' | 'student', courseId: string | null = 'c-0001') {
   resetMock(persona)
   setFetcher(mockFetch)
-  setSession({ token: 'test.token', display_name: 'Deneme', avatar: 'owl', course_id: courseId, can_view_trace: persona === 'jury' })
+  setSession({ token: 'test.token', display_name: 'Deneme', label: null, active_course_id: courseId, can_view_trace: persona === 'jury' })
 }
 
 export function renderAt(path: string, routes: { path: string; element: ReactNode }[]) {

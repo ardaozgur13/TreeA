@@ -14,13 +14,17 @@ const ICONS: Record<string, LucideIcon> = {
   bird: Bird,
 }
 
-export function Avatar({ avatar, className }: { avatar: string; className?: string }) {
+export function Avatar({ avatar, className, filled }: { avatar: string; className?: string; filled?: boolean }) {
   const Icon = ICONS[avatar] ?? Sprout
   return (
     <span
       role="img"
       aria-label={tr.account.avatars[avatar] ?? tr.account.avatars.sprout}
-      className={cn('inline-flex size-10 items-center justify-center rounded-full border-2 border-line bg-surface-2 text-primary', className)}
+      className={cn(
+        'inline-flex size-10 shrink-0 items-center justify-center rounded-full',
+        filled ? 'bg-primary-strong text-[var(--on-strong)]' : 'border-2 border-line bg-surface-2 text-primary',
+        className,
+      )}
     >
       <Icon className="size-5" aria-hidden />
     </span>

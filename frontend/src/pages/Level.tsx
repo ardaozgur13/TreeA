@@ -1,6 +1,6 @@
 // /level: soru, şıklar, ipucu, "Bilmiyorum", tek deneme, açıklama, Fidan, kısayollar ve level sonu (UI-4).
 // Doğru cevabı, rolü ya da etiketi tahmin eden kod yoktur: doğru şık yalnız cevap yanıtından gelir.
-import { ArrowLeft, Lightbulb, Sparkles } from 'lucide-react'
+import { Lightbulb, Sparkles, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { api, ApiError, json } from '@/api'
@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Progress } from '@/components/ui/progress'
 import { tr } from '@/copy/tr'
 import { useCourse } from '@/course'
-import { newRequestId } from '@/lib/utils'
+import { cn, newRequestId } from '@/lib/utils'
 import type { AnswerResponse, HintResponse, StepSlot } from '@/types'
 
 type Phase = 'intro' | 'question' | 'answered' | 'preparing' | 'summary'
@@ -190,10 +190,12 @@ export function Level() {
     <Shell>
       <header className="flex items-center gap-3">
         <Button variant="ghost" size="icon" onClick={() => setExitOpen(true)} aria-label={tr.level.exitButton}>
-          <ArrowLeft />
+          <X />
         </Button>
         <Progress value={((position - (phase === 'answered' ? 0 : 1)) / total) * 100} aria-label={tr.level.stepProgress(position, total)} />
-        <span className="shrink-0 text-sm font-bold text-muted">{tr.level.stepProgress(position, total)}</span>
+        <span className="shrink-0 text-base font-bold text-muted" aria-hidden>
+          {position} / {total}
+        </span>
       </header>
 
       {phase === 'preparing' && (
@@ -215,14 +217,14 @@ export function Level() {
       )}
 
       {(phase === 'question' || phase === 'answered') && step && (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-1 flex-col gap-4">
           {slot.status === 'fallback' && (
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-sm font-bold text-text" data-testid="prepared-badge">
               <Sparkles className="size-4 text-primary" aria-hidden />
               {tr.common.preparedBadge}
             </span>
           )}
-          <h1 className="text-lg font-extrabold">{step.prompt || tr.level.question}</h1>
+          <h1 className="text-2xl font-extrabold">{step.prompt || tr.level.question}</h1>
           <CodeBlock code={step.code} />
           <OptionList
             options={step.options}
@@ -242,15 +244,19 @@ export function Level() {
             </div>
           )}
 
-          {phase === 'answered' && result && <Feedback result={result} correctText={correctText} />}
-
           {sendError && (
             <p role="alert" className="rounded-xl border-2 border-error bg-surface p-3 text-sm">
               {sendError}
             </p>
           )}
 
-          <div className="sticky bottom-0 -mx-4 mt-2 flex flex-col gap-3 border-t-2 border-line bg-bg px-4 py-4">
+          <div
+            className={cn(
+              'sticky bottom-0 -mx-4 mt-auto flex flex-col gap-4 px-4 py-4',
+              phase === 'answered' ? 'rounded-t-3xl border-x-2 border-t-2 border-line bg-surface pt-5' : 'border-t-2 border-line bg-bg',
+            )}
+          >
+            {phase === 'answered' && result && <Feedback result={result} correctText={correctText} />}
             {phase === 'question' ? (
               <>
                 <div className="grid grid-cols-2 gap-3">
@@ -297,19 +303,18 @@ export function Level() {
 function Feedback({ result, correctText }: { result: Answered; correctText: string }) {
   const { res, chosen } = result
   return (
-    <div className="flex items-start gap-3" aria-live="polite" data-testid="feedback">
-      <Mascot pose={res.correct ? 'happy' : 'encourage'} size={72} />
-      <Card className="flex flex-1 flex-col gap-2 p-4">
+    <div className="flex items-start gap-4" aria-live="polite" data-testid="feedback">
+      <Mascot pose={res.correct ? 'happy' : 'encourage'} size={84} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         {res.correct ? (
-          <p className="text-lg font-extrabold">{tr.level.correct}</p>
+          <p className="text-xl font-extrabold">{tr.level.correct}</p>
         ) : (
-          <p className="text-base font-extrabold">
-            {chosen === null ? tr.level.gaveUp : tr.level.wrongPrefix}{' '}
-            <code className="whitespace-pre-wrap rounded-md bg-surface-2 px-1.5 py-0.5 font-mono">{correctText}</code>
+          <p className="text-xl font-extrabold">
+            {chosen === null ? tr.level.gaveUp : tr.level.wrongPrefix} <span className="font-mono whitespace-pre-wrap">{correctText}</span>
           </p>
         )}
-        <p className="whitespace-pre-wrap text-base">{res.explanation}</p>
-      </Card>
+        <p className="text-base leading-relaxed whitespace-pre-wrap">{res.explanation}</p>
+      </div>
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { extendTailwindMerge } from 'tailwind-merge'
 // Kendi renk adlarımızı tanıt; yoksa `border-success` kenar kalınlığı sanılır ve `border-2` silinir.
 const COLORS = [
   'bg', 'surface', 'surface-2', 'text', 'muted', 'line', 'primary', 'primary-strong', 'primary-dark',
-  'success', 'success-strong', 'error', 'danger-strong', 'gold', 'trunk',
+  'success', 'success-strong', 'error', 'danger-strong', 'gold', 'trunk', 'pine', 'code-bg', 'code-text',
 ]
 const twMerge = extendTailwindMerge({
   extend: {
@@ -29,4 +29,9 @@ export function shortDate(iso: string | null): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
   return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })
+}
+
+/** Sunucu başlığı "Level 3: Sözlükler" ya da yalnız "Sözlükler" gönderebilir; ikisi de aynı görünür. */
+export function levelTitle(seq: number, title: string): string {
+  return /^level\s*\d+/i.test(title.trim()) ? title.trim() : `Level ${seq}: ${title.trim()}`
 }

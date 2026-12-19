@@ -45,7 +45,7 @@ export const tr = {
 
   login: {
     title: 'Hoş geldin',
-    subtitle: 'Python ve makine öğrenmesine kendi dalından başla.',
+    subtitle: 'Herkes aynı kökten başlar, herkes kendi dalında büyür.',
     jury: 'Jüri olarak gir',
     demoAyse: 'Demo: Ayşe',
     demoMehmet: 'Demo: Mehmet',
@@ -99,6 +99,8 @@ export const tr = {
     hideOlder: 'Eski level\'ları gizle',
     doneSummary: (correct: number, total: number, xp: number) => `${correct} / ${total} doğru, ${xp} XP`,
     doneAria: (title: string) => `${title}, tamamlandı`,
+    activeNote: (steps: number, note: string) => (note ? `${steps} soru, ${note}` : `${steps} soru`),
+    doneXp: (xp: number) => `+${xp} XP`,
     emptyTitle: 'Ağacın burada filizlenecek',
     emptyText: 'İlk level hazırlanıyor. Birazdan başlayabilirsin.',
     root: 'Kök',
@@ -137,15 +139,19 @@ export const tr = {
 
   summary: {
     title: 'Level tamam!',
-    xp: (n: number) => `+${n} XP`,
+    done: (level: string) => `Harika! ${level} tamamlandı`,
+    xpLabel: 'Kazanılan XP',
+    xp: (n: number) => `+${n}`,
     correct: (c: number, t: number) => `${c} / ${t}`,
-    correctLabel: 'doğru',
+    correctLabel: 'Doğru',
     grew: (name: string) => `Dalın büyüdü: ${name}`,
     steady: 'Bunu birlikte pekiştireceğiz',
     solid: 'Pekişti',
+    learning: 'Öğreniliyor',
     newBadge: 'Yeni rozet',
+    newBadges: (n: number) => (n === 1 ? 'Yeni rozet' : `${n} yeni rozet`),
     next: 'Sıradaki dalın cevaplarına göre hazırlanıyor.',
-    backToTree: 'Ağaca dön',
+    backToTree: 'Ağacıma dön',
   },
 
   side: {

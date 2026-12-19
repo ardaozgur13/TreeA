@@ -1,6 +1,6 @@
 // Motor Odası: tek bileşen, üç yerde (UI-7). Bilgisayarda sağ panel, telefonda alt çekmece, bir de /motor.
 // Asıl koruma sunucudaki 403'tür; arayüz yalnız can_view_trace true iken düğmeyi çizer.
-import { Cpu, EyeOff } from 'lucide-react'
+import { Activity, EyeOff } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from '@/api'
 import { tr } from '@/copy/tr'
@@ -89,8 +89,8 @@ export function MotorButton() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={tr.topbar.motor} title={tr.topbar.motor} data-testid="motor-button">
-          <Cpu />
+        <Button variant="secondary" size="icon" aria-label={tr.topbar.motor} title={tr.topbar.motor} data-testid="motor-button" className="text-primary">
+          <Activity />
         </Button>
       </SheetTrigger>
       <SheetContent side={wide ? 'right' : 'bottom'} aria-describedby="motor-desc">

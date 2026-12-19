@@ -28,6 +28,14 @@
   --mascot-eye: #ffffff;
   --snow: #ffffff;
   --snow-edge: #dfdcf0;
+
+  /* Ağacın arkasındaki çam silueti ve kod bloğu (docs/gorseller) */
+  --pine: #e4f3ea;
+  --code-bg: #211d42;
+  --code-text: #f1efff;
+  --code-kw: #9d8cff;
+  --code-num: #ffc24d;
+  --code-str: #7fdcaa;
 }
 
 [data-theme='dark'] {
@@ -57,4 +65,11 @@
   --mascot-eye: #ffffff;
   --snow: #e9e7fb;
   --snow-edge: #34315e;
+
+  --pine: #1c3437;
+  --code-bg: #0f0e22;
+  --code-text: #f1efff;
+  --code-kw: #a998ff;
+  --code-num: #ffc24d;
+  --code-str: #7fdcaa;
 }

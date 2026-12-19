@@ -23,6 +23,9 @@ export default {
         'danger-strong': v('danger-strong'),
         gold: v('gold'),
         trunk: v('trunk'),
+        pine: v('pine'),
+        'code-bg': v('code-bg'),
+        'code-text': v('code-text'),
       },
       fontFamily: {
         sans: ['"Nunito Variable"', 'system-ui', 'sans-serif'],

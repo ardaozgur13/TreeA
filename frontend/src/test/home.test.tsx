@@ -52,3 +52,15 @@ describe('öğrenme yolu', () => {
     expect(screen.queryByLabelText(/Fidan/)).toBeNull()
   })
 })
+
+describe('rozet yazıları', () => {
+  it('belirtme ekini sayının okunuşuna göre seçer', async () => {
+    const { tr } = await import('@/copy/tr')
+    expect(tr.account.collectionOf(7, 12)).toBe("12 rozetin 7'sini kazandın")
+    expect(tr.account.collectionOf(6, 12)).toBe("12 rozetin 6'sını kazandın")
+    expect(tr.account.collectionOf(3, 12)).toBe("12 rozetin 3'ünü kazandın")
+    expect(tr.account.collectionOf(10, 12)).toBe("12 rozetin 10'unu kazandın")
+    expect(tr.account.collectionOf(0, 12)).toBe("12 rozetin 0'ını kazandın")
+    expect(tr.account.left(1, 'level')).toBe('1 level kaldı')
+  })
+})

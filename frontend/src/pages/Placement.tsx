@@ -57,11 +57,13 @@ export function Placement() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-5 px-4 py-6">
       <header className="flex flex-col gap-3">
-        <h1 className="text-2xl font-extrabold">{tr.placement.title}</h1>
+        <h1 className="text-3xl font-extrabold">{tr.placement.title}</h1>
         <p className="text-base text-muted">{tr.placement.subtitle}</p>
         <div className="flex items-center gap-3">
           <Progress value={((i + (busy ? 1 : 0)) / items.length) * 100} aria-label={tr.placement.progress(i + 1, items.length)} />
-          <span className="text-sm font-bold text-muted">{tr.placement.progress(i + 1, items.length)}</span>
+          <span className="shrink-0 text-base font-bold whitespace-nowrap text-muted">
+            {i + 1} / {items.length}
+          </span>
         </div>
       </header>
 
@@ -74,7 +76,7 @@ export function Placement() {
             </span>
           )}
         </div>
-        <h2 className="text-lg font-extrabold">{item.step.prompt || tr.placement.question}</h2>
+        <h2 className="text-2xl font-extrabold">{item.step.prompt || tr.placement.question}</h2>
         <CodeBlock code={item.step.code} />
         <OptionList options={item.step.options} selected={selected} onSelect={setSelected} disabled={busy} />
       </section>

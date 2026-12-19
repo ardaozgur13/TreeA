@@ -4,7 +4,6 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { api, ApiError, json } from '@/api'
 import { Mascot } from '@/components/Mascot'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { DecoratedPine, SnowGround, Snowflakes } from '@/components/Winter'
 import { tr } from '@/copy/tr'
 import { getSession, setSession } from '@/session'
@@ -61,13 +60,13 @@ export function Login() {
     <main className="relative flex min-h-dvh flex-col">
       <Snowflakes />
       <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8">
-        <div className="flex items-end justify-center gap-2">
-          <DecoratedPine size={140} />
-          <Mascot pose="idle" size={72} scarf={winter} />
+        <div className="flex items-end justify-center gap-1">
+          <DecoratedPine size={180} />
+          <Mascot pose="idle" size={84} scarf={winter} className="-ml-4 mb-6" />
         </div>
         <div className="text-center">
-          <h1 className="text-2xl font-extrabold">{tr.app.name}</h1>
-          <p className="mt-1 text-base text-muted">{tr.login.subtitle}</p>
+          <h1 className="text-4xl font-extrabold">{tr.app.name}</h1>
+          <p className="mx-auto mt-2 max-w-72 text-lg leading-snug text-muted">{tr.login.subtitle}</p>
         </div>
 
         <div className="flex flex-col gap-3">
@@ -84,12 +83,13 @@ export function Login() {
           </div>
         </div>
 
-        <Card className="p-5">
-          <p className="mb-4 text-center text-sm text-muted">{tr.login.or}</p>
-          <form onSubmit={login} className="flex flex-col gap-4" noValidate>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-bold">{tr.login.username}</span>
+        <div>
+          <p className="mb-3 text-center text-base text-muted">{tr.login.or}</p>
+          <form onSubmit={login} className="flex flex-col gap-3" noValidate>
+            <label className="flex flex-col">
+              <span className="sr-only">{tr.login.username}</span>
               <input
+                placeholder={tr.login.username}
                 className={inputCls}
                 autoComplete="username"
                 autoCapitalize="none"
@@ -99,9 +99,10 @@ export function Login() {
                 onChange={(e) => setUsername(e.target.value)}
               />
             </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-bold">{tr.login.password}</span>
+            <label className="flex flex-col">
+              <span className="sr-only">{tr.login.password}</span>
               <input
+                placeholder={tr.login.password}
                 className={inputCls}
                 type="password"
                 autoComplete="current-password"
@@ -110,7 +111,6 @@ export function Login() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </label>
-            <p className="text-sm text-muted">{tr.login.passwordNote}</p>
             {error && (
               <p role="alert" className="rounded-xl border-2 border-error bg-surface p-3 text-sm text-text">
                 {error}
@@ -119,8 +119,9 @@ export function Login() {
             <Button type="submit" variant="secondary" block disabled={!!busy || !username.trim() || !password}>
               {busy === 'login' ? tr.login.submitting : tr.login.submit}
             </Button>
+            <p className="text-center text-sm text-muted">{tr.login.passwordNote}</p>
           </form>
-        </Card>
+        </div>
       </div>
       <SnowGround />
     </main>

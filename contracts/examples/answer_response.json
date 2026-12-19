@@ -9,19 +9,21 @@
     "xp_earned": 10,
     "correct": 1,
     "total": 2,
-    "score_changes": [
+    "concept_changes": [
       {
         "concept_name": "Sözlükler",
-        "before": 40,
-        "after": 60
+        "leaf_before": 0,
+        "leaf_after": 2,
+        "status": "learning"
       },
       {
         "concept_name": "Fonksiyonlar",
-        "before": 50,
-        "after": 35
+        "leaf_before": 2,
+        "leaf_after": 1,
+        "status": "learning"
       }
     ],
-    "next_hint": "Sıradaki dalın yeni örneklerle geliyor."
+    "next_hint": "Sıradaki dalın cevaplarına göre hazırlanıyor."
   },
   "new_badges": [
     {

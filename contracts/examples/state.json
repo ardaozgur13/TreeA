@@ -6,20 +6,21 @@
   "display_name": "Ayşe",
   "avatar": "sprout",
   "label": "demo kopyası",
+  "can_view_trace": true,
   "xp": 45,
   "concepts": [
     {
       "key": "operators",
       "name": "İşlemler",
       "status": "review",
-      "score": 80,
+      "leaf_level": 3,
       "prerequisites": []
     },
     {
       "key": "conditions",
       "name": "Koşullar",
       "status": "review",
-      "score": 80,
+      "leaf_level": 3,
       "prerequisites": [
         "operators"
       ]
@@ -28,7 +29,7 @@
       "key": "loops",
       "name": "Döngüler",
       "status": "learning",
-      "score": 60,
+      "leaf_level": 2,
       "prerequisites": [
         "conditions"
       ]
@@ -37,7 +38,7 @@
       "key": "lists",
       "name": "Listeler",
       "status": "learning",
-      "score": 60,
+      "leaf_level": 2,
       "prerequisites": [
         "loops"
       ]
@@ -46,7 +47,7 @@
       "key": "functions",
       "name": "Fonksiyonlar",
       "status": "learning",
-      "score": 50,
+      "leaf_level": 2,
       "prerequisites": [
         "lists"
       ]
@@ -55,7 +56,7 @@
       "key": "dicts",
       "name": "Sözlükler",
       "status": "learning",
-      "score": 60,
+      "leaf_level": 2,
       "prerequisites": [
         "lists"
       ]
@@ -64,7 +65,7 @@
       "key": "linear_prediction",
       "name": "Tahmin (y = wx + b)",
       "status": "unseen",
-      "score": null,
+      "leaf_level": 0,
       "prerequisites": [
         "functions"
       ]
@@ -73,7 +74,7 @@
       "key": "mse",
       "name": "Hata (MSE)",
       "status": "unseen",
-      "score": null,
+      "leaf_level": 0,
       "prerequisites": [
         "linear_prediction"
       ]
@@ -82,7 +83,7 @@
       "key": "gradient_step",
       "name": "Gradyan adımı",
       "status": "unseen",
-      "score": null,
+      "leaf_level": 0,
       "prerequisites": [
         "mse"
       ]

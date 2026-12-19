@@ -10,6 +10,22 @@ TagStatus = Literal["suspected", "confirmed", "resolved", "parked"]
 Side = Literal["left", "center", "right"]
 StepStatus = Literal["generating", "ready", "fallback"]
 
+# Hesap rolü yalnız sunucuda durur. Yanıtlarda "role" alanı YOKTUR; arayüz can_view_trace alanına bakar.
+UserRole = Literal["student", "jury", "stage", "demo_copy", "admin"]
+TRACE_ROLES: frozenset[str] = frozenset({"jury", "stage", "demo_copy", "admin"})
+
+# Öğrenciye puan yerine giden yaprak doluluğu.
+LeafLevel = Literal[0, 1, 2, 3]
+
+
+def leaf_level(status: ConceptStatus, score: int | None) -> LeafLevel:
+    """Puandan yaprak. Tek kaynak burasıdır; state, answer ve profile aynı fonksiyonu kullanır."""
+    if status == "unseen" or score is None:
+        return 0
+    if score < 40:
+        return 1
+    return 2 if score < 80 else 3
+
 
 # ---------- Öğrenci modeli ve plan (yalnız sunucu içinde) ----------
 class Concept(BaseModel):
@@ -221,6 +237,7 @@ class SessionResponse(BaseModel):
     display_name: str
     label: str | None = None  # "demo kopyası" gibi; üst çubukta görünür
     active_course_id: str | None = None
+    can_view_trace: bool = False  # Motor Odası; True yalnız TRACE_ROLES için
 
 
 class CourseRequest(Request):
@@ -244,10 +261,11 @@ class PlacementRequest(Request):
 
 
 class ConceptView(BaseModel):
+    """Öğrenciye giden kavram durumu. Puan BURAYA EKLENMEZ."""
     key: str
     name: str
     status: ConceptStatus
-    score: int | None = None
+    leaf_level: LeafLevel
     prerequisites: list[str] = []
 
 
@@ -280,6 +298,7 @@ class StateResponse(BaseModel):
     display_name: str
     avatar: str
     label: str | None = None
+    can_view_trace: bool = False
     xp: int
     concepts: list[ConceptView]
     placement: list[PlacementQuestion] = []
@@ -297,10 +316,12 @@ class AnswerRequest(Request):
     request_id: str = Field(min_length=8, max_length=64)
 
 
-class ScoreChange(BaseModel):
+class ConceptChange(BaseModel):
+    """Level'da sorulan bir kavram. leaf_before level başındaki, leaf_after level sonundaki yaprak."""
     concept_name: str
-    before: int
-    after: int
+    leaf_before: LeafLevel
+    leaf_after: LeafLevel
+    status: ConceptStatus
 
 
 class LevelSummary(BaseModel):
@@ -308,7 +329,7 @@ class LevelSummary(BaseModel):
     xp_earned: int
     correct: int
     total: int
-    score_changes: list[ScoreChange]
+    concept_changes: list[ConceptChange]
     next_hint: str  # "Sıradaki dalın yeni örneklerle geliyor." gibi
 
 
@@ -330,6 +351,7 @@ class ProfileResponse(BaseModel):
     stats: Stats
     concepts: list[ConceptView]
     badges: list[Badge]
+    can_view_trace: bool = False
 
 
 class ProfilePatch(Request):
@@ -338,6 +360,7 @@ class ProfilePatch(Request):
 
 
 class TraceItem(BaseModel):
+    """Yalnız TRACE_ROLES görür. payload puan ve etiket içerebilir."""
     id: int
     level_seq: int | None = None
     kind: str

@@ -34,3 +34,17 @@ TAGS: dict[str, str] = {
 }
 
 AVATARS: list[str] = ["sprout", "tree-pine", "star", "snowflake", "leaf", "bird"]
+
+# numpy isteyen kavram ve etiketler. Şu an yok: 9 kavramın hepsi standart kütüphaneyle çalışır.
+# Vakit kalır da eklenirse (ör. broadcasting_shape) buraya yazılır. RUNNER_NUMPY=1 değilken
+# PYTHON_ML_GRAPH bunları içermez, böylece planlayıcı onları hiç görmez.
+REQUIRES_NUMPY: set[str] = set()
+
+# Öğrencinin gördüğü hiçbir metinde geçmeyecek sözler. Etiket adları da (TAGS) yasaktır.
+FORBIDDEN_PHRASES: list[str] = ["yanılgı", "misconception", "hata yaptın"]
+
+
+def forbidden_in(text: str) -> list[str]:
+    """Metindeki yasak sözler. Türkçe ve İngilizce büyük harf kuralının ikisine de bakar."""
+    forms = (text.lower(), text.replace("I", "ı").replace("İ", "i").lower())
+    return [w for w in [*FORBIDDEN_PHRASES, *TAGS] if any(w in f for f in forms)]

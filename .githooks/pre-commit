@@ -18,7 +18,7 @@ done
 # 2) Metinde anahtar benzeri değer (değerin kendisi ekrana yazılmaz)
 kesin='sk-[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|gsk_[A-Za-z0-9]{30,}|AKIA[A-Z0-9]{16}|eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY'
 genel='(api_?key|secret|password|passwd|token)["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"' {}<>]{16,}["'"'"']'
-satir='^\+[[:space:]]*(LLM_API_KEY|JWT_SECRET|JURY_PASSWORD|STAGE_PASSWORD)[[:space:]]*=[[:space:]]*[^[:space:]]'
+satir='^\+[[:space:]]*(LLM_API_KEY|JWT_SECRET|JURY_PASSWORD|ADMIN_PASSWORD|STUDENT_PASSWORD|STAGE_PASSWORD)[[:space:]]*=[[:space:]]*[^[:space:]]'
 for f in $(git -c core.quotepath=off diff --cached --name-only --no-renames --diff-filter=AM); do
   ek=$(git diff --cached -U0 --no-color -- ":(top,literal)$f" | grep '^+' | grep -v '^+++')
   if printf '%s\n' "$ek" | grep -Eq -e "$kesin" || printf '%s\n' "$ek" | grep -Eiq -e "$genel" || printf '%s\n' "$ek" | grep -Eq -e "$satir"; then

@@ -1,8 +1,32 @@
-# TreeWay Teknik Doküman
+# TreeWay Teknik Doküman v1.1
 
 **Herkes aynı kökten başlar, herkes kendi dalında büyür.**
 
-TreeWay bir **web uygulaması**: telefonda ve bilgisayarda tarayıcıdan açılır, kurulum istemez. Temel: `TreeWay - Son Plan v3.3`. Bu doküman onun üstüne tasarımı, profil, rozet ve istatistiği, kesin modül sözleşmelerini ve 5 ajanın iş bölümünü ekler. Teknik konuda çelişki olursa bu doküman geçerlidir. Hazırlanma: 19 Aralık 2026, 15:30.
+TreeWay bir **web uygulaması**: telefonda ve bilgisayarda tarayıcıdan açılır, kurulum istemez. Temel: `TreeWay - Son Plan v3.3`. Bu doküman onun üstüne tasarımı, profil, rozet ve istatistiği, kesin modül sözleşmelerini ve 5 ajanın iş bölümünü ekler. Teknik konuda çelişki olursa bu doküman geçerlidir. v1.0: 19 Aralık 2026, 15:30. v1.1: aynı gün, 15:50.
+
+## v1.0'a göre değişenler
+
+| Ne | Neden |
+|---|---|
+| **Motor Odası role bağlı.** `student` göremez ve 403 alır. `jury`, `stage`, `demo_copy`, `admin` görür | İzlerde yanılgı etiketi ve plan gerekçesi var. Öğrenciye söylenmez, yol sessizce değişir |
+| Yeni hesap rolü: `admin` | Takım, sunumda iki öğrencinin izini izleyebilsin |
+| Ağaç sayfasının üst çubuğunda Motor Odası düğmesi, yan panel ve çekmece | Jüri ajanın kararlarını ağaçtan çıkmadan görsün |
+| **Tailwind CSS, shadcn/ui ve Framer Motion** | Tasarım kalitesi artsın, iki ajan aynı görünümü üretsin |
+| Tema betiği ayrı dosya: `public/theme.js`. CSP'de stil izni açıldı | Eski CSP, sayfaya gömülü betiği ve shadcn'in eklediği stilleri engellerdi |
+| **Maskot: Fidan**, 5 poz | İpucu, geri bildirim ve bekleme daha sıcak olsun |
+| **Kavram puanı öğrenciye gitmez.** Yerine 0-3 yaprak ve durum yazısı | 35 gibi bir puan karne hissi verir |
+| `score_changes` yerine `concept_changes`, `score` yerine `leaf_level` | Puan yalnız sunucuda ve Motor Odası'nda kalsın |
+| Seri yalnız İlerleme sayfasında. Üst çubukta yalnız XP | Seri 1 günken öne çıkmasın |
+| `--primary-strong`, `--success-strong`, `--danger-strong` renkleri | Beyaz yazı en az 4,5:1 kontrast ister. Eski yeşil 3,2, karanlık temadaki mor 3,5 idi. Karanlıkta düğme kenarı da bir ton koyulaştı |
+| Klavye kısayolları | Sunumda ve bilgisayarda hızlı kullanım |
+| Ses tonu tablosu, bütün metinler `src/copy/tr.ts` içinde | Tek dil, tek yerden düzeltme |
+| Yasak söz testi | Etiket adı ya da "yanılgı" sözü öğrenciye sızmasın |
+| numpy kuralı `catalog.py` içinde | Runner'da numpy yokken numpy isteyen kavram seçilmesin |
+| "Neden bu level?" fikri öğrenciden kaldırıldı (bölüm 18) | Plan gerekçesini öğrenciye açıyordu |
+| Arayüz Talha-Claude'da, API Özgür-Claude'da. Görevler tek dosyada: `GOREVLER.md` | Takım kararı. Eski `docs/ajanlar/` klasörü yok |
+| Güvenlik bölümü genişledi, commit denetimi eklendi | Takım kararı |
+
+**Dondurulmuş imzalar:** Bölüm 10'daki fonksiyon imzalarının hiçbiri değişmedi. Değişen yalnız `contracts/schemas.py` alanları. Etkilenenler: Özgür-Claude, Talha-Claude, Öztürk-Codex, Talha-Codex. Tam liste bölüm 20'de.
 
 ## 1. Bir sayfada kararlar
 
@@ -12,8 +36,10 @@ TreeWay bir **web uygulaması**: telefonda ve bilgisayarda tarayıcıdan açıl�
 | Tema | "Kış ormanı": mor ana renk, çam yeşili, altın yıldız |
 | Karanlık ve aydınlık | Üç seçenek: Telefon, Açık, Karanlık. Varsayılan: telefonun ayarı |
 | Yılbaşı | Tepede yıldız, birkaç sabit kar tanesi, altta kar. Profilden kapanır |
-| Oyunlaştırma | XP, 12 rozet, ağacın büyümesi, kısa level sonu kutlaması |
-| İstatistik | Level, soru, doğru, süre, XP, seri, kavram puanları |
+| Oyunlaştırma | XP, 12 rozet, ağacın büyümesi, yapraklar, kısa level sonu kutlaması |
+| Maskot | Fidan: ipucunda, geri bildirimde ve beklemede görünür. Ağaç sayfasında yok |
+| Motor Odası | Jüri ve ekip görür, öğrenci görmez |
+| İstatistik | Level, soru, doğru, süre, XP, seri, kavram başına yaprak. Puan gösterilmez |
 | Giriş | Kullanıcı adı ve şifre, "Jüri olarak gir", iki demo düğmesi |
 | İş bölümü | 5 ajan, 5 dal, her dosyanın tek sahibi. Görevler `GOREVLER.md` içinde |
 | Güvenlik | Bölüm 12. Her maddenin sahibi ve testi var |
@@ -29,7 +55,6 @@ TreeWay bir **web uygulaması**: telefonda ve bilgisayarda tarayıcıdan açıl�
 | `attempts.response_json` eklendi, `(user_id, step_id)` benzersiz | Aynı istek ikinci kez gelince ilk yanıt aynen döner |
 | `agent_traces.step_id` eklendi | Hangi iz hangi adım bitince açılacak bilinsin |
 | `levels.side` ve `levels.note` eklendi | Ağaçta dalın yönü ve kısa açıklaması |
-| `score_changes` alanları `before` ve `after` oldu | `from` Python'da ayrılmış sözcük |
 | Sahne hazırlığına bir adım eklendi (bölüm 13) | Eski hâliyle sahne kurallara göre oluşmuyordu |
 
 ## 2. Çalışma sayfası: neden ağaç?
@@ -52,13 +77,13 @@ A'yı elememizin asıl nedeni dürüstlük. Duolingo'nun yolu baştan bellidir. 
 
 ## 3. Ağacın kuralları
 
-![Ayşe ve Mehmet aynı gövdeden ayrılıyor; sağda karanlık tema](gorseller/2-agac.png)
+![Ayşe ve Mehmet aynı gövdeden ayrılıyor; sağda karanlık tema. Üst çubuğun sağındaki simge Motor Odası düğmesi](gorseller/2-agac.png)
 
 ### 3.1 Düğümler
 
 | Düğüm | Görünüm | Dokununca |
 |---|---|---|
-| Biten level | 56 px, yeşil, tik | Özet: puan, XP, tarih (vakit kalırsa) |
+| Biten level | 56 px, yeşil, tik | Özet: doğru sayısı, XP, tarih (vakit kalırsa) |
 | Aktif level | 76 px, mor, oynat simgesi, yanında "Başla" | Level açılır. Satırın tamamı dokunulur |
 | Hazırlanan level | Aktif düğüm, oynat yerine dönen halka, "Dalın hazırlanıyor" | Dokunulmaz |
 | Sonraki dal | 40 px, kesikli çember | "Sonraki dal cevaplarınla şekillenecek" |
@@ -74,6 +99,7 @@ Biten her düğüm yeşildir. Yanlış yapılan level kırmızı gösterilmez.
 - Son 4 biten level açık görünür. Eskiler "Önceki 6 level" satırında toplanır, dokununca açılır.
 - Ağaç en çok 480 px genişler ve ortalanır.
 - **1024 px ve üstü:** Solda menü, ortada ağaç, sağda ilerleme ve son rozetler. Altında tek sütun ve alt menü. Sahnedeki yan yana iki pencere tek sütunda kalır.
+- **Üst çubuk:** Simge, ad, XP. Seri yok. Yetkili rollerde bir de **Motor Odası** simge düğmesi.
 
 ### 3.3 Dal hangi yöne gider?
 
@@ -87,6 +113,13 @@ Yönü sunucu belirler (`side`). Arayüz yalnız çizer.
 
 Aynı level'da biri yeni kavrama, öbürü pekiştirmeye gidiyorsa dalları **her zaman** ters yöne ayrılır. Sol ya da sağ tek başına "kötü" anlamına gelmez, çünkü yön her level'da değişir.
 
+### 3.4 Motor Odası düğmesi
+
+- Yalnız `can_view_trace` true ise çizilir. `student` için sayfada hiç bulunmaz, gizlenmiş de olmaz.
+- Bilgisayarda sağdan açılıp kapanan yan panel, telefonda alttan çekmece. Ağaç arkada kalır.
+- `/motor` tam sayfası da durur. Yetkisi olmayan `/` sayfasına döner. Asıl koruma sunucudaki 403'tür.
+- Cevaplanmamış adımın hassas izi **her rolde** gizlidir: "Soru cevaplanınca görünür".
+
 ## 4. Görsel dil
 
 ### 4.1 Renkler
@@ -99,18 +132,42 @@ Aynı level'da biri yeni kavrama, öbürü pekiştirmeye gidiyorsa dalları **he
 | `--text` | #24233B | #F1EFFF | Yazı |
 | `--muted` | #6A6885 | #C5C5DE | İkincil yazı |
 | `--line` | #DFDCF0 | #34315E | Kenarlık |
-| `--primary` | #7257FF | #8B74FF | Düğme, aktif level |
-| `--primary-dark` | #553BDB | #6247E0 | Düğmenin alt kenarı |
-| `--success` | #2FA36B | #3DBB7E | Biten level, doğru |
-| `--error` | #D94A5E | #FF7C8F | Yanlış şık |
+| `--primary` | #7257FF | #8B74FF | Simge, seçili çerçeve, odak halkası |
+| `--primary-strong` | #7257FF | #7159F2 | Beyaz yazılı düğme, aktif level |
+| `--primary-dark` | #553BDB | #553BDB | Düğmenin alt kenarı |
+| `--success` | #2FA36B | #3DBB7E | Çubuk, çerçeve, yaprak, simge |
+| `--success-strong` | #1F7F51 | #1F7F51 | Beyaz yazılı ya da beyaz tikli yeşil zemin, biten level |
+| `--error` | #D94A5E | #FF7C8F | Yanlış şıkkın çerçevesi |
+| `--danger-strong` | #C73A4F | #C73A4F | Beyaz yazılı kırmızı düğme |
 | `--gold` | #FFB938 | #FFB938 | Yıldız, XP simgesi (yazı için kullanılmaz) |
 | `--trunk` | #B9A58F | #A48C7E | Gövde |
 
-### 4.2 Yazı ve biçim
+**Kontrast kuralı:** Beyaz yazı yalnız `-strong` ile biten üç renge konur. Ölçülen değerler: mor 4,64 (açık) ve 4,76 (karanlık), yeşil 4,98, kırmızı 5,06. `--success`, `--error` ve `--gold` üstüne beyaz yazı konmaz, bu üç renk yazı rengi de olmaz. "Doğru" ve "Yanlış" bilgisi simge ve çerçeveyle verilir, yazı `--text` kalır.
+
+### 4.2 Yazı, biçim ve Tailwind
 
 - Yazı tipi: Nunito (`@fontsource-variable/nunito`, dışarıdan CDN yok). Kod: `ui-monospace, Consolas`.
 - Boyutlar: başlık 24, bölüm 18, gövde 16, ikincil 14. 14'ten küçük yazı yok.
-- Düğme: 48 px yükseklik, 16 px köşe, altta 4 px koyu kenar. Basınca 4 px iner.
+- **Düğme** tek bileşendir (`components/ui/button.tsx`): 48 px yükseklik, 16 px köşe, altta 4 px koyu kenar. Basınca 4 px iner.
+
+| Varyant | Zemin | Yazı | Nerede |
+|---|---|---|---|
+| `primary` | `--primary-strong` | beyaz | Cevapla, Devam, Başla |
+| `success` | `--success-strong` | beyaz | Doğru cevaptan sonra Devam |
+| `danger` | `--danger-strong` | beyaz | Çıkış onayı |
+| `secondary` | `--surface`, `--line` çerçeve | `--text` | İpucu, Bilmiyorum, Demo |
+| `ghost` | yok | `--muted` | Kapat, Motor Odası simgesi |
+
+- **Tailwind v4.** Renkler CSS değişkeni olarak kalır; `tailwind.config.ts` onları ada bağlar: `bg`, `surface`, `surface-2`, `text`, `muted`, `line`, `primary`, `primary-strong`, `primary-dark`, `success`, `success-strong`, `error`, `danger-strong`, `gold`, `trunk`. v4 bu dosyayı kendiliğinden okumaz, CSS'te çağrılır:
+
+```
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+```
+
+- **shadcn/ui** bileşenleri `src/components/ui/` içine alınır ve bizim renklerle biçimlenir: Button, Card, Dialog, Sheet, Progress, Tabs, Switch, Sonner. Sayfa içinde sabit renk kodu (`#7257FF` gibi) yazılmaz.
+- **Framer Motion** (`motion` paketi) yalnız kutlama ve geçişte kullanılır. Uygulama `MotionConfig reducedMotion="user"` ile sarılır.
 - Simge: `lucide-react`. Emoji kullanılmaz, cihazdan cihaza değişir.
 - Durum yalnız renkle anlatılmaz; simge ve yazı da olur.
 
@@ -121,7 +178,7 @@ Aynı level'da biri yeni kavrama, öbürü pekiştirmeye gidiyorsa dalları **he
 | `tw_theme` | `system`, `light`, `dark` | `system` |
 | `tw_winter` | `on`, `off` | `on` |
 
-`system` iken `prefers-color-scheme` izlenir, telefon değişince uygulama da değişir. Tema `index.html` içindeki küçük bir betikle React'ten önce uygulanır; yoksa açılışta beyaz parlama olur. Oturum ise `sessionStorage` içinde kalır, iki pencere karışmaz.
+`system` iken `prefers-color-scheme` izlenir, telefon değişince uygulama da değişir. `index.html`, React'ten önce `public/theme.js` dosyasını çalıştırır. Betik `<html>` üstüne `data-theme="light"` ya da `"dark"` yazar, böylece açılışta beyaz parlama olmaz. Betik ayrı dosyadır, çünkü güvenlik başlığımız sayfaya gömülü betiği engeller. Oturum ise `sessionStorage` içinde kalır, iki pencere karışmaz.
 
 ### 4.4 Yılbaşı süsleri
 
@@ -133,9 +190,30 @@ Aynı level'da biri yeni kavrama, öbürü pekiştirmeye gidiyorsa dalları **he
 
 Level bitince mor düğüm 0,9 saniyede yeşile döner. XP ve varsa yeni rozet yanında sabit görünür. `prefers-reduced-motion` açıksa hareket olmaz, son durum görünür. Sonraki level'ın üretimi kutlamayı beklemez.
 
+### 4.6 Maskot: Fidan
+
+Yuvarlak, yeşil, iki yapraklı, büyük gözlü küçük bir fidan. Tek bileşen: `<Mascot pose size />`, düz inline SVG. Bilinen bir karaktere benzetilmez, emoji kullanılmaz.
+
+![Fidan'ın beş pozu ve isteğe bağlı kış atkısı, açık ve karanlık temada](gorseller/5-fidan.png)
+
+| Yer | Poz |
+|---|---|
+| Giriş ekranı, süslü çamın yanında küçük | `idle` |
+| İpucu balonu | `thinking` |
+| Doğru cevap | `happy` |
+| Yanlış cevap ve "Bilmiyorum" | `encourage` |
+| Level sonu | `happy` |
+| "Sorun hazırlanıyor" | `growing` |
+
+- Hiçbir pozda üzgün ya da kızgın değildir.
+- **Ağaç sayfasında yoktur.** Soru ekranında yalnız ipucu ve geri bildirimde çıkar.
+- Dış kontur temadan gelir: açıkta #1C5A3C, karanlıkta #C9F3DC. Yüz çizgileri iki temada da koyu kalır.
+- Kış süsleri açıksa giriş ve level sonunda atkı takabilir (isteğe bağlı).
+- Vakit yetmezse iki poz kalır: `idle` ve `happy`. O durumda yanlış cevapta `idle` görünür.
+
 ## 5. Sayfalar
 
-![Giriş, soru ve level sonu](gorseller/3-giris-soru-sonuc.png)
+![Giriş, yanlış cevap sonrası geri bildirim ve level sonu](gorseller/3-giris-soru-sonuc.png)
 
 | Yol | Sayfa | Veri | Sahibi |
 |---|---|---|---|
@@ -144,7 +222,7 @@ Level bitince mor düğüm 0,9 saniyede yeşile döner. XP ve varsa yeni rozet y
 | `/yerlestirme` | 4 kısa soru | `POST /courses/{id}/placement` | Talha-Claude |
 | `/` | Ağaç | `GET /courses/{id}/state` | Talha-Claude |
 | `/level` | Soru, ipucu, açıklama, sonuç | `POST /steps/{id}/answer`, `/hint` | Talha-Claude |
-| `/motor` | Motor Odası | `GET /trace` | Talha-Claude |
+| `/motor` | Motor Odası, yalnız yetkili rol | `GET /trace` | Talha-Claude |
 | `/ilerleme` | İstatistik | `GET /me/profile` | Öztürk-Codex |
 | `/rozetler` | Rozetler | `GET /me/profile` | Öztürk-Codex |
 | `/profil` | Profil ve görünüm | `GET /me/profile`, `PATCH /me` | Öztürk-Codex |
@@ -154,11 +232,47 @@ Bütün uçlar `/api` ile başlar. Alt menü: Öğren, İlerleme, Rozetler, Prof
 ### Level ekranının adımları
 
 1. Açılış kartı varsa gösterilir (yalnız doğrulanmış yanılgıda).
-2. Kod ve en az 3 şık. Öğrenci şık seçer, "Cevapla" açılır. İpucu ve "Bilmiyorum" hep görünür.
+2. Kod ve en az 3 şık. Öğrenci şık seçer, "Cevapla" açılır. İpucu ve "Bilmiyorum" hep görünür. İpucu Fidan'ın balonunda açılır.
 3. Cevap gönderilirken düğme kilitlenir. Aynı `request_id` ile yeniden denenebilir.
-4. Doğru şık yeşil olur. Yanlışsa seçilen şık kırmızı çerçeve alır, açıklama çıkar.
+4. Doğru şık yeşil çerçeve ve tik alır. Yanlışsa seçilen şık kırmızı çerçeve alır. Altta Fidan ve açıklama çıkar.
 5. Sonraki adım hazırsa açılır. Değilse "Sorun hazırlanıyor" görünür, 2 saniyede bir sorulur.
 6. Son adımdan sonra sonuç ekranı, sonra ağaç.
+
+### Level sonu ekranı
+
+Kazanılan XP, "2 / 2" doğru sayısı, kavram satırları, varsa yeni rozet. **Puan yazılmaz.** Her kavram için:
+
+| Yaprak | Görünen |
+|---|---|
+| Arttı | "Dalın büyüdü: Fonksiyonlar" ve 1 → 2 yaprak |
+| Aynı kaldı | "Bunu birlikte pekiştireceğiz" |
+| Azaldı | Yine "Bunu birlikte pekiştireceğiz". Azalma gösterilmez |
+| Zaten 3'tü ve 3 kaldı | "Pekişti" |
+
+### Klavye kısayolları (soru ekranı)
+
+| Tuş | İş |
+|---|---|
+| `1` - `4` | Şık seçer |
+| `Enter` | "Cevapla", cevaptan sonra "Devam" |
+| `H` | İpucunu açar |
+| `Esc` | "Level'dan çıkmak istiyor musun?" onayını açar |
+
+Odak halkası her zaman görünür. Bir pencere açıkken ya da yazı alanındayken kısayollar çalışmaz. `Enter` odaktaki düğmeyi ikinci kez tetiklemez.
+
+### Ses tonu
+
+Bütün arayüz metinleri tek dosyadadır: `src/copy/tr.ts`.
+
+| Durum | Yazılır | Yazılmaz |
+|---|---|---|
+| Doğru cevap | "Harika!" | "Doğru cevap verdiniz" |
+| Yanlış cevap | "Doğru cevap: [1, 2]" ve açıklama | "Yanlış!", "Hata yaptın", "mutable_default yanılgın var" |
+| Bilmiyorum | "Sorun değil, işte cevap:" | "Bilemedin" |
+| Sonraki level | "Sıradaki dalın cevaplarına göre hazırlanıyor" | "Zayıf olduğun konu" |
+| Seviye | "Burada pekişmen gerekiyor" | "Başlangıç seviyesindesin" |
+
+**Yasak söz testi:** Öğrenci ekranlarında ve öğrenciye giden yanıtlarda "yanılgı", "misconception", "hata yaptın" ve `catalog.py` içindeki 17 etiket adı geçmez. Motor Odası bu testin dışındadır. Canlıda üretilen soru, ipucu ve açıklama da aynı listeyle süzülür: Designer, yasak söz bulursa taslağı düzeltir.
 
 ### Her sayfada olması gereken durumlar
 
@@ -182,9 +296,20 @@ Bütün uçlar `/api` ile başlar. Alt menü: Öğren, İlerleme, Rozetler, Prof
 | Toplam XP | Denemelerin XP toplamı |
 | Seri | Bugün ya da dün biten, aralıksız çalışılan gün sayısı (Türkiye saati) |
 | Görülen kavram | `learning` ya da `review` olanlar, "6 / 9" |
-| Kavram puanları | `mastery.score`. Tek grafik budur, yatay çubuk |
+| Kavram durumu | `leaf_level` ve durum yazısı, sayı yok |
 
-Puana "öğrenme yüzdesi" denmez. Seri 1 günken öne çıkarılmaz, yalnız İlerleme sayfasındadır.
+Seri 1 günken öne çıkarılmaz, yalnız İlerleme sayfasındadır. Üst çubukta seri yoktur.
+
+**Yaprak doluluğu.** Sunucu puandan türetir (`contracts/schemas.py`, `leaf_level()`):
+
+| Puan (yalnız sunucuda) | Yaprak | Yazı |
+|---|---|---|
+| Kavram henüz görülmedi | 0 | Henüz açılmadı |
+| 40'ın altı | 1 | Öğreniliyor |
+| 40-79 | 2 | Öğreniliyor |
+| 80 ve üstü | 3 | Pekişti |
+
+Yazı `status` alanından değil **yaprak sayısından** seçilir. Yoksa 85 puanda yanlış yapan öğrenci 3 yaprağın yanında "Öğreniliyor" görürdü. Puan yalnız sunucuda ve Motor Odası'nda kalır.
 
 ### 6.2 Rozetler
 
@@ -210,7 +335,7 @@ Puana "öğrenme yüzdesi" denmez. Seri 1 günken öne çıkarılmaz, yalnız İ
 
 ### 6.3 Profil sayfası
 
-Simge (6 hazır simgeden), görünen ad (2-24 karakter), hedef, XP, level ve rozet sayısı, görünüm seçimi, kış süsleri, Motor Odası, çıkış. Fotoğraf yüklenmez.
+Simge (6 hazır simgeden), görünen ad (2-24 karakter), hedef, XP, level ve rozet sayısı, görünüm seçimi, kış süsleri, çıkış. Fotoğraf yüklenmez. "Motor Odası" satırı yalnız `can_view_trace` true ise çizilir.
 
 ## 7. Mimari
 
@@ -235,12 +360,14 @@ Simge (6 hazır simgeden), görünen ad (2-24 karakter), hedef, XP, level ve roz
 
 | Katman | Seçim |
 |---|---|
-| Arayüz | React, TypeScript, Vite, react-router-dom, düz CSS değişkenleri, lucide-react |
+| Arayüz | React, TypeScript, Vite, react-router-dom, Tailwind CSS v4, shadcn/ui, lucide-react, Framer Motion (`motion`) |
 | Sunucu | Python 3.11, FastAPI, Pydantic v2, SQLModel, tek Uvicorn süreci |
 | Veritabanı | SQLite, WAL, `busy_timeout` 5 sn, Docker volume |
 | Kimlik | bcrypt, JWT (12 saat), `sessionStorage` |
-| Runner | `python:3.11-slim`, ayrı container. numpy yalnız vakit kalırsa |
+| Runner | `python:3.11-slim`, ayrı container. numpy yalnız vakit kalırsa (`RUNNER_NUMPY=1`) |
 | Yayın | Docker Compose, nginx (80), `/api` sunucuya, gerisi arayüze |
+
+**numpy:** Şimdiki 9 kavram ve 17 etiketin hiçbiri numpy istemiyor. İleride istenirse adı `catalog.REQUIRES_NUMPY` içine yazılır. `RUNNER_NUMPY=1` değilken harita onları içermez, planlayıcı da seçemez.
 
 ### 7.2 Repo
 
@@ -259,6 +386,11 @@ backend/
   tests/                        her sahip kendi test_*.py dosyasını yazar
 runner/                         Talha-Codex
 frontend/                       Talha-Claude
+  tailwind.config.ts  components.json  public/theme.js
+  src/components/ui/            shadcn bileşenleri ve 3B düğme
+  src/components/               Mascot.tsx, Leaves.tsx, TopBar, BottomNav
+  src/copy/tr.ts                bütün arayüz metinleri
+  src/styles/tokens.css         renk değişkenleri
   src/features/account/         Öztürk-Codex
 docker-compose.yml  nginx/  .env.example  .gitignore  .dockerignore   Talha-Codex
 README.md                       Talha-Claude
@@ -270,7 +402,7 @@ AGENTS.md  CLAUDE.md  docs/    ortak kurallar ve bu doküman
 
 | Tablo | Alanlar |
 |---|---|
-| `users` | id, username (benzersiz), password_hash, display_name, avatar, role (student, jury, stage, demo_copy), created_at |
+| `users` | id, username (benzersiz), password_hash, display_name, avatar, role (student, jury, stage, demo_copy, admin), created_at |
 | `courses` | id, user_id, topic, supported, step_count, status (placement, active), created_at |
 | `concepts` | id, course_id, key, name, description, prerequisites JSON, order_index, misconception_tags JSON |
 | `placement_items` | id, course_id, concept_key, public JSON, secret JSON, answer_option, correct |
@@ -296,12 +428,17 @@ Kimlikler metindir (`uuid4`). Demo kopyası bütün satırları yeni kimliklerle
 | `GET /api/courses/{id}/state` | yok | `StateResponse` |
 | `POST /api/steps/{id}/hint` | yok | `HintResponse` |
 | `POST /api/steps/{id}/answer` | `AnswerRequest` | `AnswerResponse` |
-| `GET /api/trace?since=0` | yok | `list[TraceItem]` |
+| `GET /api/trace?since=0` | yok | `list[TraceItem]`. `student` 403 alır |
+| `GET /api/trace?user_id=...` | yok | Yalnız `admin`, başka kullanıcının izi (P1) |
 | `GET /api/me/profile` | yok | `ProfileResponse` |
 | `PATCH /api/me` | `ProfilePatch` | `ProfileResponse` |
 | `GET /api/health` | yok | `{"api":"ok","db":"ok","runner":"ok"}` |
 
-**Hatalar:** `{"detail": "Türkçe açıklama"}`. 401 oturum yok, 404 kayıt yok ya da başkasının, 409 adım zaten cevaplandı ya da hazır değil, 422 geçersiz istek.
+**Hatalar:** `{"detail": "Türkçe açıklama"}`. 401 oturum yok, 403 yetki yok, 404 kayıt yok ya da başkasının, 409 adım zaten cevaplandı ya da hazır değil, 422 geçersiz istek.
+
+**Motor Odası yetkisi:** `student` için yanıt 403 ve `{"detail": "Bu bölüm yalnızca jüri ve ekip içindir."}`. Diğer roller yalnız kendi izini görür. `admin` dışında biri `user_id` gönderirse yine 403 alır. `admin` yetkisi yalnız bu uçta geçerlidir; başkasının kursunu ya da adımını açamaz.
+
+Hesap rolü yanıtlarda `role` adıyla gitmez. Arayüz `can_view_trace` alanına bakar.
 
 **Kesin şemalar** `contracts/schemas.py` içinde hazır. Her yanıtın örneği `contracts/examples/` klasöründe. Arayüz, sunucu hazır olana kadar bu dosyalarla çalışır.
 
@@ -393,6 +530,7 @@ Güvenlik, yarışma puanında altyapı başlığında ve bizim için kesilmeyec
 |---|---|---|
 | LLM anahtarı | Repoya gider, logda görünür | `.env`, commit denetimi, log temizliği |
 | Sorunun cevabı | Yanıtta ya da Motor Odası'nda sızar | `StepPublic`, gizli iz, otomatik test |
+| Öğrencinin puanı ve yanılgısı | Yanıtta ya da izde görünür | `leaf_level`, rol denetimi, yasak söz testi |
 | Öğrencinin hesabı | Başkasının kimliği adrese yazılır | Her sorguda sahip denetimi |
 | Sunucu | LLM'in yazdığı kod kaçar | Ağsız, yetkisiz, sınırlı runner |
 | Sitenin ayakta kalması | Çok istek, sonsuz döngü, LLM limitinin bitmesi | İstek, süre ve çağrı sınırları |
@@ -407,9 +545,13 @@ Güvenlik, yarışma puanında altyapı başlığında ve bizim için kesilmeyec
 | Yetki | Kayıt başkasınınsa 404 | Ayşe'nin token'ıyla Mehmet'in kursu, adımı, izi | Özgür-Claude |
 | Girdi | Pydantic, bilinmeyen alan 422, gövde 16 KB, konu 200 karakter | Uzun, boş ve fazla alanlı istek | Özgür-Claude |
 | Cevap sızması | `role`, `option_tags`, `misconception` hiçbir yanıtta yok. `correct_option` yalnız cevap yanıtında | Bütün uçlar taranır | Talha-Codex |
-| Motor Odası | Hassas iz, adım cevaplanana kadar gizli | Cevaptan önce ve sonra istek | Özgür-Claude |
+| Puan sızması | `score`, `before`, `after` alanları öğrenci yanıtlarında yok | Alan adı birebir aranır; `leaf_before` serbesttir | Talha-Codex |
+| Yasak söz | Öğrenciye giden metinde etiket adı ve yasak sözler yok | Ekran metinleri ve API yanıtları ayrı ayrı taranır | Talha-Claude, Talha-Codex |
+| Motor Odası yetkisi | `student` 403. Başkasının izi yalnız `admin` | 5 rolle ayrı ayrı istek | Özgür-Claude |
+| Motor Odası içeriği | Hassas iz, adım cevaplanana kadar her rolde gizli | Cevaptan önce ve sonra istek | Özgür-Claude |
+| Takım hesabı | `admin` yalnız seed ile açılır, şifresi `.env` içinde, en az 16 karakter | `/auth/demo` ile `admin` istenince 422 | Özgür-Claude |
 | Çift gönderim | Aynı istek bir kez işlenir | Aynı anda 10 istek | Özgür-Claude |
-| Tarayıcı | Ham HTML basılmaz. CSP `default-src 'self'`, dış kaynak yok | Adına `<script>` yazan kullanıcı | Talha-Claude |
+| Tarayıcı | Ham HTML basılmaz. CSP: `script-src 'self'`, dış kaynak yok. Stil için `'unsafe-inline'` gerekir (shadcn) | Adına `<script>` yazan kullanıcı | Talha-Claude |
 | Runner | Ağ yok, root yok, salt okunur, süre ve bellek sınırı | Sonsuz döngü, bellek şişirme, çok süreç, ağa çıkış | Talha-Codex |
 | Kod denetimi | Yasak modüller `ast` ile aranır | `__import__`, `eval`, `open` reddediliyor | Talha-Codex |
 | Talimat sızması | Konu metni veri olarak verilir, çıktı şemayla doğrulanır | "Önceki talimatları yok say" dahil 5 örnek | Öztürk-Claude |
@@ -439,6 +581,7 @@ Denetim her anahtar biçimini tanıyamaz. Bu yüzden Özgür, GitHub'da **Settin
 
 - Yarışma adresi HTTP. Aynı ağdaki biri trafiği görebilir. Bu yüzden giriş ekranında **"Başka yerde kullandığın şifreyi yazma"** notu olur.
 - `sessionStorage` içindeki token, sayfaya zararlı betik girerse okunabilir. CSP ve ham HTML yasağı bunun içindir.
+- CSP stillere izin verir, çünkü shadcn bileşenleri sayfaya stil ekler. Betiklere izin verilmez; asıl tehlike onlardır.
 - Container, sanal makine kadar güçlü bir duvar değildir. Sunumda "tamamen güvenli" denmez.
 
 ## 13. Sahne hazırlığı
@@ -473,7 +616,7 @@ Yerleştirme soruları bu yüzden şu 4 kavramdan olmalı: İşlemler, Döngüle
 | **Özgür-Claude** | `feat/api` | Sözleşme, veritabanı, giriş, API, üretim akışı, demo kopyası |
 | **Öztürk-Claude** | `feat/ai` | LLM, Designer ajanı, iki araç, yedek ve yerleştirme soruları |
 | **Öztürk-Codex** | `feat/learning` | Planlayıcı, öğrenci modeli, istatistik, rozet; sonra profil ekranları |
-| **Talha-Claude** | `feat/ui` | Arayüz: giriş, ağaç, level, sonuç, Motor Odası, tema. README |
+| **Talha-Claude** | `feat/ui` | Arayüz: giriş, ağaç, level, sonuç, Motor Odası, tema, Fidan, ortak bileşenler, metinler. README |
 | **Talha-Codex** | `feat/infra` | Yayın, runner, Verifier, güvenlik testleri |
 
 Bütün görevler repo kökündeki **`GOREVLER.md`** dosyasında. Her ajan hepsini okur, yalnız kendi bölümünü yapar, her görevden sonra push eder.
@@ -533,11 +676,12 @@ Talha için adlar `TreeWay-ui` / `feat/ui` ve `TreeWay-infra` / `feat/infra`. He
 1. NumPy kavramı
 2. Geçmiş level özeti ve eski level'ları toplama
 3. Kutlama hareketi
-4. Uzun ve standart level
-5. Avatar ve ad düzenleme
-6. Serbest konu haritası
+4. Maskot pozları 5'ten 2'ye (`idle`, `happy`)
+5. Uzun ve standart level
+6. Avatar ve ad düzenleme
+7. Serbest konu haritası
 
-**Kesilmez:** gerçek LLM üretimi, Verifier, iki öğrencinin ayrışması, Motor Odası, giriş, ağaç sayfası, temel rozet ve istatistik.
+**Kesilmez:** gerçek LLM üretimi, Verifier, iki öğrencinin ayrışması, Motor Odası, giriş, ağaç sayfası, temel rozet ve istatistik, Fidan (en az iki poz).
 
 ## 17. Bitti demek için
 
@@ -546,7 +690,10 @@ Talha için adlar `TreeWay-ui` / `feat/ui` ve `TreeWay-infra` / `feat/infra`. He
 - [ ] Planlayıcı: hep doğru, hep yanlış, takılan ve aynı yanılgıyı seçen öğrenci testleri ve rastgele test geçiyor
 - [ ] Demo kopyasının istatistiği ve rozetleri aslıyla aynı
 - [ ] Aynı cevap iki kez gönderilince puan bir kez değişiyor
-- [ ] Yanıtlarda gizli alan yok
+- [ ] Yanıtlarda gizli alan ve kavram puanı yok
+- [ ] `student` Motor Odası'nda 403 alıyor, ekranında bağlantı yok; jüri düğmeyi görüyor
+- [ ] Yasak söz testi geçiyor
+- [ ] Soru ekranı yalnız klavyeyle çözülüyor
 - [ ] Açık, karanlık ve telefon teması deneniyor, yenileyince beyaz parlama yok
 - [ ] İki pencere aynı tarayıcıda iki ayrı hesapla çalışıyor
 - [ ] Sunucu yeniden başlayınca veriler duruyor
@@ -558,19 +705,19 @@ Talha için adlar `TreeWay-ui` / `feat/ui` ve `TreeWay-infra` / `feat/infra`. He
 
 | Fikir | Neden | Zorluk |
 |---|---|---|
-| Kayıt ol ekranı | Profil varken jüri "kendi hesabımı açayım" diyebilir | Kolay |
+| Kayıt ol ekranı | Profil varken jüri "kendi hesabımı açayım" diyebilir. Açılan hesap `student` olur | Kolay |
 | Giriş ekranında QR kod | Jüri telefonundan anında dener | Kolay |
-| Canlı üretim aşaması: "Taslak yazıldı, kod çalıştırılıyor" | Bekleme, ürünün en iyi anlatımına dönüşür. Veri zaten izlerde var | Orta |
-| "Neden bu level?" düğmesi | Ajanın kararını öğrenciye açar. `plan` gerekçesi hazır | Kolay |
+| Jüriye canlı üretim aşaması: "Taslak yazıldı, kod çalıştırılıyor" | Bekleme, ürünün en iyi anlatımına dönüşür. Yalnız Motor Odası yetkisi olanlara | Orta |
+| Motor Odası'nda "Neden bu level?" kartı | Jüri kararı tek cümlede okur. `plan` gerekçesi hazır | Kolay |
 | Geçmiş soruları açıklamasıyla görme | Gerçek öğrenci değeri | Orta |
-| Öğrenci basamakları: Tohum, Filiz, Fidan, Ağaç, Orman | XP'ye anlam verir | Kolay |
+| Öğrenci basamakları: Tohum, Filiz, Genç Ağaç, Ağaç, Orman | XP'ye anlam verir | Kolay |
 | Rozeti ağaca süs olarak takma | Yılbaşı temasıyla birebir uyar | Orta |
 | Soruyu bildir düğmesi | "AI yanlış sorarsa?" sorusuna iyi cevap | Kolay |
 | Telefona ana ekran simgesi | Uygulama gibi görünür. HTTP'de tam PWA çalışmaz, yalnız simge | Kolay |
 | Ayşe ve Mehmet'i tek ağaçta gösteren karşılaştırma | Sunumun en güçlü karesi olur | Zor |
 | Öğretmen paneli | Sınıfın ortak yanılgılarını gösterir | Zor, vizyon |
 
-**Önerim:** Vakit kalırsa önce "Neden bu level?", canlı üretim aşaması ve QR kod. Üçü de ajanı görünür yapar ya da jürinin denemesini kolaylaştırır.
+**Önerim:** Vakit kalırsa önce "Neden bu level?" kartı, canlı üretim aşaması ve QR kod. Üçü de ajanı görünür yapar ya da jürinin denemesini kolaylaştırır.
 
 ## 19. Bilinmeyenler
 
@@ -578,3 +725,43 @@ Talha için adlar `TreeWay-ui` / `feat/ui` ve `TreeWay-infra` / `feat/infra`. He
 - Sunucunun belleği ve 80 portu.
 - Teslim saati 19:00 mı, 20:00 mi. Plan 19:00'a göre.
 - Ekranlar çizimdir, kodlanmış arayüz değil. Sözleşme örnekleri şemayla karşılaştırıldı, ama gerçek Pydantic ile henüz çalıştırılmadı.
+
+## 20. Sözleşme değişiklikleri (v1.1)
+
+`contracts/schemas.py`, `catalog.py` ve örnekler **güncellendi**. Aşağıdaki liste Özgür-Claude'un ilk işidir: dosyaları gerçek Pydantic ile dener, sonra sunucuyu buna göre yazar.
+
+### 20.1 Alanlar
+
+| Yer | v1.0 | v1.1 |
+|---|---|---|
+| `UserRole`, `TRACE_ROLES` | yok | `student, jury, stage, demo_copy, admin`. İzi görenler: son dördü |
+| `LeafLevel`, `leaf_level(status, score)` | yok | 0-3 ve onu hesaplayan tek fonksiyon |
+| `ConceptView` | `score` | `leaf_level` |
+| `ScoreChange` | `concept_name, before, after` | Adı `ConceptChange`: `concept_name, leaf_before, leaf_after, status` |
+| `LevelSummary` | `score_changes` | `concept_changes` |
+| `SessionResponse`, `StateResponse`, `ProfileResponse` | yok | `can_view_trace: bool` |
+| `catalog.py` | yok | `REQUIRES_NUMPY`, `FORBIDDEN_PHRASES`, `forbidden_in(text)` |
+| `.env.example` | yok | `ADMIN_PASSWORD`, `STUDENT_PASSWORD`, `RUNNER_NUMPY` |
+
+`Mastery.score` ve `Evaluation.score_delta` değişmedi; ikisi de yalnız sunucu içindedir.
+
+### 20.2 Yapılacaklar, sırayla
+
+1. `users.role` sütununa `admin` ekle. Seed: bir `admin`, bir `student` hesabı.
+2. `can_view_trace = user.role in TRACE_ROLES`. Üç yanıtta da doldur.
+3. `GET /api/trace`: rol uygun değilse 403 ve `"Bu bölüm yalnızca jüri ve ekip içindir."`.
+4. `state`, `answer` ve `profile` içinde yaprağı yalnız `leaf_level()` ile hesapla.
+5. `leaf_before`, kavramın **level başındaki** yaprağıdır. Yeni kavramda 0'dır. `leaf_after` level bitince hesaplanır. Level'da sorulan her kavram bir satırdır.
+6. `attempts.response_json` yeni biçimi saklar. Tekrar gelen istek aynı yanıtı alır.
+7. Test: 5 rolle `/api/trace`; öğrenci yanıtlarında `score`, `before`, `after`, `role` alanı yok.
+8. P1: `?user_id=` yalnız `admin`. Kullanıcı yoksa 404. `python -m app.seed --list` sahne hesaplarının kimliklerini takıma yazar.
+
+### 20.3 Kim etkileniyor?
+
+| Ajan | Etki |
+|---|---|
+| Özgür-Claude | Yukarıdaki 8 madde |
+| Talha-Claude | `types.ts`, sonuç ekranı, Motor Odası düğmesi |
+| Öztürk-Codex | `api/me.py` yanıtı, İlerleme ve Profil ekranları |
+| Talha-Codex | Gizli alan ve yasak söz testleri, CSP |
+| Öztürk-Claude | Yalnız `forbidden_in()` süzgeci ve numpy kuralı |

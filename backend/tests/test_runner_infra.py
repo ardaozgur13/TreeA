@@ -42,7 +42,22 @@ class InfraTests(unittest.TestCase):
         for service in services.values():
             self.assertEqual(Path(service["build"]["context"]).resolve(), ROOT)
         self.assertEqual(services["api"]["build"]["target"], "api")
-        self.assertEqual(services["nginx"]["ports"][0]["published"], "80")
+        self.assertEqual([port["published"] for service in services.values()
+                          for port in service.get("ports", [])], ["80"])
+        self.assertEqual(services["nginx"]["ports"][0]["target"], 8080)
+        for service in services.values():
+            self.assertTrue(service["read_only"])
+            self.assertIn("ALL", service["cap_drop"])
+            self.assertIn("no-new-privileges:true", service["security_opt"])
+        runner = services["runner"]
+        self.assertEqual(runner["user"], services["api"]["user"])
+        self.assertNotIn(runner["user"].split(":")[0], ("0", "root"))
+        self.assertEqual(runner["network_mode"], "none")
+        self.assertEqual(runner["pids_limit"], 64)
+        self.assertEqual(int(runner["mem_limit"]), 512 * 1024 * 1024)
+        self.assertEqual(float(runner["cpus"]), 0.5)
+        self.assertNotIn("env_file", runner)
+        self.assertNotIn("environment", runner)
         mounts = {v["target"]: v for v in services["api"]["volumes"]}
         self.assertEqual(mounts["/data"]["type"], "volume")
         self.assertTrue(mounts["/run/treeway"]["read_only"])

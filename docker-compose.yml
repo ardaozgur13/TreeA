@@ -17,6 +17,8 @@ services:
       dockerfile: backend/Dockerfile
       target: api
     depends_on: [runner]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777"]
     user: "10001:10001"
     env_file: .env
     environment:

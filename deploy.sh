@@ -1,6 +1,13 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
+umask 077
+if [ ! -f .env ] || [ -L .env ]; then
+    echo "Yayın için normal bir .env dosyası gerekli." >&2
+    exit 1
+fi
+chmod 600 .env
+[ "$(stat -c %a .env)" = 600 ] || exit 1
 git pull --ff-only
 docker compose build
 docker compose up -d --remove-orphans

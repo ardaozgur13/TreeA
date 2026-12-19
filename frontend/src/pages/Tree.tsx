@@ -1,13 +1,14 @@
-// /: ağaç sayfası (UI-3). Fidan bu sayfada yok. 1024 px üstünde sağda ilerleme ve son rozetler (UI-10).
+// /: ana sayfa (UI-3): selamlama, Devam et kartı ve öğrenme yolu. Fidan bu sayfada yok. 1024 px üstünde sağda ilerleme ve son rozetler (UI-10).
 import { Award } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api } from '@/api'
 import { Leaves } from '@/components/Leaves'
 import { EmptyCard, ErrorCard, LoadingCards } from '@/components/StateViews'
-import { TreeView } from '@/components/TreeView'
+import { HomeHeader } from '@/components/HomeHeader'
+import { HomeBackdrop, HomeHills } from '@/components/HomeScene'
+import { LearningPath } from '@/components/LearningPath'
 import { Card } from '@/components/ui/card'
-import { SnowGround, Snowflakes } from '@/components/Winter'
 import { tr } from '@/copy/tr'
 import { useCourse } from '@/course'
 import { useMediaQuery, WIDE } from '@/lib/useMediaQuery'
@@ -27,9 +28,10 @@ export function Tree() {
 
   return (
     <div className="flex w-full gap-6 lg:items-start">
-      <section className="relative min-w-0 flex-1 px-4 pt-4" aria-label={tr.tree.title}>
-        <Snowflakes />
+      <section className="relative min-w-0 flex-1 overflow-hidden pt-5" aria-label={tr.tree.title}>
+        <HomeBackdrop />
         <h1 className="sr-only">{tr.tree.title}</h1>
+        <div className="relative px-4">
         {!state.supported ? (
           <EmptyCard title={tr.start.unsupportedTitle}>
             <p>{tr.start.unsupportedText}</p>
@@ -46,12 +48,18 @@ export function Tree() {
                 <EmptyCard title={tr.tree.emptyTitle}>{tr.tree.emptyText}</EmptyCard>
               </div>
             )}
-            <TreeView state={state} onStart={() => navigate('/level')} onGoal={() => navigate('/ilerleme')} />
+            {!noLevels && <HomeHeader state={state} onStart={() => navigate('/level')} />}
+            <div className="mx-auto mt-6 mb-4 flex max-w-[480px] items-center justify-between rounded-2xl px-5 py-3 text-hero-text" style={{ background: 'var(--hero-to)' }}>
+              <div>
+                <h2 className="text-lg font-extrabold">{tr.home.pathTitle}</h2>
+                <p className="text-sm text-hero-muted">{tr.home.pathSub(state.levels.length)}</p>
+              </div>
+            </div>
+            <LearningPath state={state} onStart={() => navigate('/level')} onGoal={() => navigate('/ilerleme')} />
           </>
         )}
-        <div className="mx-auto max-w-[480px]">
-          <SnowGround />
         </div>
+        <HomeHills />
       </section>
       <WideAside concepts={state.concepts} />
     </div>

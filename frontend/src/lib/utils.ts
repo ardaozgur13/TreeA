@@ -4,7 +4,7 @@ import { extendTailwindMerge } from 'tailwind-merge'
 // Kendi renk adlarımızı tanıt; yoksa `border-success` kenar kalınlığı sanılır ve `border-2` silinir.
 const COLORS = [
   'bg', 'surface', 'surface-2', 'text', 'muted', 'line', 'primary', 'primary-strong', 'primary-dark',
-  'success', 'success-strong', 'error', 'danger-strong', 'gold', 'trunk', 'pine', 'code-bg', 'code-text',
+  'success', 'success-strong', 'error', 'danger-strong', 'gold', 'trunk', 'pine', 'code-bg', 'code-text', 'hero-text', 'hero-muted', 'node-idle',
 ]
 const twMerge = extendTailwindMerge({
   extend: {

@@ -2,6 +2,17 @@
 // Öğrenciye giden hiçbir metinde etiket adı, "yanılgı" ya da kavram puanı geçmez.
 // `motor` bölümü yalnız yetkili rollere görünür; yasak söz testinin dışındadır.
 
+/** Sayıya belirtme hâli iyelik eki: 7'sini, 6'sını, 3'ünü, 10'unu. Sayının okunuşundaki son kelimeye göre seçilir. */
+function accusative(n: number): string {
+  const ones = ['ını', 'ini', 'sini', 'ünü', 'ünü', 'ini', 'sını', 'sini', 'ini', 'unu']
+  const tens = ['', 'unu', 'sini', 'unu', 'ını', 'sini', 'ını', 'ini', 'ini', 'ını']
+  const a = Math.abs(Math.trunc(n))
+  if (a === 0) return 'ını'
+  if (a % 10) return ones[a % 10]
+  if (a % 100) return tens[(a / 10) % 10]
+  return a % 1000 ? 'ünü' : 'ini'
+}
+
 export const tr = {
   app: {
     name: 'TreeWay',
@@ -106,6 +117,28 @@ export const tr = {
     root: 'Kök',
   },
 
+  home: {
+    hello: (name: string) => `Merhaba, ${name}!`,
+    goal: (topic: string) => `Hedef: ${topic}`,
+    statXp: 'XP',
+    statXpSub: 'toplam',
+    statLevels: 'Level',
+    statLevelsSub: 'tamamlandı',
+    statConcepts: 'Kavram',
+    statConceptsSub: (total: number) => `/ ${total} görüldü`,
+    continueLabel: 'Sıradaki level',
+    progress: (done: number, total: number) => `${done} / ${total} soru`,
+    start: 'Başla',
+    resume: 'Devam et',
+    preparing: 'Dalın hazırlanıyor',
+    preparingText: 'Son cevaplarına göre yeni sorular tasarlanıyor.',
+    pathTitle: 'Yolun',
+    pathSub: (n: number) => (n > 0 ? `${n}. level` : 'İlk level'),
+    goalNode: 'Hedef',
+    nextBranch: 'Sonraki dal cevaplarınla şekillenecek',
+    startBubble: 'Başla',
+  },
+
   level: {
     question: 'Bu kod ekrana ne yazar?',
     answer: 'Cevapla',
@@ -186,6 +219,10 @@ export const tr = {
     badges: 'Rozetler',
     earned: 'Kazandın',
     collection: 'Kazandığın rozetler',
+    collectionOf: (earned: number, total: number) => `${total} rozetin ${earned}'${accusative(earned)} kazandın`,
+    /** Koşul metninde hedef sayısından sonra gelen birim bunlardan biriyse "N birim kaldı" yazılır. */
+    badgeUnits: ['level', 'soru', 'kavram'],
+    left: (n: number, unit: string) => `${n} ${unit} kaldı`,
     profile: 'Profil',
     goal: (topic: string) => `Hedef: ${topic}`,
     noGoal: 'Konu seçtiğinde hedefin burada görünecek.',

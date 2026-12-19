@@ -130,7 +130,7 @@ Telefonda akıcı, kökten yukarı büyüyen ağaçlı öğrenme arayüzü. Tak�
 - [x] **UI-8** README: takım şablonu. Bilmediğin alanı uydurma, "DOLDURULACAK" yaz. Jüri bölümüne şunu koy: "Agent'ın kararlarını görmek için Jüri olarak girin, ağaç sayfasındaki Motor Odası butonuna basın."
 - [x] **UI-9** **Güvenlik:** `dangerouslySetInnerHTML` yok; kod ve açıklama düz metin basılır. Token yalnız `sessionStorage`'da, adrese ve loga yazılmaz. Dış kaynak (CDN, font, analitik) yok.
 - [x] **UI-10** **Geniş ekran (1024 px üstü):** solda menü, ortada ağaç, sağda ilerleme ve son rozetler. Vakit yetmezse tek sütun kalır.
-- [ ] **UI-11** **Yasak söz testi:** `tr.ts` (Motor Odası metinleri hariç) ve sahte veriyle çizilen öğrenci ekranlarında "yanılgı", "misconception", "hata yaptın" ve 17 etiket adı yok. Etiketleri elle yazma: test `contracts/catalog.py` dosyasını okuyup `^ {4}"([a-z_]+)": "` desenini arar ve 17 ad bulduğunu da doğrular.
+- [x] **UI-11** **Yasak söz testi:** `tr.ts` (Motor Odası metinleri hariç) ve sahte veriyle çizilen öğrenci ekranlarında "yanılgı", "misconception", "hata yaptın" ve 17 etiket adı yok. Etiketleri elle yazma: test `contracts/catalog.py` dosyasını okuyup `^ {4}"([a-z_]+)": "` desenini arar ve 17 ad bulduğunu da doğrular.
 
 ### Bitti demek için
 - 360, 390 ve 1280 piksel genişlikte taşma yok; açık ve karanlık tema okunuyor, yenileyince beyaz parlama yok.

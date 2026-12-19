@@ -12,3 +12,4 @@ for p in (str(ROOT), str(BACKEND)):
 # Testte gerçek gizli değer kullanılmaz; her test oturumu rastgele bir JWT anahtarı üretir.
 os.environ.setdefault("JWT_SECRET", os.urandom(32).hex())
 os.environ.setdefault("TREEWAY_ENV", "test")
+os.environ.setdefault("TREEWAY_DB", str(Path(os.environ.get("TEMP", "/tmp")) / f"treeway-test-{os.getpid()}.db"))

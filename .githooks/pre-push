@@ -1,0 +1,9 @@
+#!/bin/sh
+# master ve integration yalnız GitHub'da PR ile değişir.
+while read -r yerel _ uzak _; do
+  case "$uzak" in
+    refs/heads/master|refs/heads/integration)
+      echo "DUR: ${uzak#refs/heads/} dalına doğrudan push yok. Kendi dalını push et, GitHub'da PR aç."; exit 1 ;;
+  esac
+done
+exit 0

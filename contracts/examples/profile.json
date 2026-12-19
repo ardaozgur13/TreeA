@@ -1,0 +1,195 @@
+{
+  "display_name": "Ayşe",
+  "avatar": "sprout",
+  "goal": "Python'dan makine öğrenmesine",
+  "step_count": 2,
+  "stats": {
+    "levels_done": 3,
+    "answered": 6,
+    "correct": 5,
+    "seconds": 540,
+    "streak_days": 1,
+    "xp": 45,
+    "concepts_seen": 6,
+    "concepts_total": 9
+  },
+  "concepts": [
+    {
+      "key": "operators",
+      "name": "İşlemler",
+      "status": "review",
+      "score": 80,
+      "prerequisites": []
+    },
+    {
+      "key": "conditions",
+      "name": "Koşullar",
+      "status": "review",
+      "score": 80,
+      "prerequisites": [
+        "operators"
+      ]
+    },
+    {
+      "key": "loops",
+      "name": "Döngüler",
+      "status": "learning",
+      "score": 60,
+      "prerequisites": [
+        "conditions"
+      ]
+    },
+    {
+      "key": "lists",
+      "name": "Listeler",
+      "status": "learning",
+      "score": 60,
+      "prerequisites": [
+        "loops"
+      ]
+    },
+    {
+      "key": "functions",
+      "name": "Fonksiyonlar",
+      "status": "learning",
+      "score": 35,
+      "prerequisites": [
+        "lists"
+      ]
+    },
+    {
+      "key": "dicts",
+      "name": "Sözlükler",
+      "status": "learning",
+      "score": 60,
+      "prerequisites": [
+        "lists"
+      ]
+    },
+    {
+      "key": "linear_prediction",
+      "name": "Tahmin (y = wx + b)",
+      "status": "unseen",
+      "score": null,
+      "prerequisites": [
+        "functions"
+      ]
+    },
+    {
+      "key": "mse",
+      "name": "Hata (MSE)",
+      "status": "unseen",
+      "score": null,
+      "prerequisites": [
+        "linear_prediction"
+      ]
+    },
+    {
+      "key": "gradient_step",
+      "name": "Gradyan adımı",
+      "status": "unseen",
+      "score": null,
+      "prerequisites": [
+        "mse"
+      ]
+    }
+  ],
+  "badges": [
+    {
+      "key": "ilk_filiz",
+      "name": "İlk Filiz",
+      "condition": "1 soru cevapla",
+      "earned": true,
+      "progress": 1,
+      "target": 1
+    },
+    {
+      "key": "ilk_yaprak",
+      "name": "İlk Yaprak",
+      "condition": "1 level tamamla",
+      "earned": true,
+      "progress": 1,
+      "target": 1
+    },
+    {
+      "key": "dort_adim",
+      "name": "Dört Adım",
+      "condition": "4 soru cevapla",
+      "earned": true,
+      "progress": 4,
+      "target": 4
+    },
+    {
+      "key": "kok_saldim",
+      "name": "Kök Saldım",
+      "condition": "3 level tamamla",
+      "earned": true,
+      "progress": 3,
+      "target": 3
+    },
+    {
+      "key": "dal_verdim",
+      "name": "Dal Verdim",
+      "condition": "4 level tamamla",
+      "earned": false,
+      "progress": 3,
+      "target": 4
+    },
+    {
+      "key": "merakli",
+      "name": "Meraklı",
+      "condition": "1 soruda ipucunu aç",
+      "earned": true,
+      "progress": 1,
+      "target": 1
+    },
+    {
+      "key": "yeniden_filiz",
+      "name": "Yeniden Filiz",
+      "condition": "Önce kaçırdığın bir kavramda doğru cevap ver",
+      "earned": false,
+      "progress": 0,
+      "target": 1
+    },
+    {
+      "key": "kasif",
+      "name": "Kâşif",
+      "condition": "3 kavram gör",
+      "earned": true,
+      "progress": 3,
+      "target": 3
+    },
+    {
+      "key": "yeni_ufuk",
+      "name": "Yeni Ufuk",
+      "condition": "8 kavram gör",
+      "earned": false,
+      "progress": 6,
+      "target": 8
+    },
+    {
+      "key": "kis_agaci",
+      "name": "Kış Ağacı",
+      "condition": "15 Aralık - 7 Ocak arasında 1 level tamamla",
+      "earned": true,
+      "progress": 1,
+      "target": 1
+    },
+    {
+      "key": "on_yaprak",
+      "name": "On Yaprak",
+      "condition": "10 level tamamla",
+      "earned": false,
+      "progress": 3,
+      "target": 10
+    },
+    {
+      "key": "ulu_cinar",
+      "name": "Ulu Çınar",
+      "condition": "50 soru cevapla",
+      "earned": false,
+      "progress": 6,
+      "target": 50
+    }
+  ]
+}

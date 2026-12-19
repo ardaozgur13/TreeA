@@ -1,0 +1,32 @@
+{
+  "public": {
+    "type": "predict_output",
+    "intro_card": null,
+    "prompt": "Bu kod ne yazdırır?",
+    "code": "def add(x, items=[]):\n    items.append(x)\n    return items\nadd(1)\nprint(add(2))",
+    "options": [
+      {
+        "id": "o1",
+        "text": "[2]"
+      },
+      {
+        "id": "o2",
+        "text": "[1, 2]"
+      },
+      {
+        "id": "o3",
+        "text": "None"
+      }
+    ]
+  },
+  "secret": {
+    "correct_option": "o2",
+    "option_tags": {
+      "o1": "mutable_default",
+      "o2": null,
+      "o3": "inplace_returns_none"
+    },
+    "hint": "Varsayılan değer ne zaman oluşturuluyor?",
+    "explanation": "Varsayılan liste fonksiyon tanımlanırken bir kez oluşur ve çağrılar arasında paylaşılır."
+  }
+}

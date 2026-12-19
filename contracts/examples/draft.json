@@ -1,0 +1,25 @@
+{
+  "idx": 2,
+  "role": "review",
+  "concept": "functions",
+  "difficulty": 2,
+  "target_misconception": null,
+  "context": "Bir oyunda skor biriktiren fonksiyon",
+  "intro_card": null,
+  "prompt": "Bu kod ne yazdırır?",
+  "code": "def add(x, items=[]):\n    items.append(x)\n    return items\nadd(1)\nprint(add(2))",
+  "misconception_variants": [
+    {
+      "tag": "mutable_default",
+      "belief": "Varsayılan liste her çağrıda yenilenir",
+      "code": "def add(x, items=None):\n    items = []\n    items.append(x)\n    return items\nadd(1)\nprint(add(2))"
+    },
+    {
+      "tag": "inplace_returns_none",
+      "belief": "append yeni listeyi döndürür",
+      "code": "def add(x, items=[]):\n    items = items.append(x)\n    return items\nadd(1)\nprint(add(2))"
+    }
+  ],
+  "hint": "Varsayılan değer ne zaman oluşturuluyor?",
+  "explanation": "Varsayılan liste fonksiyon tanımlanırken bir kez oluşur ve çağrılar arasında paylaşılır."
+}

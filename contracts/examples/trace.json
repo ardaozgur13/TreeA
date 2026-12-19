@@ -1,0 +1,26 @@
+[
+  {
+    "id": 41,
+    "level_seq": 4,
+    "kind": "plan",
+    "text": "Level 4 planlandı. Son cevap yeni bir bağlamda yeniden sınanacak.",
+    "payload": {
+      "based_on_attempt_id": "at_18",
+      "steps": [
+        "functions",
+        "loops"
+      ]
+    },
+    "hidden": false,
+    "created_at": "2026-12-19T16:42:10Z"
+  },
+  {
+    "id": 42,
+    "level_seq": 4,
+    "kind": "run",
+    "text": "Kodlar sandbox'ta çalıştırıldı.",
+    "payload": null,
+    "hidden": true,
+    "created_at": "2026-12-19T16:42:15Z"
+  }
+]

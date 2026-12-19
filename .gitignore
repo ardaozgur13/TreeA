@@ -1,0 +1,23 @@
+# Gizli bilgi
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Veritabanı
+*.db
+*.db-*
+*.sqlite*
+
+# Üretilenler
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+*.log
+.DS_Store

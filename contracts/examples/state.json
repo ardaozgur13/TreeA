@@ -1,0 +1,180 @@
+{
+  "course_id": "c_1",
+  "topic": "Python'dan makine öğrenmesine",
+  "supported": true,
+  "status": "active",
+  "display_name": "Ayşe",
+  "avatar": "sprout",
+  "label": "demo kopyası",
+  "xp": 45,
+  "concepts": [
+    {
+      "key": "operators",
+      "name": "İşlemler",
+      "status": "review",
+      "score": 80,
+      "prerequisites": []
+    },
+    {
+      "key": "conditions",
+      "name": "Koşullar",
+      "status": "review",
+      "score": 80,
+      "prerequisites": [
+        "operators"
+      ]
+    },
+    {
+      "key": "loops",
+      "name": "Döngüler",
+      "status": "learning",
+      "score": 60,
+      "prerequisites": [
+        "conditions"
+      ]
+    },
+    {
+      "key": "lists",
+      "name": "Listeler",
+      "status": "learning",
+      "score": 60,
+      "prerequisites": [
+        "loops"
+      ]
+    },
+    {
+      "key": "functions",
+      "name": "Fonksiyonlar",
+      "status": "learning",
+      "score": 50,
+      "prerequisites": [
+        "lists"
+      ]
+    },
+    {
+      "key": "dicts",
+      "name": "Sözlükler",
+      "status": "learning",
+      "score": 60,
+      "prerequisites": [
+        "lists"
+      ]
+    },
+    {
+      "key": "linear_prediction",
+      "name": "Tahmin (y = wx + b)",
+      "status": "unseen",
+      "score": null,
+      "prerequisites": [
+        "functions"
+      ]
+    },
+    {
+      "key": "mse",
+      "name": "Hata (MSE)",
+      "status": "unseen",
+      "score": null,
+      "prerequisites": [
+        "linear_prediction"
+      ]
+    },
+    {
+      "key": "gradient_step",
+      "name": "Gradyan adımı",
+      "status": "unseen",
+      "score": null,
+      "prerequisites": [
+        "mse"
+      ]
+    }
+  ],
+  "placement": [],
+  "levels": [
+    {
+      "seq": 1,
+      "title": "Level 1: Listeler",
+      "note": "yeni kavram",
+      "status": "done",
+      "side": "left",
+      "step_count": 2,
+      "correct": 2,
+      "xp_earned": 20
+    },
+    {
+      "seq": 2,
+      "title": "Level 2: Fonksiyonlar",
+      "note": "yeni kavram",
+      "status": "done",
+      "side": "right",
+      "step_count": 2,
+      "correct": 2,
+      "xp_earned": 15
+    },
+    {
+      "seq": 3,
+      "title": "Level 3: Sözlükler",
+      "note": "yeni kavram",
+      "status": "active",
+      "side": "left",
+      "step_count": 2,
+      "correct": 1,
+      "xp_earned": 10
+    }
+  ],
+  "active_steps": [
+    {
+      "id": "st_90",
+      "idx": 1,
+      "status": "ready",
+      "answered": true,
+      "hint_opened": false,
+      "step": {
+        "type": "predict_output",
+        "intro_card": null,
+        "prompt": "Bu kod ne yazdırır?",
+        "code": "d = {'a': 1}\nd['a'] = 5\nfor k in d:\n    print(k)",
+        "options": [
+          {
+            "id": "o1",
+            "text": "a"
+          },
+          {
+            "id": "o2",
+            "text": "5"
+          },
+          {
+            "id": "o3",
+            "text": "a a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "st_91",
+      "idx": 2,
+      "status": "ready",
+      "answered": false,
+      "hint_opened": false,
+      "step": {
+        "type": "predict_output",
+        "intro_card": null,
+        "prompt": "Bu kod ne yazdırır?",
+        "code": "def add(x, items=[]):\n    items.append(x)\n    return items\nadd(1)\nprint(add(2))",
+        "options": [
+          {
+            "id": "o1",
+            "text": "[2]"
+          },
+          {
+            "id": "o2",
+            "text": "[1, 2]"
+          },
+          {
+            "id": "o3",
+            "text": "None"
+          }
+        ]
+      }
+    }
+  ]
+}

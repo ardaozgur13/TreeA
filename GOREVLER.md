@@ -325,7 +325,7 @@ Site erkenden canlıda olsun; LLM'in yazdığı kod yalıtılmış çalışsın;
 - [x] **ALT-1** `.gitignore` ve `.env.example` hazır; eksik varsa tamamla, `.dockerignore` ekle (`.env`, `.git`, `*.db`). Denetimin çalıştığını sahte bir anahtarla dene, o denemeyi commit etme.
 - [x] **ALT-2** Compose: `nginx` (80), `api`, `runner`. Derleme bağlamı **repo kökü**, `contracts/` imaja girer. SQLite volume'da. `deploy.sh`: çek, derle, başlat, `/api/health` bekle. **16:15'te telefondan açılmalı.**
 - [x] **ALT-3** Runner: `exec.py` ve `server.py` (bölüm 11.4). Aynı anda tek iş, süre aşımında bütün süreç grubu kapanır. **Ağsız çalıştır:** `network_mode: none`, API ile paylaşılan Unix soketi. 20 dakikada olmazsa `sandbox_net` (`internal: true`) kullan ve bunu yaz.
-- [ ] **ALT-4** Verifier: bölüm 11.3'teki 7 kural. Ret gerekçesi ajana yol göstermeli: "mutable_default ve inplace_returns_none aynı çıktıyı verdi: [2]".
+- [x] **ALT-4** Verifier: bölüm 11.3'teki 7 kural. Ret gerekçesi ajana yol göstermeli: "mutable_default ve inplace_returns_none aynı çıktıyı verdi: [2]".
 - [ ] **ALT-5** Güvenlik testleri: sonsuz döngü, bellek şişirme, çok süreç, çok çıktı, ağa çıkış, dosya yazma.
 - [ ] **ALT-6** Gizli alan testi (`/api/trace` dışındaki bütün yanıtlar): `role`, `option_tags`, `misconception`, `score`, `before`, `after` alanı yok; `correct_option` yalnız cevap yanıtında. Alan adını birebir karşılaştır, `leaf_before` serbest. Ayrıca `student` ile `/api/trace` 403.
 - [ ] **ALT-11** Yasak söz testi: aynı yanıtların bütün metinlerinde `catalog.forbidden_in()` boş döner.

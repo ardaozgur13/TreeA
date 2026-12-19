@@ -13,6 +13,8 @@ export interface LoginRequest {
 }
 export interface DemoRequest {
   template: 'jury' | 'ayse' | 'mehmet'
+  /** Ortak demo şifresi; sunucudaki DEMO_PASSWORD ile karşılaştırılır. */
+  password?: string
 }
 export interface CourseRequest {
   topic: string

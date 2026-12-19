@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api, ApiError, json } from '@/api'
 import { Mascot } from '@/components/Mascot'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { DecoratedPine } from '@/components/Winter'
 import { tr } from '@/copy/tr'
 import { getSession, setSession } from '@/session'
@@ -20,6 +21,9 @@ export function Login() {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState<null | 'login' | DemoRequest['template']>(null)
   const [error, setError] = useState<string | null>(null)
+  const [demoKind, setDemoKind] = useState<DemoRequest['template'] | null>(null)
+  const [demoPassword, setDemoPassword] = useState('')
+  const [demoError, setDemoError] = useState<string | null>(null)
 
   if (getSession()) return <Navigate to="/" replace />
 
@@ -28,14 +32,31 @@ export function Login() {
     navigate(s.active_course_id ? '/' : '/basla', { replace: true })
   }
 
-  async function demo(kind: DemoRequest['template']) {
+  const demoNames = { jury: tr.login.jury, ayse: tr.login.demoAyse, mehmet: tr.login.demoMehmet }
+
+  function openDemo(kind: DemoRequest['template']) {
     if (busy) return
-    setBusy(kind)
-    setError(null)
+    setDemoKind(kind)
+    setDemoPassword('')
+    setDemoError(null)
+  }
+
+  async function demo(e: FormEvent) {
+    e.preventDefault()
+    if (busy || !demoKind || !demoPassword) return
+    setBusy(demoKind)
+    setDemoError(null)
     try {
-      done(await api<SessionResponse>('/auth/demo', json('POST', { template: kind })))
-    } catch (e) {
-      setError(e instanceof ApiError && e.status !== 0 ? e.detail || tr.login.demoFailed : tr.common.errorNetwork)
+      done(await api<SessionResponse>('/auth/demo', json('POST', { template: demoKind, password: demoPassword })))
+    } catch (err) {
+      setDemoError(
+        err instanceof ApiError && err.status === 401
+          ? tr.login.demoWrong
+          : err instanceof ApiError && err.status !== 0
+            ? err.detail || tr.login.demoFailed
+            : tr.common.errorNetwork,
+      )
+      setDemoPassword('')
     } finally {
       setBusy(null)
     }
@@ -69,14 +90,14 @@ export function Login() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <Button block onClick={() => void demo('jury')} disabled={!!busy}>
-            {busy === 'jury' ? tr.login.submitting : tr.login.jury}
+          <Button block onClick={() => openDemo('jury')} disabled={!!busy}>
+            {tr.login.jury}
           </Button>
           <div className="grid grid-cols-2 gap-3">
-            <Button variant="secondary" onClick={() => void demo('ayse')} disabled={!!busy}>
+            <Button variant="secondary" onClick={() => openDemo('ayse')} disabled={!!busy}>
               {tr.login.demoAyse}
             </Button>
-            <Button variant="secondary" onClick={() => void demo('mehmet')} disabled={!!busy}>
+            <Button variant="secondary" onClick={() => openDemo('mehmet')} disabled={!!busy}>
               {tr.login.demoMehmet}
             </Button>
           </div>
@@ -126,6 +147,35 @@ export function Login() {
           <Link to="/kayit" className="rounded font-bold text-primary underline-offset-4 hover:underline">{tr.login.toRegister}</Link>
         </p>
       </div>
+      <Dialog open={demoKind !== null} onOpenChange={(open) => { if (!open && !busy) setDemoKind(null) }}>
+        <DialogContent>
+          <DialogTitle className="text-2xl">{demoKind ? tr.login.demoTitle(demoNames[demoKind]) : ''}</DialogTitle>
+          <DialogDescription>{tr.login.demoHelp}</DialogDescription>
+          <form onSubmit={demo} className="mt-4 flex flex-col gap-3" noValidate>
+            <label className="flex flex-col">
+              <span className="sr-only">{tr.login.demoPassword}</span>
+              <input
+                autoFocus
+                placeholder={tr.login.demoPassword}
+                className={inputCls}
+                type="password"
+                autoComplete="off"
+                maxLength={128}
+                value={demoPassword}
+                onChange={(e) => setDemoPassword(e.target.value)}
+              />
+            </label>
+            {demoError && (
+              <p role="alert" className="rounded-xl border-2 border-error bg-surface p-3 text-sm text-text">
+                {demoError}
+              </p>
+            )}
+            <Button type="submit" block disabled={!!busy || !demoPassword}>
+              {busy && busy !== 'login' ? tr.login.submitting : tr.login.demoEnter}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </main>
   )
 }

@@ -1,4 +1,10 @@
-"""POST /api/auth/login, /api/auth/demo (API-5) ve /api/auth/register (doküman bölüm 18: kayıt ol)."""
+"""POST /api/auth/login, /api/auth/demo (API-5) ve /api/auth/register (doküman bölüm 18: kayıt ol).
+
+Demo ve jüri girişleri sunucudaki .env içindeki ortak DEMO_PASSWORD ile açılır. Şifre repoda yazmaz.
+"""
+import asyncio
+import hmac
+import os
 import re
 import secrets
 import threading
@@ -40,6 +46,24 @@ class RegisterRequest(Request):
     username: str = Field(min_length=1, max_length=40)
     password: str = Field(min_length=1, max_length=72)  # bcrypt sınırı 72 bayt
     display_name: str = Field(min_length=1, max_length=40)
+
+
+class DemoLoginRequest(DemoRequest):
+    """Demo isteği ve ortak demo şifresi. contracts/ dondurulduğu için alan burada eklenir."""
+    password: str | None = Field(default=None, max_length=128)
+
+
+BAD_DEMO_PASSWORD = "Şifre doğru değil. Yeniden dene."
+DEMO_CLOSED = "Demo girişi şu an kapalı."
+DEMO_FAIL_DELAY = 1.0  # yanlış şifrede bekleme: deneme yanılmayı yavaşlatır
+
+
+def demo_password_ok(given: str | None) -> bool | None:
+    """True: girilebilir, False: şifre yanlış, None: canlıda şifre tanımlı değil (demo kapalı)."""
+    expected = os.environ.get("DEMO_PASSWORD", "")
+    if not expected:
+        return True if os.environ.get("TREEWAY_ENV", "prod") in ("dev", "test") else None
+    return hmac.compare_digest((given or "").encode(), expected.encode())
 
 
 TEMPLATE_MISSING = "Demo hesabı şu an hazır değil: sahne şablonu bulunamadı. Sunucuda seed komutu çalıştırılmalı."
@@ -133,5 +157,11 @@ async def login(body: LoginRequest, session: Session = Depends(get_session)):
 
 
 @router.post("/demo", response_model=SessionResponse)
-async def demo(body: DemoRequest, session: Session = Depends(get_session)):
-    return await run_in_threadpool(_demo, session, body)
+async def demo(body: DemoLoginRequest, session: Session = Depends(get_session)):
+    ok = demo_password_ok(body.password)
+    if ok is None:
+        raise HTTPException(status_code=503, detail=DEMO_CLOSED)
+    if not ok:
+        await asyncio.sleep(DEMO_FAIL_DELAY)
+        raise HTTPException(status_code=401, detail=BAD_DEMO_PASSWORD)
+    return await run_in_threadpool(_demo, session, DemoRequest(template=body.template))

@@ -16,3 +16,9 @@ def get_fallback(spec: PlanStep) -> VerifiedStep:
     if spec.needs_intro and spec.target_misconception:
         step.public.intro_card = _DATA["intro_cards"][spec.target_misconception]
     return step
+
+
+def examples(concept: str) -> list[dict]:
+    """Designer'a yöntem örneği: kavramın denetimden geçmiş kodu ve yanılgı kodları."""
+    return [{"code": d["code"], "misconception_variants": d["misconception_variants"]}
+            for d in (s["draft"] for s in _DATA["steps"]) if d["concept"] == concept]

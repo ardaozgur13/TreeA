@@ -90,3 +90,10 @@ def test_returned_steps_are_copies():
     placement.placement_items()[0][1].public.code = "bozuk"
     assert fallback.get_fallback(spec).public.code != "bozuk"
     assert placement.placement_items()[0][1].public.code != "bozuk"
+
+
+def test_every_concept_gives_the_agent_verified_examples():
+    from app.fallback import examples
+    for key, *_ in CONCEPTS:
+        shown = examples(key)
+        assert len(shown) == 2 and all(set(e) == {"code", "misconception_variants"} for e in shown)

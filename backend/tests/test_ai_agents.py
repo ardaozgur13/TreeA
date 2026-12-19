@@ -25,8 +25,9 @@ def state(**kw):
 
 
 def reply(name, args=None):
-    step = {"type": "function_call", "id": f"id-{name}", "name": name, "arguments": args or {}}
-    return llm.Reply(calls=[llm.ToolCall(step["id"], name, step["arguments"])], steps=[step])
+    block = {"type": "tool_use", "id": f"id-{name}", "name": name, "input": args or {}}
+    return llm.Reply(calls=[llm.ToolCall(block["id"], name, block["input"])],
+                     steps=[{"role": "assistant", "content": [block]}])
 
 
 def run(monkeypatch, replies, checks, spec=SPEC, learner=None):
@@ -66,7 +67,7 @@ def kinds(events):
 def test_accepts_first_draft_without_asking_model_again(monkeypatch):
     result, events, requests, drafts = run(monkeypatch, [READ, reply("check_step", ARGS)], [GOOD])
     assert result.step == STEP and result.attempts == 1 and result.context == ARGS["context"]
-    assert [kw["force_tool"] for _, kw in requests] == ["get_learner_state", "check_step"]
+    assert [kw.get("force_tool") for _, kw in requests] == ["get_learner_state", None]
     assert kinds(events) == ["design", "tool_call", "tool_call", "accept"]
 
 
@@ -74,7 +75,7 @@ def test_revises_with_the_real_reason(monkeypatch):
     draft = reply("check_step", ARGS)
     result, events, requests, _ = run(monkeypatch, [READ, draft, draft], [BAD, GOOD])
     assert result.attempts == 2 and result.step
-    assert BAD.reasons[0] in requests[-1][0][-1]["result"][0]["text"]
+    assert BAD.reasons[0] in requests[-1][0][-1]["content"][0]["content"]
     assert kinds(events) == ["design", "tool_call", "tool_call", "reject", "revise", "tool_call", "accept"]
 
 

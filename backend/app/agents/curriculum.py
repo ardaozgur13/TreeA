@@ -47,11 +47,12 @@ class _Map(BaseModel):
 
 
 def _schema() -> dict:
-    node = {"type": "object", "properties": {
+    node = {"type": "object", "additionalProperties": False, "properties": {
         "key": {"type": "string"}, "name": {"type": "string"}, "description": {"type": "string"},
         "prerequisites": {"type": "array", "items": {"type": "string"}}},
         "required": ["key", "name", "description", "prerequisites"]}
-    return {"type": "object", "properties": {"concepts": {"type": "array", "items": node}}, "required": ["concepts"]}
+    return {"type": "object", "additionalProperties": False, "required": ["concepts"],
+            "properties": {"concepts": {"type": "array", "items": node}}}
 
 
 def _to_graph(topic: str, text: str) -> Graph:

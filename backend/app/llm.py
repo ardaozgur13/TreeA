@@ -1,4 +1,4 @@
-"""Gemini istemcisi (Interactions API). Ayarlar yalnız ortam değişkenlerinden okunur.
+"""Claude istemcisi (Messages API). Ayarlar yalnız ortam değişkenlerinden okunur.
 
 Hata mesajları ve loglar anahtar, talimat metni ya da ham yanıt içermez.
 """
@@ -12,11 +12,14 @@ import httpx
 
 log = logging.getLogger("treeway.llm")
 
-URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+URL = "https://api.anthropic.com/v1/messages"
+API_VERSION = "2026-10-21"
+EFFORT = "low"
+MAX_TOKENS = 8000  # düşünme de bu sınırı kullanır
 TIMEOUT_SECONDS = 20
 RETRY_WAIT_SECONDS = 3
 RETRY_AFTER_MAX_SECONDS = 25  # kota daha uzun bekletiyorsa hazır soruya geçmek daha iyi
-RETRY_STATUS = {429, 500, 502, 503, 504}
+RETRY_STATUS = {429, 500, 502, 503, 504, 529}
 
 
 class LLMError(Exception):
@@ -39,20 +42,19 @@ class Reply:
 
 
 def user_message(text: str) -> dict:
-    return {"type": "user_input", "content": text}
+    return {"role": "user", "content": text}
 
 
 def tool_result(call: ToolCall, text: str) -> dict:
-    return {"type": "function_result", "name": call.name, "call_id": call.id,
-            "result": [{"type": "text", "text": text}]}
+    return {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call.id, "content": text}]}
 
 
 def _settings() -> tuple[str, str]:
     provider = os.getenv("LLM_PROVIDER", "").strip().lower()
     model = os.getenv("LLM_MODEL", "").strip()
     key = os.getenv("LLM_API_KEY", "").strip()
-    if provider != "gemini":
-        raise LLMError("LLM_PROVIDER ayarı 'gemini' olmalı.")
+    if provider != "anthropic":
+        raise LLMError("LLM_PROVIDER ayarı 'anthropic' olmalı.")
     if not model or not key:
         raise LLMError("LLM_MODEL ya da LLM_API_KEY ayarlanmamış.")
     return model, key
@@ -60,7 +62,7 @@ def _settings() -> tuple[str, str]:
 
 async def _post(body: dict, key: str) -> httpx.Response:
     async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
-        return await client.post(URL, json=body, headers={"x-goog-api-key": key})
+        return await client.post(URL, json=body, headers={"x-api-key": key, "anthropic-version": API_VERSION})
 
 
 async def _send(body: dict, key: str) -> dict:
@@ -101,37 +103,40 @@ async def _send(body: dict, key: str) -> dict:
 
 def _parse(data: dict) -> Reply:
     reply = Reply()
-    steps = data.get("steps")
-    reply.steps = [s for s in steps if isinstance(s, dict)] if isinstance(steps, list) else []
-    for step in reply.steps:
-        if step.get("type") == "function_call" and isinstance(step.get("arguments"), dict):
-            reply.calls.append(ToolCall(str(step.get("id", "")), str(step.get("name", "")), step["arguments"]))
-        elif step.get("type") == "model_output":
-            parts = step.get("content")
-            for part in parts if isinstance(parts, list) else []:
-                if isinstance(part, dict) and part.get("type") == "text":
-                    reply.text += str(part.get("text", ""))
+    content = data.get("content")
+    blocks = [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
+    if blocks:  # düşünme blokları dahil hiç değiştirilmeden geri gönderilir
+        reply.steps = [{"role": "assistant", "content": blocks}]
+    for block in blocks:
+        if block.get("type") == "tool_use" and isinstance(block.get("input"), dict):
+            reply.calls.append(ToolCall(str(block.get("id", "")), str(block.get("name", "")), block["input"]))
+        elif block.get("type") == "text":
+            reply.text += str(block.get("text", ""))
     usage = data.get("usage")
-    total = usage.get("total_tokens") if isinstance(usage, dict) else None
-    reply.tokens = total if isinstance(total, int) else 0
+    if isinstance(usage, dict):
+        reply.tokens = sum(v for k in ("input_tokens", "output_tokens") if isinstance(v := usage.get(k), int))
     return reply
 
 
 async def generate(system: str, history: list[dict], *, tools: list[dict] | None = None,
                    force_tool: str | None = None, schema: dict | None = None) -> Reply:
-    """Tek model çağrısı. force_tool verilirse model o aracı çağırmak zorundadır."""
+    """Tek model çağrısı. force_tool verilirse model yalnız o aracı, bir kez çağırır."""
     model, key = _settings()
-    config: dict = {"thinking_level": "low"}
-    body: dict = {"model": model, "store": False, "system_instruction": system,
-                  "input": history, "generation_config": config}
+    config: dict = {"effort": EFFORT}
+    body: dict = {"model": model, "max_tokens": MAX_TOKENS, "system": system, "messages": history,
+                  "output_config": config}
     if tools:
         body["tools"] = tools
     if force_tool:
-        config["tool_choice"] = {"allowed_tools": {"mode": "any", "tools": [force_tool]}}
+        body["tool_choice"] = {"type": "tool", "name": force_tool, "disable_parallel_tool_use": True}
     if schema:
-        body["response_format"] = {"type": "text", "mime_type": "application/json", "schema": schema}
+        config["format"] = {"type": "json_schema", "schema": schema}
 
     started = time.monotonic()
-    reply = _parse(await _send(body, key))
+    data = await _send(body, key)
+    if data.get("stop_reason") in ("refusal", "max_tokens"):  # yarım ya da boş yanıt kullanılmaz
+        log.warning("llm yaniti kullanilamadi: %s", data["stop_reason"])
+        raise LLMError("Model bu istek için uygun bir yanıt vermedi.")
+    reply = _parse(data)
     log.info("llm model=%s token=%d sure_ms=%d", model, reply.tokens, (time.monotonic() - started) * 1000)
     return reply

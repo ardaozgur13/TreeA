@@ -7,16 +7,16 @@ import pytest
 from app import llm
 
 KEY = "gizli-" + "deneme"
-OK = {"steps": [
-    {"type": "thought", "signature": "imza"},
-    {"type": "function_call", "id": "c1", "name": "check_step", "arguments": {"code": "print(1)"}},
-    {"type": "model_output", "content": [{"type": "text", "text": "merhaba"}]},
-], "usage": {"total_tokens": 42}}
+OK = {"content": [
+    {"type": "thinking", "thinking": "", "signature": "imza"},
+    {"type": "text", "text": "merhaba"},
+    {"type": "tool_use", "id": "c1", "name": "check_step", "input": {"code": "print(1)"}},
+], "stop_reason": "tool_use", "usage": {"input_tokens": 40, "output_tokens": 2}}
 
 
 @pytest.fixture(autouse=True)
 def env(monkeypatch):
-    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
     monkeypatch.setenv("LLM_MODEL", "model-x")
     monkeypatch.setenv("LLM_API_KEY", KEY)
     monkeypatch.setattr(llm, "RETRY_WAIT_SECONDS", 0)
@@ -46,14 +46,22 @@ def test_reads_tool_call_text_and_tokens(monkeypatch):
     reply = call(tools=[{"name": "check_step"}], force_tool="check_step")
     assert reply.calls == [llm.ToolCall("c1", "check_step", {"code": "print(1)"})]
     assert reply.text == "merhaba" and reply.tokens == 42
-    assert reply.steps == OK["steps"], "düşünme imzaları aynen geri gönderilmeli"
+    assert reply.steps == [{"role": "assistant", "content": OK["content"]}], "düşünme blokları aynen geri gönderilmeli"
     body, _ = sent[0]
-    assert body["store"] is False
-    assert body["generation_config"]["tool_choice"] == {"allowed_tools": {"mode": "any", "tools": ["check_step"]}}
+    assert body["tool_choice"] == {"type": "tool", "name": "check_step", "disable_parallel_tool_use": True}
+    assert "temperature" not in body and "format" not in body["output_config"]
+
+
+@pytest.mark.parametrize("reason", ["refusal", "max_tokens"])
+def test_unusable_answer_is_an_error(monkeypatch, reason):
+    sent = serve(monkeypatch, httpx.Response(200, json={**OK, "stop_reason": reason}))
+    with pytest.raises(llm.LLMError):
+        call()
+    assert len(sent) == 1
 
 
 @pytest.mark.parametrize("first", [
-    httpx.Response(503), httpx.Response(429), httpx.ReadTimeout("x"), httpx.ConnectError("x"),
+    httpx.Response(529), httpx.Response(429), httpx.ReadTimeout("x"), httpx.ConnectError("x"),
     httpx.Response(200, text="json degil"),
 ])
 def test_retries_once_then_succeeds(monkeypatch, first):
@@ -114,8 +122,8 @@ def test_missing_setting_is_explained(monkeypatch, name):
         call()
 
 
-@pytest.mark.parametrize("data", [{}, {"steps": None}, {"steps": ["x", {"type": "model_output"}]},
-                                  {"steps": [{"type": "function_call", "arguments": "x"}], "usage": []}])
+@pytest.mark.parametrize("data", [{}, {"content": None}, {"content": ["x", {"type": "text"}]},
+                                  {"content": [{"type": "tool_use", "input": "x"}], "usage": []}])
 def test_unexpected_shape_gives_empty_reply(monkeypatch, data):
     serve(monkeypatch, httpx.Response(200, json=data))
     reply = call()

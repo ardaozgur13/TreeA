@@ -14,7 +14,8 @@ log = logging.getLogger("treeway.llm")
 
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 TIMEOUT_SECONDS = 20
-RETRY_WAIT_SECONDS = 1
+RETRY_WAIT_SECONDS = 3
+RETRY_AFTER_MAX_SECONDS = 25  # kota daha uzun bekletiyorsa hazır soruya geçmek daha iyi
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
@@ -64,10 +65,10 @@ async def _post(body: dict, key: str) -> httpx.Response:
 
 async def _send(body: dict, key: str) -> dict:
     """Bir istek ve en çok bir yeniden deneme. 20 saniye her deneme için toplam süredir."""
-    problem = ""
+    problem, wait = "", RETRY_WAIT_SECONDS
     for attempt in range(2):
         if attempt:
-            await asyncio.sleep(RETRY_WAIT_SECONDS)
+            await asyncio.sleep(wait)
         try:
             async with asyncio.timeout(TIMEOUT_SECONDS):
                 response = await _post(body, key)
@@ -89,6 +90,11 @@ async def _send(body: dict, key: str) -> dict:
         problem = f"Model hata döndürdü ({response.status_code})."
         if response.status_code not in RETRY_STATUS:
             break
+        after = response.headers.get("retry-after", "")
+        if after.isdecimal():
+            if int(after) > RETRY_AFTER_MAX_SECONDS:
+                break
+            wait = max(wait, int(after))
     log.warning("llm basarisiz: %s", problem)
     raise LLMError(problem)
 

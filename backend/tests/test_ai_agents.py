@@ -95,12 +95,22 @@ def test_plan_fields_never_come_from_the_model(monkeypatch):
 @pytest.mark.parametrize("change", [
     {"hint": "Burada bir yanılgı var"}, {"prompt": "mutable_default nedir?"}, {"explanation": "HATA YAPTIN"},
     {"code": "aliasing = 3\nprint(aliasing)"}, {"context": "Market Sepeti"}, {"code": None},
-    {"misconception_variants": "bozuk"},
+    {"misconception_variants": "bozuk"}, {"hint": "Listeyi izle.", "explanation": "Liste bir kez kurulur."},
+    {"code": "a = [1, 2]\nprint(a)\nprint(a)"}, {"prompt": "Bu ne yazar? toplam = 3 + 4", "code": "toplam = 3 + 4\nprint(toplam)"},
+    {"misconception_variants": [{**v, "code": "x = 3"} for v in DRAFT["misconception_variants"]]},
 ])
 def test_bad_text_or_shape_is_sent_back_before_verifier(monkeypatch, change):
     replies = [READ, reply("check_step", {**ARGS, **change}), reply("check_step", ARGS)]
     result, _, _, drafts = run(monkeypatch, replies, [GOOD], learner=state(recent_contexts=["market sepeti"]))
     assert result.attempts == 2 and len(drafts) == 1
+
+
+def test_code_fence_backtick_and_blank_lines_are_cleaned(monkeypatch):
+    args = {**ARGS, "prompt": "Bu kod `ne` yazar?\n```python\na = 3\n```", "code": "a = 3\n\nprint(a)\n"}
+    result, _, _, drafts = run(monkeypatch, [READ, reply("check_step", args)], [GOOD])
+    assert result.attempts == 1
+    assert drafts[0].prompt == "Bu kod ne yazar?" and drafts[0].code == "a = 3\nprint(a)"
+    assert designer._compact('x = """a\n\nb"""') == 'x = """a\n\nb"""'
 
 
 def test_confirmed_point_requires_intro_card(monkeypatch):

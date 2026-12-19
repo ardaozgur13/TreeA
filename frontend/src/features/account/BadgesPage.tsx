@@ -5,6 +5,7 @@ import {
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { tr } from "@/copy/tr"
+import type { Badge } from "@/types"
 import { AccountPage, Bar } from "./AccountPage"
 
 const t = tr.account
@@ -21,6 +22,14 @@ const icons = new Map<string, LucideIcon>([
   ["kis_agaci", Snowflake], ["on_yaprak", Medal], ["ulu_cinar", TreeDeciduous],
 ])
 
+/** "4 level tamamla" gibi koşullarda kalan miktar: "1 level kaldı". Birimi kesin değilse boş döner. */
+function left(b: Badge): string {
+  if (b.earned) return ""
+  const m = /^(\d+)\s+(\S+)/u.exec(b.condition)
+  if (!m || Number(m[1]) !== b.target || !(t.badgeUnits as readonly string[]).includes(m[2])) return ""
+  return t.left(b.target - b.progress, m[2])
+}
+
 export function BadgesPage() {
   const [key, select] = useState("")
   return <AccountPage>{({ badges }) => {
@@ -30,7 +39,7 @@ export function BadgesPage() {
     return <>
       <header>
         <h1 className="text-3xl font-extrabold">{t.badges}</h1>
-        <p className="mt-1 text-base text-muted">{t.collection} {t.ratio(earned.length, badges.length)}</p>
+        <p className="mt-1 text-base text-muted">{t.collectionOf(earned.length, badges.length)}</p>
       </header>
       <fieldset className="grid min-w-0 grid-cols-3 gap-x-2 gap-y-5 pt-2">
         <legend className="sr-only">{t.badges}</legend>
@@ -56,7 +65,9 @@ export function BadgesPage() {
             {selected.name}
             {selected.earned && <Check aria-hidden size={20} className="text-success" />}
           </h2>
-          <p className="mt-1 text-base text-muted">{selected.condition}</p>
+          <p className="mt-1 text-base text-muted">
+            {selected.condition}{left(selected) && <>. {left(selected)}</>}
+          </p>
           {!selected.earned && <Bar value={selected.progress} max={selected.target} label={selected.name} />}
         </> : t.empty}
       </Card>

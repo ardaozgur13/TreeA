@@ -322,7 +322,7 @@ Site erkenden canlıda olsun; LLM'in yazdığı kod yalıtılmış çalışsın;
 - `verifier.py`: `async verify(spec: PlanStep, draft: StepDraft) -> CheckResult`
 
 ### Görevler
-- [ ] **ALT-1** `.gitignore` ve `.env.example` hazır; eksik varsa tamamla, `.dockerignore` ekle (`.env`, `.git`, `*.db`). Denetimin çalıştığını sahte bir anahtarla dene, o denemeyi commit etme.
+- [x] **ALT-1** `.gitignore` ve `.env.example` hazır; eksik varsa tamamla, `.dockerignore` ekle (`.env`, `.git`, `*.db`). Denetimin çalıştığını sahte bir anahtarla dene, o denemeyi commit etme.
 - [ ] **ALT-2** Compose: `nginx` (80), `api`, `runner`. Derleme bağlamı **repo kökü**, `contracts/` imaja girer. SQLite volume'da. `deploy.sh`: çek, derle, başlat, `/api/health` bekle. **16:15'te telefondan açılmalı.**
 - [ ] **ALT-3** Runner: `exec.py` ve `server.py` (bölüm 11.4). Aynı anda tek iş, süre aşımında bütün süreç grubu kapanır. **Ağsız çalıştır:** `network_mode: none`, API ile paylaşılan Unix soketi. 20 dakikada olmazsa `sandbox_net` (`internal: true`) kullan ve bunu yaz.
 - [ ] **ALT-4** Verifier: bölüm 11.3'teki 7 kural. Ret gerekçesi ajana yol göstermeli: "mutable_default ve inplace_returns_none aynı çıktıyı verdi: [2]".

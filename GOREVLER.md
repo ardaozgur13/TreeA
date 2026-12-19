@@ -120,7 +120,7 @@ Telefonda akıcı, kökten yukarı büyüyen ağaçlı öğrenme arayüzü. Tak�
 - Router'da `/ilerleme`, `/rozetler`, `/profil` yolları. Öztürk-Codex bitirene kadar geçici boş sayfa göster.
 
 ### Görevler
-- [ ] **UI-1** Vite iskeleti, Tailwind v4, shadcn/ui, renkler, `public/theme.js` (sayfaya gömülü betik yok), router, `tr.ts`, `VITE_MOCK=1` iken `contracts/examples` ile çalışan sahte API. Hemen push et.
+- [x] **UI-1** Vite iskeleti, Tailwind v4, shadcn/ui, renkler, `public/theme.js` (sayfaya gömülü betik yok), router, `tr.ts`, `VITE_MOCK=1` iken `contracts/examples` ile çalışan sahte API. Hemen push et.
 - [ ] **UI-2** `<Mascot pose size />` (bölüm 4.6, 5 poz, inline SVG) ve giriş: "Jüri olarak gir", "Demo: Ayşe", "Demo: Mehmet", kullanıcı adı ve şifre. Altında not: "Başka yerde kullandığın şifreyi yazma."
 - [ ] **UI-3** Ağaç sayfası (bölüm 3). Konum yalnız sunucudan gelen `side` ile belirlenir, kendin hesaplama. Üst çubukta XP var, seri yok. `can_view_trace` true ise Motor Odası düğmesi.
 - [ ] **UI-4** Level ekranı: kod, şıklar, ipucu, "Bilmiyorum", tek deneme, açıklama, Fidan pozları, kısayollar (`1`-`4`, `Enter`, `H`, `Esc`). Level sonu: XP, doğru sayısı, `concept_changes` yaprakları, yeni rozet. Puan yok.

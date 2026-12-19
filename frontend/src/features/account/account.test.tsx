@@ -43,8 +43,12 @@ it("boş hesapta üç ekranı açar ve öğrenciye motor bağlantısı vermez", 
   await screen.findByText(t.empty)
   progress.unmount()
   show(BadgesPage)
-  expect(await screen.findAllByRole("radio")).toHaveLength(12)
-  expect(screen.getAllByText(t.ratio(0, 3))).toHaveLength(12)
+  const badges = await screen.findAllByRole("button", { name: new RegExp(t.ratio(0, 3)) })
+  expect(badges).toHaveLength(12)
+  expect(screen.getByText(t.tokens(0))).toBeTruthy()
+  fireEvent.click(badges[0])
+  const dialog = await screen.findByRole("dialog")
+  expect(dialog.textContent).toMatch(/Kazanınca \d+ token/)
 })
 
 it("yükleme hatasından sonra yeniden dener", async () => {

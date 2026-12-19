@@ -1,0 +1,16 @@
+{
+  "name": "TreeWay",
+  "short_name": "TreeWay",
+  "description": "Herkes aynı kökten başlar, herkes kendi dalında büyür.",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05051a",
+  "theme_color": "#05051a",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

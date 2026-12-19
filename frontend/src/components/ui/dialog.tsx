@@ -16,7 +16,7 @@ export function DialogContent({
 }: React.ComponentProps<typeof D.Content> & { hideClose?: boolean }) {
   return (
     <D.Portal>
-      <D.Overlay className="fixed inset-0 z-50 bg-[color-mix(in_srgb,var(--text)_45%,transparent)]" />
+      <D.Overlay className="fixed inset-0 z-50 bg-[color-mix(in_srgb,var(--bg)_75%,transparent)] backdrop-blur-sm" />
       <D.Content
         className={cn(
           'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-line bg-surface p-6 text-text shadow-xl',

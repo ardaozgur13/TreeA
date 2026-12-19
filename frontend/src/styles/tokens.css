@@ -108,3 +108,65 @@
   --hero-muted: #b4d2b0;
   --node-idle: #2a2750;
 }
+
+/* NEON (2050): public/theme.js içindeki NEON değişkeni açar. Kapatınca yukarıdaki eski renkler geri gelir. */
+[data-neon='on'][data-theme='dark'] {
+  --bg: #05051a;
+  --surface: #0c0d2a;
+  --surface-2: #15173f;
+  --text: #ecf6ff;
+  --muted: #a3b4dc;
+  --line: #262b66;
+  --primary: #21e6ff;
+  --primary-strong: #a020ff;
+  --primary-dark: #5c00a3;
+  --success: #29ff8f;
+  --success-strong: #00a35a;
+  --error: #ff4d8d;
+  --danger-strong: #d10f5c;
+  --gold: #ffd60a;
+  --glow: #21e6ff;
+  --glow-2: #ff2fd6;
+  --pine: #0a2530;
+  --code-bg: #030314;
+  --code-kw: #ff6bf0;
+  --code-str: #3dffa8;
+  --sky-top: #0b1640;
+  --sky-bottom: #05051a;
+  --cloud: #15173f;
+  --hill-far: #0d2a4a;
+  --hill-mid: #0f3a52;
+  --hill-near: #114a5a;
+  --crown: #00a37a;
+  --crown-dark: #007a5c;
+  --hero-from: #2a0a5e;
+  --hero-to: #051d3a;
+  --hero-text: #f3fbff;
+  --hero-muted: #9ed8ff;
+  --node-idle: #15173f;
+  --mascot-scarf: #a020ff;
+}
+
+[data-neon='on'][data-theme='light'] {
+  --bg: #f3f6ff;
+  --surface: #ffffff;
+  --surface-2: #e7ebff;
+  --text: #0a0a29;
+  --muted: #4a5082;
+  --line: #ccd4ff;
+  --primary: #7a00ff;
+  --primary-strong: #8a00ff;
+  --primary-dark: #4f00a6;
+  --success: #00b56a;
+  --success-strong: #00804b;
+  --error: #e0004e;
+  --danger-strong: #c2003f;
+  --gold: #ffb300;
+  --glow: #00c8ff;
+  --glow-2: #ff2fd6;
+  --hero-from: #3b0a8a;
+  --hero-to: #0a2c6b;
+  --hero-text: #f6fbff;
+  --hero-muted: #c8dcff;
+  --mascot-scarf: #8a00ff;
+}

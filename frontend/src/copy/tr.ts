@@ -47,6 +47,8 @@ export const tr = {
   topbar: {
     motor: 'Motor Odası',
     xpAria: (n: number) => `Toplam ${n} XP`,
+    tokenAria: (n: number) => `${n} token, rozetlere git`,
+    profileAria: (name: string) => `${name}, profile git`,
   },
 
   leaves: {
@@ -68,6 +70,28 @@ export const tr = {
     passwordNote: 'Başka yerde kullandığın şifreyi yazma.',
     failed: 'Kullanıcı adı ya da şifre uymadı.',
     demoFailed: 'Demo hesabı şu an açılamadı. Biraz sonra yeniden dene.',
+    noAccount: 'Hesabın yok mu?',
+    toRegister: 'Kayıt ol',
+  },
+
+  register: {
+    title: 'Hesap aç',
+    subtitle: 'Kendi ağacını büyütmeye başla.',
+    displayName: 'Adın',
+    username: 'Kullanıcı adı',
+    usernameHelp: 'Küçük harf, rakam, nokta, tire ya da alt çizgi. En az 3 karakter.',
+    password: 'Şifre',
+    passwordHelp: 'En az 8 karakter.',
+    submit: 'Kayıt ol',
+    submitting: 'Hesap açılıyor',
+    haveAccount: 'Zaten hesabın var mı?',
+    toLogin: 'Giriş yap',
+    strength: ['Zayıf şifre', 'Orta şifre', 'Güçlü şifre'] as const,
+    strengthAria: (label: string) => `Şifre gücü: ${label}`,
+    tooShort: (n: number) => `Şifre en az 8 karakter olmalı. ${n} karakter daha yaz.`,
+    badUsername: 'Kullanıcı adı en az 3 karakter olmalı ve yalnız küçük harf, rakam, nokta, tire ya da alt çizgi içermeli.',
+    badName: 'Adın 2–24 karakter olmalı.',
+    failed: 'Hesap açılamadı. Biraz sonra yeniden dene.',
   },
 
   start: {
@@ -223,6 +247,10 @@ export const tr = {
     /** Koşul metninde hedef sayısından sonra gelen birim bunlardan biriyse "N birim kaldı" yazılır. */
     badgeUnits: ['level', 'soru', 'kavram'],
     left: (n: number, unit: string) => `${n} ${unit} kaldı`,
+    tokens: (n: number) => `${n} token`,
+    token: 'Token',
+    reward: (n: number) => `Kazanınca ${n} token`,
+    rewardEarned: (n: number) => `${n} token kazandın`,
     profile: 'Profil',
     goal: (topic: string) => `Hedef: ${topic}`,
     noGoal: 'Konu seçtiğinde hedefin burada görünecek.',

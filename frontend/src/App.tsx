@@ -12,6 +12,7 @@ import { Login } from './pages/Login'
 import { Motor } from './pages/Motor'
 import { Placeholder } from './pages/Placeholder'
 import { Placement } from './pages/Placement'
+import { Register } from './pages/Register'
 import { Start } from './pages/Start'
 import { Tree } from './pages/Tree'
 import { getSession } from './session'
@@ -65,6 +66,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/giris" element={<Login />} />
+            <Route path="/kayit" element={<Register />} />
             <Route element={<RequireAuth />}>
               <Route path="/basla" element={<Start />} />
               <Route path="/yerlestirme" element={<Placement />} />

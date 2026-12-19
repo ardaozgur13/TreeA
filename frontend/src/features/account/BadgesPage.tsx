@@ -3,8 +3,10 @@ import {
   Award, Check, Compass, Footprints, GitBranch, Leaf, Lightbulb, Medal,
   RefreshCw, Snowflake, Sprout, Sunrise, TreeDeciduous, TreePine, type LucideIcon,
 } from "lucide-react"
-import { Card } from "@/components/ui/card"
+import { TokenCoin } from "@/components/TokenCoin"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { tr } from "@/copy/tr"
+import { badgeReward, tokenBalance } from "@/lib/tokens"
 import type { Badge } from "@/types"
 import { AccountPage, Bar } from "./AccountPage"
 
@@ -30,47 +32,72 @@ function left(b: Badge): string {
   return t.left(b.target - b.progress, m[2])
 }
 
+function BadgeDialog({ badge, tone, onClose }: { badge: Badge | undefined; tone: string; onClose: () => void }) {
+  const Icon = badge ? icons.get(badge.key) ?? Award : Award
+  return (
+    <Dialog open={!!badge} onOpenChange={open => { if (!open) onClose() }}>
+      <DialogContent className="text-center">
+        {badge && <>
+          <span className={"mx-auto mb-3 grid size-24 place-items-center rounded-full " + tone}>
+            <Icon aria-hidden size={44} strokeWidth={2.5} />
+          </span>
+          <DialogTitle className="pr-0 text-2xl">{badge.name}</DialogTitle>
+          <DialogDescription>
+            {badge.condition}{left(badge) && <>. {left(badge)}</>}
+          </DialogDescription>
+          {!badge.earned && <Bar value={badge.progress} max={badge.target} label={badge.name} />}
+          <p className={"mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-base font-extrabold " + (badge.earned ? "bg-success-strong text-[var(--on-strong)]" : "bg-surface-2 text-text")}>
+            {badge.earned && <Check aria-hidden size={18} />}
+            <TokenCoin size={22} />
+            {badge.earned ? t.rewardEarned(badgeReward(badge.key)) : t.reward(badgeReward(badge.key))}
+          </p>
+        </>}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export function BadgesPage() {
   const [key, select] = useState("")
   return <AccountPage>{({ badges }) => {
     const earned = badges.filter(b => b.earned)
     const pending = badges.filter(b => !b.earned)
-    const selected = badges.find(b => b.key === key) ?? pending[0] ?? earned[0]
+    const ordered = [...earned, ...pending]
+    const toneOf = (b: Badge) => b.earned ? tones[ordered.indexOf(b) % tones.length] : "bg-surface-2 text-muted"
+    const selected = badges.find(b => b.key === key)
     return <>
-      <header>
-        <h1 className="text-3xl font-extrabold">{t.badges}</h1>
-        <p className="mt-1 text-base text-muted">{t.collectionOf(earned.length, badges.length)}</p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold">{t.badges}</h1>
+          <p className="mt-1 text-base text-muted">{t.collectionOf(earned.length, badges.length)}</p>
+        </div>
+        <p className="inline-flex items-center gap-2 rounded-full border-2 border-line bg-surface px-4 py-2 text-lg font-extrabold">
+          <TokenCoin size={26} />
+          {t.tokens(tokenBalance(badges))}
+        </p>
       </header>
-      <fieldset className="grid min-w-0 grid-cols-3 gap-x-2 gap-y-5 pt-2">
-        <legend className="sr-only">{t.badges}</legend>
-        {[...earned, ...pending].map((b, i) => {
+      <ul className="grid min-w-0 grid-cols-3 gap-x-2 gap-y-5 pt-2 sm:grid-cols-4">
+        {ordered.map(b => {
           const Icon = icons.get(b.key) ?? Award
-          const color = b.earned ? tones[i % tones.length] : "bg-surface-2 text-muted"
           return (
-            <label key={b.key} className="flex cursor-pointer flex-col items-center gap-2 text-center">
-              <input type="radio" name="badge" className="peer sr-only" value={b.key}
-                checked={selected.key === b.key} onChange={() => select(b.key)} />
-              <span className={"grid size-[72px] place-items-center rounded-full transition-transform peer-checked:ring-4 peer-checked:ring-primary/40 peer-checked:ring-offset-2 peer-checked:ring-offset-bg peer-focus-visible:outline-3 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-primary " + color}>
-                <Icon aria-hidden size={32} strokeWidth={2.5} />
-              </span>
-              <strong className={"text-base leading-tight " + (b.earned ? "text-text" : "text-muted")}>{b.name}</strong>
-              <span className="sr-only">{b.earned ? t.earned : t.ratio(b.progress, b.target)}</span>
-            </label>
+            <li key={b.key}>
+              <button type="button" onClick={() => select(b.key)}
+                aria-label={`${b.name}, ${b.earned ? t.earned : t.ratio(b.progress, b.target)}`}
+                className="group flex w-full flex-col items-center gap-2 rounded-2xl p-1 text-center">
+                <span className={"grid size-[72px] place-items-center rounded-full transition-transform group-hover:scale-105 " + toneOf(b)}>
+                  <Icon aria-hidden size={32} strokeWidth={2.5} />
+                </span>
+                <strong className={"text-base leading-tight " + (b.earned ? "text-text" : "text-muted")}>{b.name}</strong>
+                <span className="inline-flex items-center gap-1 text-sm font-bold text-muted">
+                  <TokenCoin size={16} />{badgeReward(b.key)}
+                </span>
+              </button>
+            </li>
           )
         })}
-      </fieldset>
-      <Card aria-live="polite" className="p-5">
-        {selected ? <>
-          <h2 className="flex items-center gap-2 text-xl font-extrabold">
-            {selected.name}
-            {selected.earned && <Check aria-hidden size={20} className="text-success" />}
-          </h2>
-          <p className="mt-1 text-base text-muted">
-            {selected.condition}{left(selected) && <>. {left(selected)}</>}
-          </p>
-          {!selected.earned && <Bar value={selected.progress} max={selected.target} label={selected.name} />}
-        </> : t.empty}
-      </Card>
+      </ul>
+      {badges.length === 0 && <p className="text-muted">{t.empty}</p>}
+      <BadgeDialog badge={selected} tone={selected ? toneOf(selected) : ""} onClose={() => select("")} />
     </>
   }}</AccountPage>
 }

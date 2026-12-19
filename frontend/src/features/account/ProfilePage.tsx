@@ -4,10 +4,10 @@ import { Bird, Leaf, LogOut, Snowflake, Sprout, Star, TreePine } from "lucide-re
 import { api } from "@/api"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Switch } from "@/components/ui/switch"
 import { tr } from "@/copy/tr"
 import { useCourse } from "@/course"
 import { updateSession } from "@/session"
+import { tokenBalance } from "@/lib/tokens"
 import { useTheme } from "@/theme"
 import type { ProfilePatch, ProfileResponse } from "@/types"
 import { AccountPage, Counter } from "./AccountPage"
@@ -19,9 +19,10 @@ const avatars = {
 }
 const keys = Object.keys(avatars) as (keyof typeof avatars)[]
 const row = "flex min-h-14 items-center justify-between gap-2 text-base font-extrabold"
+const action = " -mx-3 rounded-xl px-3 hover:bg-surface-2"
 
 function Appearance() {
-  const { theme, setTheme, winter, setWinter } = useTheme()
+  const { theme, setTheme } = useTheme()
   return <Card className="p-5">
     <fieldset className="min-w-0">
       <legend className="mb-3 text-lg font-extrabold">{t.appearance}</legend>
@@ -37,11 +38,6 @@ function Appearance() {
         ))}
       </div>
     </fieldset>
-    <label className={row + " mt-4 border-t-2 border-line pt-2"}>
-      {t.winter}
-      <Switch checked={winter} onCheckedChange={setWinter} aria-label={t.winter}
-        className="relative before:absolute before:-inset-y-2 before:inset-x-0" />
-    </label>
   </Card>
 }
 
@@ -140,10 +136,11 @@ export function ProfilePage() {
         <h1 className="text-3xl font-extrabold">{data.display_name}</h1>
         <p className="text-base text-muted">{data.goal ? t.goal(data.goal) : t.noGoal}</p>
       </header>
-      <div className="grid grid-cols-3 gap-2 text-center">
+      <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
         <Counter center label={t.xp} value={data.stats.xp} />
         <Counter center label={t.level} value={data.stats.levels_done} />
         <Counter center label={t.badge} value={data.badges.filter(b => b.earned).length} />
+        <Counter center label={t.token} value={tokenBalance(data.badges)} />
       </div>
       <Appearance />
       <Card className="divide-y-2 divide-line px-5 py-1">
@@ -151,10 +148,10 @@ export function ProfilePage() {
         {data.step_count !== null && <p className={row}>
           {t.length}<span className="font-bold text-muted">{t.questions(data.step_count)}</span>
         </p>}
-        {data.can_view_trace && <Link to="/motor" className={row}>
+        {data.can_view_trace && <Link to="/motor" className={row + action}>
           {t.motor}<span className="font-bold text-muted">{t.open}</span>
         </Link>}
-        <button type="button" className={row + " w-full text-left text-error"} onClick={() => {
+        <button type="button" className={row + action + " w-[calc(100%+1.5rem)] text-left text-error"} onClick={() => {
           sessionStorage.clear()
           navigate("/giris", { replace: true })
         }}>{t.logout}<LogOut aria-hidden size={20} /></button>

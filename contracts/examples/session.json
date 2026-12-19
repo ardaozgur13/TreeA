@@ -1,7 +1,7 @@
 {
-  "token": "ornek.jwt.degil",
-  "display_name": "Jüri 7",
-  "avatar": "owl",
-  "course_id": null,
+  "token": "ornek-token",
+  "display_name": "Ayşe",
+  "label": "demo kopyası",
+  "active_course_id": "c_1",
   "can_view_trace": true
 }

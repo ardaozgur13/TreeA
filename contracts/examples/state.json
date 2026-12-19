@@ -1,31 +1,181 @@
 {
-  "course_id": "c-0001",
-  "topic": "Python ile makine öğrenmesine giriş",
+  "course_id": "c_1",
+  "topic": "Python'dan makine öğrenmesine",
   "supported": true,
   "status": "active",
-  "step_count": 2,
+  "display_name": "Ayşe",
+  "avatar": "sprout",
+  "label": "demo kopyası",
+  "can_view_trace": true,
   "xp": 45,
+  "concepts": [
+    {
+      "key": "operators",
+      "name": "İşlemler",
+      "status": "review",
+      "leaf_level": 3,
+      "prerequisites": []
+    },
+    {
+      "key": "conditions",
+      "name": "Koşullar",
+      "status": "review",
+      "leaf_level": 3,
+      "prerequisites": [
+        "operators"
+      ]
+    },
+    {
+      "key": "loops",
+      "name": "Döngüler",
+      "status": "learning",
+      "leaf_level": 2,
+      "prerequisites": [
+        "conditions"
+      ]
+    },
+    {
+      "key": "lists",
+      "name": "Listeler",
+      "status": "learning",
+      "leaf_level": 2,
+      "prerequisites": [
+        "loops"
+      ]
+    },
+    {
+      "key": "functions",
+      "name": "Fonksiyonlar",
+      "status": "learning",
+      "leaf_level": 2,
+      "prerequisites": [
+        "lists"
+      ]
+    },
+    {
+      "key": "dicts",
+      "name": "Sözlükler",
+      "status": "learning",
+      "leaf_level": 2,
+      "prerequisites": [
+        "lists"
+      ]
+    },
+    {
+      "key": "linear_prediction",
+      "name": "Tahmin (y = wx + b)",
+      "status": "unseen",
+      "leaf_level": 0,
+      "prerequisites": [
+        "functions"
+      ]
+    },
+    {
+      "key": "mse",
+      "name": "Hata (MSE)",
+      "status": "unseen",
+      "leaf_level": 0,
+      "prerequisites": [
+        "linear_prediction"
+      ]
+    },
+    {
+      "key": "gradient_step",
+      "name": "Gradyan adımı",
+      "status": "unseen",
+      "leaf_level": 0,
+      "prerequisites": [
+        "mse"
+      ]
+    }
+  ],
   "placement": [],
   "levels": [
-    {"id": "l-1", "seq": 1, "title": "Listeler", "side": "left", "note": "yeni kavram", "status": "done", "generating": false, "correct_count": 2, "step_count": 2, "xp_earned": 20, "finished_at": "2026-12-19T13:05:00Z"},
-    {"id": "l-2", "seq": 2, "title": "Fonksiyonlar", "side": "right", "note": "yeni kavram", "status": "done", "generating": false, "correct_count": 2, "step_count": 2, "xp_earned": 15, "finished_at": "2026-12-19T13:09:00Z"},
-    {"id": "l-3", "seq": 3, "title": "Sözlükler", "side": "left", "note": "yeni kavram", "status": "active", "generating": false, "correct_count": 1, "step_count": 2, "xp_earned": 10, "finished_at": null}
+    {
+      "seq": 1,
+      "title": "Level 1: Listeler",
+      "note": "yeni kavram",
+      "status": "done",
+      "side": "left",
+      "step_count": 2,
+      "correct": 2,
+      "xp_earned": 20
+    },
+    {
+      "seq": 2,
+      "title": "Level 2: Fonksiyonlar",
+      "note": "yeni kavram",
+      "status": "done",
+      "side": "right",
+      "step_count": 2,
+      "correct": 2,
+      "xp_earned": 15
+    },
+    {
+      "seq": 3,
+      "title": "Level 3: Sözlükler",
+      "note": "yeni kavram",
+      "status": "active",
+      "side": "left",
+      "step_count": 2,
+      "correct": 1,
+      "xp_earned": 10
+    }
   ],
-  "current_level_id": "l-3",
-  "steps": [
-    {"id": "s-5", "idx": 0, "status": "ready", "concept_name": "Sözlükler", "prepared": false, "question": "Bu kod ekrana ne yazar?", "code": "stock = {\"elma\": 3, \"armut\": 5}\nstock[\"elma\"] = 7\nprint(stock[\"elma\"])", "options": [{"id": "1", "text": "3"}, {"id": "2", "text": "7"}, {"id": "3", "text": "10"}], "opening_card": null, "has_hint": true, "hint_opened": false, "answered": true, "chosen_option": "2", "answered_correct": true},
-    {"id": "s-6", "idx": 1, "status": "ready", "concept_name": "Fonksiyonlar", "prepared": false, "question": "Bu kod ekrana ne yazar?", "code": "def add(item, box=[]):\n    box.append(item)\n    return box\n\nadd(1)\nprint(add(2))", "options": [{"id": "1", "text": "[2]"}, {"id": "2", "text": "[1, 2]"}, {"id": "3", "text": "None"}], "opening_card": null, "has_hint": true, "hint_opened": false, "answered": false, "chosen_option": null, "answered_correct": null}
-  ],
-  "concepts": [
-    {"key": "operations", "name": "İşlemler", "leaf_level": 3},
-    {"key": "conditionals", "name": "Koşullar", "leaf_level": 3},
-    {"key": "loops", "name": "Döngüler", "leaf_level": 2},
-    {"key": "lists", "name": "Listeler", "leaf_level": 2},
-    {"key": "functions", "name": "Fonksiyonlar", "leaf_level": 2},
-    {"key": "dicts", "name": "Sözlükler", "leaf_level": 2},
-    {"key": "linear_prediction", "name": "Tahmin", "leaf_level": 0},
-    {"key": "mse_loss", "name": "Kayıp (MSE)", "leaf_level": 0},
-    {"key": "gradient_step", "name": "Öğrenme adımı", "leaf_level": 0}
-  ],
-  "can_view_trace": true
+  "active_steps": [
+    {
+      "id": "st_90",
+      "idx": 1,
+      "status": "ready",
+      "answered": true,
+      "hint_opened": false,
+      "step": {
+        "type": "predict_output",
+        "intro_card": null,
+        "prompt": "Bu kod ne yazdırır?",
+        "code": "d = {'a': 1}\nd['a'] = 5\nfor k in d:\n    print(k)",
+        "options": [
+          {
+            "id": "o1",
+            "text": "a"
+          },
+          {
+            "id": "o2",
+            "text": "5"
+          },
+          {
+            "id": "o3",
+            "text": "a a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "st_91",
+      "idx": 2,
+      "status": "ready",
+      "answered": false,
+      "hint_opened": false,
+      "step": {
+        "type": "predict_output",
+        "intro_card": null,
+        "prompt": "Bu kod ne yazdırır?",
+        "code": "def add(x, items=[]):\n    items.append(x)\n    return items\nadd(1)\nprint(add(2))",
+        "options": [
+          {
+            "id": "o1",
+            "text": "[2]"
+          },
+          {
+            "id": "o2",
+            "text": "[1, 2]"
+          },
+          {
+            "id": "o3",
+            "text": "None"
+          }
+        ]
+      }
+    }
+  ]
 }

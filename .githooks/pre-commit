@@ -1,32 +1,56 @@
 #!/bin/sh
-# TreeWay pre-commit: gizli dosya ve anahtar benzeri metin içeren commit'i durdurur.
-# Dosya sınırı denetimi henüz yok (bkz. GOREVLER.md bölüm 4).
-fail=0
-files=$(git diff --cached --name-only --diff-filter=ACMR)
-[ -z "$files" ] && exit 0
+# Gizli bilgiyi ve başkasının dosyasına yazmayı commit'ten önce durdurur.
+dal=$(git symbolic-ref --short -q HEAD)
+dosyalar=$(git -c core.quotepath=off diff --cached --name-only --no-renames)
+hata=0
+IFS='
+'
 
-for f in $files; do
-  base=$(basename "$f")
-  case "$base" in
+# 1) Gizli dosyalar
+for f in $(git -c core.quotepath=off diff --cached --name-only --no-renames --diff-filter=AM); do
+  case "${f##*/}" in
     .env.example) ;;
-    .env|.env.*|*.db|*.sqlite|*.sqlite3|*.pem|*.key|*.p12|*.pfx|id_rsa*|id_ed25519*|id_ecdsa*)
-      echo "pre-commit: gizli dosya commit edilemez: $f" >&2
-      fail=1 ;;
+    .env|.env.*|*.pem|*.key|*.db|*.sqlite|*.sqlite3|id_rsa*|id_ed25519*)
+      echo "DUR: gizli dosya commit edilemez: $f"; hata=1 ;;
   esac
 done
 
-# Anahtar kalıpları. Bu betiğin kendisi kalıpları içerdiği için taranmaz.
-pattern='AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{16,}|sk-ant-[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}'
-for f in $files; do
-  case "$f" in .githooks/*) continue ;; esac
-  if git show ":$f" 2>/dev/null | grep -En "$pattern" >/dev/null 2>&1; then
-    echo "pre-commit: anahtar benzeri değer bulundu: $f" >&2
-    fail=1
+# 2) Metinde anahtar benzeri değer (değerin kendisi ekrana yazılmaz)
+kesin='sk-[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|gsk_[A-Za-z0-9]{30,}|AKIA[A-Z0-9]{16}|eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY'
+genel='(api_?key|secret|password|passwd|token)["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"' {}<>]{16,}["'"'"']'
+satir='^\+[[:space:]]*(LLM_API_KEY|JWT_SECRET|JURY_PASSWORD|ADMIN_PASSWORD|STUDENT_PASSWORD|STAGE_PASSWORD)[[:space:]]*=[[:space:]]*[^[:space:]]'
+for f in $(git -c core.quotepath=off diff --cached --name-only --no-renames --diff-filter=AM); do
+  ek=$(git diff --cached -U0 --no-color -- ":(top,literal)$f" | grep '^+' | grep -v '^+++')
+  if printf '%s\n' "$ek" | grep -Eq -e "$kesin" || printf '%s\n' "$ek" | grep -Eiq -e "$genel" || printf '%s\n' "$ek" | grep -Eq -e "$satir"; then
+    echo "DUR: anahtar ya da şifreye benzeyen değer var: $f"; hata=1
   fi
 done
 
-if [ "$fail" -ne 0 ]; then
-  echo "pre-commit: commit durduruldu. Anahtarı kaldırın; yanlışlıkla gittiyse önce anahtarı yenileyin." >&2
-  exit 1
+# 3) Dosya sınırı (birleştirme commit'inde bakılmaz)
+if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+  for f in $dosyalar; do
+    izin=hayir
+    case "$dal" in
+      feat/ui) case "$f" in
+        frontend/src/features/account/*|frontend/Dockerfile) ;;
+        frontend/*|README.md) izin=evet ;; esac ;;
+      feat/ai) case "$f" in
+        backend/app/llm.py|backend/app/agents/*|backend/app/fallback/*|backend/app/placement/*|backend/tests/test_ai*) izin=evet ;; esac ;;
+      feat/learning) case "$f" in
+        backend/app/planner.py|backend/app/learner_model.py|backend/app/evaluator.py|backend/app/stats.py|backend/app/api/me.py|frontend/src/features/account/*) izin=evet ;;
+        backend/tests/test_planner*|backend/tests/test_learner*|backend/tests/test_evaluator*|backend/tests/test_stats*|backend/tests/test_me*) izin=evet ;; esac ;;
+      feat/api) case "$f" in
+        backend/app/api/me.py) ;;
+        contracts/*|backend/requirements.txt|backend/app/__init__.py|backend/app/main.py|backend/app/auth.py|backend/app/db.py|backend/app/models.py|backend/app/orchestrator.py|backend/app/api/*|backend/app/seed/*|backend/tests/conftest.py|backend/tests/test_api*) izin=evet ;; esac ;;
+      feat/infra) case "$f" in
+        runner/*|backend/app/verifier.py|backend/app/runner_client.py|backend/Dockerfile|frontend/Dockerfile|docker-compose.yml|nginx/*|deploy.sh|.env.example|.gitignore|.gitattributes|.dockerignore|.githooks/*) izin=evet ;;
+        backend/tests/test_verifier*|backend/tests/test_runner*|backend/tests/test_security*) izin=evet ;; esac ;;
+      *) izin=evet ;;
+    esac
+    [ "$f" = GOREVLER.md ] && izin=evet
+    if [ "$izin" = hayir ]; then echo "DUR: $dal dalı bu dosyanın sahibi değil: $f"; hata=1; fi
+  done
 fi
-exit 0
+
+[ $hata -eq 0 ] || echo "Commit yapılmadı. Kurallar: GOREVLER.md, bölüm 4 ve 5."
+exit $hata

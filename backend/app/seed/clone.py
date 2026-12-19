@@ -9,6 +9,8 @@ from sqlmodel import Session, select
 from app.models import (AgentTrace, Attempt, ConceptRow, Course, Level, MasteryRow, MisconceptionRow,
                         PlacementItem, Step, User, new_id)
 
+TEMPLATE_LABEL = "sahne şablonu"
+
 
 def _copy(row, **changes):
     data = row.model_dump()
@@ -25,6 +27,7 @@ def clone_learning(session: Session, src: User, dst: User) -> None:
     for course in courses:
         new_course = _copy(course, id=new_id(), user_id=dst.id)
         session.add(new_course)
+        session.flush()
         for r in session.exec(select(ConceptRow).where(ConceptRow.course_id == course.id)).all():
             session.add(_copy(r, id=new_id(), course_id=new_course.id))
         for r in session.exec(select(PlacementItem).where(PlacementItem.course_id == course.id)).all():

@@ -268,14 +268,14 @@ Uçtan uca akış: giriş, kurs, yerleştirme, level, cevap, sonraki level. Yeni
 
 ### Görevler
 - [x] **API-4** Tablolar (bölüm 8), WAL, `busy_timeout`, benzersiz alanlar.
-- [ ] **API-5** Giriş: bcrypt, JWT. `jury` her çağrıda boş hesap açar. `ayse` ve `mehmet` sahne durumunu kopyalar. Şablon yoksa 404 ve açık mesaj.
+- [x] **API-5** Giriş: bcrypt, JWT. `jury` her çağrıda boş hesap açar. `ayse` ve `mehmet` sahne durumunu kopyalar. Şablon yoksa 404 ve açık mesaj.
 - [x] **API-6** `POST /courses`, `placement`, `GET state`. Kavramlarda puan yerine `leaf_level`, yanıtta `can_view_trace`.
 - [x] **API-7** `answer`: aynı `request_id` gelirse kayıtlı yanıtı döndür. Deneme, puan, yanılgı, rozet farkı ve yeni level **tek işlemde**. Level bitince `concept_changes` (bölüm 20.2, madde 5).
 - [x] **API-8** `orchestrator.py`: `asyncio.create_task` ile 1. adım, sonra kalanlar. Kayıt yalnız durum `generating` ise. LLM beklenirken işlem açık kalmaz.
 - [x] **API-9** 60 saniyeyi geçen adımı `state` isteğinde yedeğe çevir.
 - [x] **API-10** `hint` ve `trace`. `trace`: `student` 403 ve `"Bu bölüm yalnızca jüri ve ekip içindir."`, diğerleri yalnız kendi izi. Cevaplanmamış adımın `sensitive` izinde her rolde `payload=None, hidden=True`.
-- [ ] **API-11** Kopyalama: bütün satırlar yeni kimlikle, aradaki bağlar çevrilerek. Aynı işlev sahne hesaplarını `_b` ve `_c` yedekleriyle kurar.
-- [ ] **API-12** Seed komutu: `python -m app.seed`. Şifreler `.env`'den. Jüri ve sahne hesaplarına ek olarak bir `admin`, bir `student`. Yeniden çalışınca var olanı bozmaz.
+- [x] **API-11** Kopyalama: bütün satırlar yeni kimlikle, aradaki bağlar çevrilerek. Aynı işlev sahne hesaplarını `_b` ve `_c` yedekleriyle kurar.
+- [x] **API-12** Seed komutu: `python -m app.seed`. Şifreler `.env`'den. Jüri ve sahne hesaplarına ek olarak bir `admin`, bir `student`. Yeniden çalışınca var olanı bozmaz.
 - [ ] **API-13** **Güvenlik:** `JWT_SECRET` yoksa ya da 32 karakterden kısaysa uygulama başlamaz. JWT algoritması sabit (HS256), 12 saat. Yanlış ad ve yanlış şifre aynı mesajı verir. Her sorguda kayıt sahibi denetlenir, başkasınınki 404. `/docs` ve `/openapi.json` canlıda kapalı. Beklenmeyen hata istemciye ayrıntı vermez.
 - [ ] **API-14** **Sınırlar:** İstek gövdesi 16 KB, kullanıcı başına 60 LLM çağrısı, aynı anda en çok 4 üretim. Demo hesapları 24 saat sonra silinebilir olarak işaretlenir.
 - [ ] **API-15** (P1, vakit kalırsa) `GET /api/trace?user_id=...` yalnız `admin`. Başka rol gönderirse 403, kullanıcı yoksa 404. `python -m app.seed --list` sahne hesaplarının kimliklerini yazar.

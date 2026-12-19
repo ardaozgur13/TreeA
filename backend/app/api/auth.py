@@ -9,13 +9,13 @@ from sqlmodel import Session, select
 from app.auth import BAD_LOGIN, active_course, can_view_trace, create_token, hash_password, verify_password
 from app.db import get_session
 from app.models import User, utcnow
-from app.seed.clone import clone_learning
+from app.seed.clone import TEMPLATE_LABEL, clone_learning
 from contracts.schemas import DemoRequest, LoginRequest, SessionResponse
 
 router = APIRouter(prefix="/api/auth")
 
 DEMO_TTL = timedelta(hours=24)
-TEMPLATE_LABEL = "sahne şablonu"
+
 DEMO_NAMES = {"jury": "Jüri", "ayse": "Ayşe", "mehmet": "Mehmet"}
 TEMPLATE_MISSING = "Demo hesabı şu an hazır değil: sahne şablonu bulunamadı. Sunucuda seed komutu çalıştırılmalı."
 

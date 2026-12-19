@@ -9,7 +9,6 @@ import { HomeHeader } from '@/components/HomeHeader'
 import { HomeBackdrop, HomeHills } from '@/components/HomeScene'
 import { LearningPath } from '@/components/LearningPath'
 import { Card } from '@/components/ui/card'
-import { Snowflakes } from '@/components/Winter'
 import { tr } from '@/copy/tr'
 import { useCourse } from '@/course'
 import { useMediaQuery, WIDE } from '@/lib/useMediaQuery'
@@ -31,7 +30,6 @@ export function Tree() {
     <div className="flex w-full gap-6 lg:items-start">
       <section className="relative min-w-0 flex-1 overflow-hidden pt-5" aria-label={tr.tree.title}>
         <HomeBackdrop />
-        <Snowflakes />
         <h1 className="sr-only">{tr.tree.title}</h1>
         <div className="relative px-4">
         {!state.supported ? (

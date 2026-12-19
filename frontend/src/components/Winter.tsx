@@ -1,33 +1,5 @@
-// Yılbaşı süsleri (bölüm 4.4): en çok 20 sabit kar tanesi ve sayfanın altında kar. Hareket yok.
+// Yılbaşı süsleri (bölüm 4.4): giriş ekranındaki süslü çam. Kar efekti kaldırıldı.
 import { useTheme } from '@/theme'
-
-// Sabit konumlar: her açılışta aynı, rastgelelik yok.
-const FLAKES = [
-  [6, 8, 3], [18, 22, 2], [31, 6, 2.5], [44, 15, 2], [57, 4, 3], [69, 19, 2], [82, 9, 2.5], [93, 24, 2],
-  [12, 38, 2], [27, 46, 2.5], [88, 42, 2], [74, 33, 2], [4, 58, 2.5], [96, 62, 2],
-]
-
-export function Snowflakes() {
-  const { winter } = useTheme()
-  if (!winter) return null
-  return (
-    <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" preserveAspectRatio="none" viewBox="0 0 100 100">
-      {FLAKES.map(([x, y, r], i) => (
-        <circle key={i} cx={x} cy={y} r={r / 4} fill="var(--snow)" stroke="var(--snow-edge)" strokeWidth={0.15} />
-      ))}
-    </svg>
-  )
-}
-
-export function SnowGround() {
-  const { winter } = useTheme()
-  if (!winter) return null
-  return (
-    <svg aria-hidden className="pointer-events-none block h-10 w-full" preserveAspectRatio="none" viewBox="0 0 100 10">
-      <path d="M0 6 Q12 2 25 5 T50 4 T75 5 T100 3 V10 H0 Z" fill="var(--snow)" stroke="var(--snow-edge)" strokeWidth={0.3} />
-    </svg>
-  )
-}
 
 /** Giriş ekranındaki süslü çam. */
 export function DecoratedPine({ size = 160 }: { size?: number }) {

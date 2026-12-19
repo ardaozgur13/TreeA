@@ -206,11 +206,13 @@ function Row({
               {preparing ? tr.home.preparing : row.started ? tr.home.resume : tr.home.startBubble}
               <span aria-hidden className="absolute top-full left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r-2 border-b-2 border-primary bg-surface" />
             </span>
+            {/* Hale, düğme yüzü ile alt gölgesinin toplamına göre ortalanır; yoksa düğme yukarı kaymış görünür. */}
+            <span aria-hidden className="absolute top-[calc(50%+3.5px)] left-1/2 size-[108px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/20" />
             {preparing ? (
               <span
                 aria-busy="true"
                 aria-label={`${tr.home.preparing}: ${title}`}
-                className={cn(NODE, 'size-[84px] bg-primary-strong text-[var(--on-strong)] shadow-[0_7px_0_var(--primary-dark)] ring-[10px] ring-primary/20')}
+                className={cn(NODE, 'size-[84px] bg-primary-strong text-[var(--on-strong)] shadow-[0_7px_0_var(--primary-dark)]')}
               >
                 <Loader2 className="size-9 animate-spin" aria-hidden />
               </span>
@@ -220,7 +222,7 @@ function Row({
                 onClick={onStart}
                 aria-label={`${tr.tree.start}: ${title}`}
                 data-testid="active-level"
-                className={cn(NODE, 'size-[84px] bg-primary-strong text-[var(--on-strong)] shadow-[0_7px_0_var(--primary-dark)] ring-[10px] ring-primary/20')}
+                className={cn(NODE, 'size-[84px] bg-primary-strong text-[var(--on-strong)] shadow-[0_7px_0_var(--primary-dark)]')}
               >
                 <Play className="size-9 translate-x-0.5 fill-current" aria-hidden />
               </button>

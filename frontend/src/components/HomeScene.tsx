@@ -1,6 +1,5 @@
 // Ana sayfanın sahnesi: yumuşak gökyüzü, birkaç bulut, en altta tepeler ve küçük ağaçlar.
-// Düz SVG, hareket yok. Renkler tokens.css'teki sahne değişkenlerinden gelir; kış süsü açıksa tepelerde kar olur.
-import { useTheme } from '@/theme'
+// Düz SVG, hareket yok. Renkler tokens.css'teki sahne değişkenlerinden gelir.
 
 function Cloud({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
@@ -40,17 +39,11 @@ export function HomeBackdrop() {
 
 /** Yolun altındaki tepeler; akışın içinde durur, yolun sonuna yerleşir. */
 export function HomeHills() {
-  const { winter } = useTheme()
   return (
     <svg aria-hidden viewBox="0 0 400 150" preserveAspectRatio="none" className="pointer-events-none relative block h-36 w-full">
       <path d="M0 70 C70 40 130 60 200 52 C270 44 330 30 400 50 V150 H0 Z" fill="var(--hill-far)" />
       <path d="M0 98 C80 70 150 92 220 82 C290 72 340 84 400 76 V150 H0 Z" fill="var(--hill-mid)" />
       <path d="M0 122 C90 106 170 120 250 112 C320 105 360 112 400 108 V150 H0 Z" fill="var(--hill-near)" />
-      {winter && (
-        <g fill="var(--snow)" opacity={0.9}>
-          <path d="M0 70 C70 40 130 60 200 52 C270 44 330 30 400 50 V56 C330 38 270 52 200 60 C130 68 70 48 0 78 Z" />
-        </g>
-      )}
       <Tree x={36} y={96} s={1.1} />
       <Tree x={64} y={104} s={0.8} />
       <Tree x={340} y={88} s={1.2} />

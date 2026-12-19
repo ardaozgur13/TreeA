@@ -36,6 +36,17 @@ class User(SQLModel, table=True):
     label: Optional[str] = None
     deletable_after: Optional[datetime] = None
     llm_calls: int = 0
+    title: Optional[str] = None  # mağazadan alınan ön ad anahtarı ("senior" gibi)
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class Purchase(SQLModel, table=True):
+    """Token ile alınan ön ad ya da simge. Bakiye: rozet ödülleri - fiyatların toplamı."""
+    __tablename__ = "purchases"
+    user_id: str = Field(foreign_key="users.id", primary_key=True)
+    kind: str = Field(primary_key=True)  # title, avatar
+    key: str = Field(primary_key=True)
+    price: int
     created_at: datetime = Field(default_factory=utcnow)
 
 

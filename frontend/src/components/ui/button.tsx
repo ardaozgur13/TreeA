@@ -1,11 +1,12 @@
-// 3B düğme: tek bileşen, 5 varyant (bölüm 4.2). 48 px, 16 px köşe, altta 4 px koyu kenar, basınca 4 px iner.
+// 3B düğme: tek bileşen, 5 varyant (bölüm 4.2). 48 px, 16 px köşe, altta 4 px koyu kenar.
+// Üzerine gelince hafif kalkar ve parlar (index.css), basınca 4 px iner.
 import { cva, type VariantProps } from 'class-variance-authority'
 import { Slot } from 'radix-ui'
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-btn font-bold text-base transition-[transform,box-shadow,background-color] duration-75 disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0',
+  'relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-btn font-bold text-base transition-[transform,translate,box-shadow,background-color,filter] duration-100 enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0',
   {
     variants: {
       variant: {

@@ -20,6 +20,36 @@
     outline: 3px solid var(--primary);
     outline-offset: 2px;
   }
+  /* Tıklanabilir her şey: el imleci, üzerine gelince hafif parlama, basınca içeri göçme. */
+  :where(button, a[href], [role='button'], summary, label:has(> input[type='radio']), label:has(> input[type='checkbox'])):not(:disabled, [aria-disabled='true']) {
+    cursor: pointer;
+  }
+  :where(button, a[href], [role='button'], summary, label:has(> input[type='radio'])) {
+    transition:
+      filter 150ms ease,
+      transform 100ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+  @media (hover: hover) {
+    :where(button, a[href], [role='button'], summary, label:has(> input[type='radio'])):not(:disabled, [aria-disabled='true']):hover {
+      filter: brightness(1.12);
+    }
+  }
+  :where(button, a[href], [role='button'], summary, label:has(> input[type='radio'])):not(:disabled, [aria-disabled='true']):active {
+    filter: brightness(0.9);
+    transform: scale(0.97);
+  }
+  /* Neon: başlıklarda ve düğmelerde ışıltı */
+  [data-neon='on'] h1,
+  [data-neon='on'] h2 {
+    text-shadow: 0 0 18px color-mix(in srgb, var(--glow) 35%, transparent);
+  }
+  @media (hover: hover) {
+    [data-neon='on'] :where(button, a[href], [role='button']):not(:disabled):hover {
+      filter: brightness(1.15) drop-shadow(0 0 8px color-mix(in srgb, var(--glow) 60%, transparent));
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

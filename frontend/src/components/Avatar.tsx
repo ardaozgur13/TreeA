@@ -1,5 +1,5 @@
-// Profil simgesi: catalog.AVATARS anahtarlarından biri. Fotoğraf yok, emoji yok.
-import { Bird, Leaf, Snowflake, Sprout, Star, TreePine, type LucideIcon } from 'lucide-react'
+// Profil simgesi: üçü herkese açık, on ikisi mağazadan alınır. Fotoğraf yok, emoji yok.
+import { Bird, Bot, Cat, Crown, Dog, Flame, Gem, Ghost, Leaf, Rabbit, Rocket, Snowflake, Sprout, Star, TreePine, type LucideIcon } from 'lucide-react'
 import { tr } from '@/copy/tr'
 import { cn } from '@/lib/utils'
 
@@ -12,10 +12,23 @@ const ICONS: Record<string, LucideIcon> = {
   snowflake: Snowflake,
   leaf: Leaf,
   bird: Bird,
+  cat: Cat,
+  dog: Dog,
+  rabbit: Rabbit,
+  ghost: Ghost,
+  rocket: Rocket,
+  bot: Bot,
+  flame: Flame,
+  gem: Gem,
+  crown: Crown,
+}
+
+export function avatarIcon(key: string): LucideIcon {
+  return ICONS[key] ?? Sprout
 }
 
 export function Avatar({ avatar, className, filled }: { avatar: string; className?: string; filled?: boolean }) {
-  const Icon = ICONS[avatar] ?? Sprout
+  const Icon = avatarIcon(avatar)
   return (
     <span
       role="img"

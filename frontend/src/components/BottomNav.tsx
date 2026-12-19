@@ -17,7 +17,7 @@ export function BottomNav() {
       aria-label={tr.nav.menu}
       className={cn(
         'fixed inset-x-0 bottom-0 z-30 border-t-2 border-line bg-surface pb-[env(safe-area-inset-bottom)]',
-        'lg:sticky lg:top-16 lg:inset-auto lg:h-[calc(100dvh-4rem)] lg:w-56 lg:shrink-0 lg:border-r-2 lg:border-t-0 lg:bg-transparent lg:pb-0',
+        'lg:sticky lg:top-16 lg:z-20 lg:inset-auto lg:h-[calc(100dvh-4rem)] lg:w-56 lg:shrink-0 lg:border-r-2 lg:border-t-0 lg:bg-transparent lg:pb-0',
       )}
     >
       <ul className="mx-auto flex max-w-md justify-around lg:mx-0 lg:max-w-none lg:flex-col lg:gap-1 lg:p-3">
@@ -29,7 +29,7 @@ export function BottomNav() {
               className={({ isActive }) =>
                 cn(
                   'flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-bold lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-base',
-                  isActive ? 'text-primary lg:bg-surface-2' : 'text-muted hover:text-text',
+                  isActive ? 'text-primary lg:bg-surface-2' : 'text-muted hover:bg-surface-2/60 hover:text-text',
                 )
               }
             >

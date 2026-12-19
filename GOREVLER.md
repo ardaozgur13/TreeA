@@ -180,7 +180,7 @@ Plandaki adımı tasarlayan, kendi taslağını gerçek araçla sınatan ve redd
 - [ ] **AI-2** Designer döngüsü. İki zorunlu araç: `get_learner_state`, `check_step`. `check_step` geçtiği anda bitir, modele yeniden sorma. En çok 2 düzeltme.
 - [ ] **AI-3** Her araç çağrısı, ret ve kabul için `emit(TraceEvent)`. Kod çıktısı ya da cevap içeren izde `sensitive=True`.
 - [ ] **AI-4** Talimat kuralları: en çok 8 satır, tek `print`, yalnız standart kütüphane, kavramın kendi etiketlerinden 2-3 yanılgı, sayılar yanılgıları ayıracak seçilsin (2² ile 2×2 aynıdır, 3 kullan), son bağlamlar tekrarlanmasın. Öğrencinin okuyacağı metinler (soru, açılış kartı, ipucu, açıklama) bölüm 5'teki ses tonuna uyar. Bu metinlerde `catalog.forbidden_in()` bir şey bulursa taslak düzeltilir; bu süzgeç Designer'dadır, Verifier kuralları değişmez.
-- [ ] **AI-5** Yedek adımlar: 9 kavramın her biri için 2 doğrulanmış adım, farklı bağlamda. `target_misconception` varsa onu içereni seç. Test: yedek ve yerleştirme metinlerinde `forbidden_in()` boş döner.
+- [x] **AI-5** Yedek adımlar: 9 kavramın her biri için 2 doğrulanmış adım, farklı bağlamda. `target_misconception` varsa onu içereni seç. Test: yedek ve yerleştirme metinlerinde `forbidden_in()` boş döner.
 - [ ] **AI-6** Yerleştirme: **İşlemler, Döngüler, Fonksiyonlar, Tahmin**. Gerçek ajana ürettir, Verifier'dan geçir, JSON olarak sakla. Sıra ve kavramlar sahne tarifine bağlı, değiştirme (bölüm 13).
 - [ ] **AI-7** Serbest konu haritası: 8-12 kavram, `supported=False`. Konu metni veri olarak verilir.
 - [ ] **AI-8** **Güvenlik:** Konu metni talimattan ayrı, veri olarak verilir ve 200 karakterle sınırlanır. LLM çıktısı şemayla doğrulanır. Hata mesajı ve iz içinde anahtar, talimat metni ya da ham yanıt görünmez. Kötü niyetli 5 konu metniyle test et.
@@ -225,9 +225,9 @@ Hepsi saf: veritabanı, ağ, saat ve rastgelelik yok. Girdiyi değiştirme, yeni
 Özgür-Claude'dan `current_user`, `get_session`, `load_history(session, user) -> History`. Talha-Claude'dan `api`, `useTheme`, `components/ui`, `Leaves`, `tr.ts`. Hazır olana kadar `contracts/examples/profile.json`.
 
 ### Görevler
-- [ ] **OG-1** Planlayıcı, öğrenci modeli, Evaluator. Bölüm 11.1'deki 16 kural, sırasıyla. `reason` Türkçe ve somut: hangi kurala göre, hangi kavram. **Hemen push et**, Özgür-Claude bunu bekliyor.
-- [ ] **OG-2** Testler: hep doğru, hep yanlış, tek kavramda takılan, aynı yanılgıyı seçen öğrenci. 5.000 rastgele öğrenci, 2, 3 ve 4 adım.
-- [ ] **OG-3** **Sahne testi:** bölüm 13'teki tarif birebir oynanır. 3. level'ın son adımı `functions`, Ayşe'nin 4. level'ı `functions`, Mehmet'inki `linear_prediction`, yönleri ters.
+- [x] **OG-1** Planlayıcı, öğrenci modeli, Evaluator. Bölüm 11.1'deki 16 kural, sırasıyla. `reason` Türkçe ve somut: hangi kurala göre, hangi kavram. **Hemen push et**, Özgür-Claude bunu bekliyor.
+- [x] **OG-2** Testler: hep doğru, hep yanlış, tek kavramda takılan, aynı yanılgıyı seçen öğrenci. 5.000 rastgele öğrenci, 2, 3 ve 4 adım.
+- [x] **OG-3** **Sahne testi:** bölüm 13'teki tarif birebir oynanır. 3. level'ın son adımı `functions`, Ayşe'nin 4. level'ı `functions`, Mehmet'inki `linear_prediction`, yönleri ters.
 - [ ] **OG-4** `stats.py` ve 12 rozet. Saat farkı için sabit UTC+3 kullan (slim imajda saat dilimi verisi yok).
 - [ ] **OG-5** `api/me.py`. Ad 2-24 karakter, avatar yalnız `catalog.AVATARS`. Yanıtta puan yok: yaprak `contracts.schemas.leaf_level()` ile hesaplanır, `can_view_trace` hesabın rolünden gelir (`TRACE_ROLES`).
 - [ ] **OG-6** Üç ekran (bölüm 6 ve `docs/gorseller/4-ilerleme-rozet-profil.png`). İlerlemede puan grafiği yerine kavram başına `<Leaves>`. Seri yalnız burada, sade bir satır. Profilde Motor Odası satırı `can_view_trace` false iken hiç çizilmez. Görünüm için `components/ui`, metin için `tr.ts`.
